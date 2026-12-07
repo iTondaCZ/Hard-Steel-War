@@ -174,18 +174,40 @@ footer b{font-weight:400;color:var(--gold);margin:0 7px}
 .modal h2{font-family:LocalCondensed,'Arial Narrow',sans-serif;font-size:37px;margin:10px 0 15px;font-weight:650}
 .modal-intro{color:var(--soft-text);line-height:1.7;font-size:12px;max-width:700px}
 .modal .balance{color:var(--gold);font-size:15px}
-.research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:24px}
-.research-column h3{font-size:12px;letter-spacing:1px;margin-bottom:18px}
-.research-card{position:relative;border:1px solid #434f3b;background:var(--card);padding:13px;margin-bottom:15px}
-.research-card+.research-card:before{content:'';height:15px;width:1px;background:#5b6b4c;position:absolute;top:-16px;left:50%}
+.research-nations{margin:22px 0 0}
+.research-nations .nation-card small{white-space:normal}
+.research-scroll{overflow-x:auto;margin-top:18px;padding-bottom:4px}
+/* Rank bands are grid rows; a band grows with the tallest stack of cards in it. */
+.research-tree{
+  --gutter:52px;--col:180px;--empty-col:var(--col);--full-track:minmax(0,1fr);--empty-track:minmax(0,1fr);
+  --band-tint:color-mix(in srgb,var(--text) 4%,transparent);position:relative;display:grid;
+  min-width:calc(var(--gutter) + var(--full) * var(--col) + var(--empty) * var(--empty-col));border-bottom:1px solid var(--edge-soft);
+}
+.research-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.research-links path{fill:none;stroke:var(--field-line);stroke-width:1.5;stroke-linejoin:round}
+.research-links path.owned{stroke:var(--ok);opacity:.7}
+.research-line-head{grid-row:1;padding:0 12px 10px;text-align:center;font-size:11px;letter-spacing:1px;color:var(--soft-text)}
+.research-line-head small{display:block;margin-top:3px;font-size:9px;letter-spacing:.3px;color:var(--muted)}
+.research-band{grid-column:1/-1;border-top:1px solid var(--edge-soft)}
+.research-band.odd{background:var(--band-tint)}
+/* The rank column stays in view while a narrow screen scrolls the lines sideways. */
+.research-rank{grid-column:1;position:sticky;left:0;z-index:3;padding:16px 0;text-align:center;border-top:1px solid var(--edge-soft);background:var(--modal)}
+.research-rank.odd{background:linear-gradient(var(--band-tint),var(--band-tint)),var(--modal)}
+.research-rank b{display:block;font-family:LocalCondensed,'Arial Narrow',sans-serif;font-size:22px;font-weight:650;color:var(--soft-text)}
+.research-rank small{font-size:8px;letter-spacing:.8px;color:var(--muted)}
+.research-cell{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;padding:14px 12px}
+/* Compact card: name and silhouette, stats, then cost and the action on one row. */
+.research-card{position:relative;border:1px solid #434f3b;background:var(--card);padding:7px 9px 8px}
 .research-card.owned{border-color:#4a6350;background:var(--card-hover)}
+.research-card.ready{border-color:#bd9f6599}
 .research-card.active-research{border-color:var(--gold)}
-.research-card .tank-mini{height:55px;width:120px;float:right;opacity:.8}
-.research-card h4{margin:4px 0 7px;font-size:13px}
-.research-card small{font-size:9px;color:#9baa8e}
-.research-card .research-status{margin-top:10px;font-size:9px;color:#a1b48d}
+.research-card .tank-mini{position:absolute;top:4px;right:6px;width:50px;height:22px;opacity:.8}
+.research-card h4{margin:0 54px 2px 0;font-size:13px;line-height:17px}
+.research-card small{display:block;font-size:9px;color:#9baa8e}
+.research-action{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 8px;margin-top:6px}
+.research-card .research-status{font-size:9px;color:#a1b48d;white-space:nowrap}
 .research-card button{
-  margin-top:12px;padding:9px 12px;background:var(--button);font-size:10px;width:100%;color:var(--text);
+  margin-left:auto;padding:5px 9px;background:var(--button);font-size:9px;color:var(--text);
   border:1px solid var(--button-line);
 }
 .research-card button.available{background:var(--gold);color:var(--primary-text);border-color:var(--gold);font-weight:700}
@@ -431,8 +453,6 @@ body.in-battle .topbar{display:none}
   .battle-score{margin:auto}
   .battle-top>.hud-button{position:absolute}
   .kill-feed{top:110px;right:12px}
-  .research-grid{gap:13px}
-  .research-card .tank-mini{width:80px}
   .modal{padding:25px}
   .modal h2{font-size:30px}
   .guide-grid{gap:20px}
@@ -455,12 +475,9 @@ body.in-battle .topbar{display:none}
   .modal-backdrop{padding:12px}
   .modal{padding:24px 18px;max-height:95dvh}
   .modal h2{font-size:29px}
-  .research-grid{grid-template-columns:1fr;gap:8px}
-  .research-card{min-height:113px}
-  .research-card .tank-mini{width:130px}
-  .research-column h3{margin-top:22px}
-  .research-card button{width:auto;min-width:150px;display:block}
-  .research-card+.research-card:before{left:30px}
+  .research-tree{--gutter:38px;--col:172px;--empty-col:92px;--empty-track:minmax(0,.5fr)}
+  .research-card .tank-mini{display:none}
+  .research-card h4{margin-right:0}
   .guide-grid{grid-template-columns:1fr;gap:10px}
   .result-stats{grid-template-columns:repeat(2,1fr);gap:10px}
   .modal-actions .primary-button,.modal-actions .secondary-button{width:100%}
@@ -1380,8 +1397,7 @@ html[data-theme] .map-filters button[aria-pressed=true]{border-color:var(--accen
 html[data-theme] kbd{background:var(--button);border-color:var(--button-line);color:var(--text)}
 html[data-theme] .research-card{border-color:var(--edge-soft)}
 html[data-theme] .research-card.owned{border-color:var(--ok)}
-html[data-theme] .research-card.active-research{border-color:var(--accent)}
-html[data-theme] .research-card+.research-card:before{background:var(--edge)}
+html[data-theme] .research-card.ready,html[data-theme] .research-card.active-research{border-color:var(--accent)}
 html[data-theme] .research-card small,html[data-theme] .result-stats small{color:var(--muted)}
 html[data-theme] .research-card .research-status{color:var(--soft-text)}
 html[data-theme] .research-card button.available{background:var(--primary);border-color:var(--primary)}
@@ -1963,13 +1979,19 @@ Ovládání a mechaniky ↗	Controls and mechanics ↗
 VB	RP
 TECHNOLOGIE / VÝZKUMNÝ STROM	TECHNOLOGY / RESEARCH TREE
 Další stroj je na dosah.	Your next vehicle is within reach.
-Tři národy, tři vývojové linie. Bojuj, obsazuj a proměň výzkumné body v nové tanky. Základní stroj každého národa máš hned. Body můžeš využít v libovolné větvi.	Three nations, three research branches. Fight, capture zones and turn research points into new vehicles. Each nation's starter is free. Spend your points in any branch.
+Každý národ má vlastní strom s linií lehkých, středních a těžkých tanků a stíhačů tanků. Bojuj, obsazuj a proměň výzkumné body v nové tanky. Základní stroj každého národa máš hned. Body můžeš využít v libovolné větvi.	Each nation has its own tree with light, medium and heavy tank lines plus tank destroyers. Fight, capture zones and turn research points into new vehicles. Each nation's starter is free. Spend your points in any branch.
+Lehké tanky	Light tanks
+Střední tanky	Medium tanks
+Těžké tanky	Heavy tanks
+Stíhače tanků	Tank destroyers
+zatím prázdné	empty for now
 BITEV	BATTLES
 VÍTĚZSTVÍ	VICTORIES
 VYZKOUMÁNO	RESEARCHED
 VÝZKUMNÝCH BODŮ	RESEARCH POINTS
 AKTUÁLNÍ STROJ	CURRENT VEHICLE
 NASADIT DO HANGÁRU	EQUIP IN HANGAR
+NASADIT	EQUIP
 VYZKOUMAT →	RESEARCH →
 Nejdřív	Requires
 Chybí	Missing
@@ -2521,25 +2543,33 @@ const NATIONS = [
   { id: 'ussr', name: 'SSSR', short: 'SSSR', color: '#6d8053' },
 ];
 
+// Research tree columns. Every tank names its line; ranks split the tree into rows.
+const LINES = [
+  { id: 'light', name: 'Lehké tanky' },
+  { id: 'medium', name: 'Střední tanky' },
+  { id: 'heavy', name: 'Těžké tanky' },
+  { id: 'td', name: 'Stíhače tanků' },
+];
+
 const TANKS = [
-  { id:'pz4f2', nation:'de', name:'Panzer IV', variant:'F2', role:'Střední tank', rank:1, cost:0, requires:null, gun:'75 mm KwK 40 L/43', armor:{front:50,side:30,rear:20}, speed:42, reload:5.8, penetration:132, description:'Přesný dlouhý kanón. Drž si odstup a nastav nepříteli čelo korby.', color:'#9c9468' },
-  { id:'pz4h', nation:'de', name:'Panzer IV', variant:'H', role:'Střední tank', rank:2, cost:4500, requires:'pz4f2', gun:'75 mm KwK 40 L/48', armor:{front:80,side:30,rear:20}, speed:38, reload:5.6, penetration:145, description:'Silnější čelní pancíř a boční představné pláty. Spolehlivá palebná podpora.', color:'#a99b6b' },
-  { id:'tigerh1', nation:'de', name:'Tiger', variant:'H1', role:'Těžký tank', rank:3, cost:5100, requires:'pz4h', gun:'88 mm KwK 36', armor:{front:100,side:80,rear:80}, speed:38, reload:7.6, penetration:166, description:'Silná osmaosmdesátka a odolné boky. Natočení korby zvyšuje účinnost pancíře.', color:'#a39165' },
-  { id:'tigere', nation:'de', name:'Tiger', variant:'E', role:'Těžký tank', rank:4, cost:5550, requires:'tigerh1', gun:'88 mm KwK 36', armor:{front:110,side:80,rear:80}, speed:40, reload:7.0, penetration:178, description:'Vylepšená posádka a rychlejší nabíjení. Ovládni otevřené střelecké linie.', color:'#8f8860' },
-  { id:'tiger2', nation:'de', name:'Tiger II', variant:'Henschel', role:'Těžký tank', rank:5, cost:6000, requires:'tigere', gun:'88 mm KwK 43 L/71', gunCaliber:88, armor:{front:150,side:80,rear:80}, speed:38, reload:8.2, penetration:237, description:'Dlouhá osmaosmdesátka a silně skloněné čelo. Ovládá vzdálené hřebeny, ale boky a pomalý přesun vyžadují krytí.', color:'#a2966b' },
-  { id:'maus', nation:'de', name:'Maus', variant:'128 mm', role:'Těžký tank', rank:6, cost:7800, requires:'tiger2', gun:'128 mm KwK 44', gunCaliber:128, damageScale:1.65, width:3.9, length:9.1, acceleration:1.25, turnRate:.3, turretRate:.35, armor:{front:200,side:185,rear:150}, speed:20, reload:18, penetration:280, description:'Obrovský průlomový tank s masivním pancířem a 128mm dělem. Dlouhé nabíjení a pomalé otáčení vyžadují podporu týmu.', color:'#92876b' },
-  { id:'m4a1', nation:'us', name:'M4A1', variant:'Sherman', role:'Střední tank', rank:1, cost:0, requires:null, gun:'75 mm M3', armor:{front:62,side:38,rear:38}, speed:45, reload:5.2, penetration:112, description:'Vyvážený Sherman s oblou litou korbou. Rychlá palba a pohyblivá věž.', color:'#76825b' },
-  { id:'m4a2', nation:'us', name:'M4A2', variant:'Sherman', role:'Střední tank', rank:2, cost:4500, requires:'m4a1', gun:'75 mm M3', armor:{front:76,side:38,rear:38}, speed:47, reload:4.8, penetration:124, description:'Odolnější čelo a svižné nabíjení. Pomáhej spojencům a obsazuj zóny.', color:'#75835c' },
-  { id:'m4a376', nation:'us', name:'M4A3', variant:'Sherman 76 (W)', role:'Střední tank', rank:3, cost:5250, requires:'m4a2', gun:'76 mm M1', armor:{front:76,side:45,rear:38}, speed:49, reload:5.5, penetration:168, description:'Dlouhý 76mm kanón si poradí i s těžkými cíli. Mokré uložení střeliva snižuje riziko výbuchu.', color:'#69774f' },
-  { id:'m18', nation:'us', name:'M18', variant:'Hellcat', role:'Stíhač tanků', rank:3, cost:5250, requires:'m4a2', gun:'76 mm M1A1', gunCaliber:76, width:2.9, length:5.3, acceleration:18.6, turnRate:2.6, turretRate:2.8, armor:{front:25,side:13,rear:13}, speed:271, reload:5.2, penetration:168, description:'Rychlý stíhač tanků s otevřenou věží. Objížděj protivníky a měň pozici; tenký pancíř tě před přímou palbou neochrání.', color:'#74805a' },
-  { id:'m26', nation:'us', name:'M26', variant:'Pershing', role:'Střední tank', rank:4, cost:6000, requires:'m4a376', gun:'90 mm M3', gunCaliber:90, armor:{front:102,side:76,rear:51}, speed:40, reload:7.8, penetration:203, description:'Nízký Pershing se silným 90mm dělem. Zaujmi palebné postavení za hřebenem a využij odolnou věž.', color:'#64754d' },
-  { id:'t341941', nation:'ussr', name:'T-34', variant:'1941', role:'Střední tank', rank:1, cost:0, requires:null, gun:'76 mm F-34', armor:{front:45,side:45,rear:40}, speed:53, reload:6.4, penetration:119, description:'Skloněný pancíř a široké pásy. V terénu se rychle dostaneš nepříteli do boku.', color:'#637950' },
-  { id:'t341942', nation:'ussr', name:'T-34', variant:'1942', role:'Střední tank', rank:2, cost:4500, requires:'t341941', gun:'76 mm F-34', armor:{front:53,side:45,rear:40}, speed:54, reload:5.7, penetration:131, description:'Zdokonalená věž a rychlejší obsluha kanónu. Pohyblivý bojovník pro obsazování.', color:'#6e8056' },
-  { id:'t3485', nation:'ussr', name:'T-34-85', variant:'D-5T', role:'Střední tank', rank:3, cost:5100, requires:'t341942', gun:'85 mm D-5T', armor:{front:55,side:45,rear:45}, speed:54, reload:6.6, penetration:159, description:'Větší věž a účinný 85mm kanón. Zůstávej v pohybu a využívej boční zásahy.', color:'#687d50' },
-  { id:'is1', nation:'ussr', name:'IS-1', variant:'1943', role:'Těžký tank', rank:4, cost:5550, requires:'t3485', gun:'85 mm D-5T', armor:{front:120,side:90,rear:60}, speed:37, reload:6.8, penetration:170, description:'Silně pancéřovaný průlomový tank. Kryj slabší spojence a tlač na obsazované zóny.', color:'#5f714a' },
-  { id:'btr80a', nation:'ussr', name:'BTR-80A', variant:'30 mm', role:'Kolové obrněné vozidlo', rank:4, cost:5700, requires:'t3485', gun:'30 mm 2A72', gunCaliber:30, weapon:'autocannon', damageScale:.36, wheeled:true, width:2.9, length:7.65, acceleration:4.8, armor:{front:10,side:7,rear:7}, speed:80, reload:.2, penetration:82, description:'Osmikolové vozidlo s rychlopalným 30mm kanónem. Loví lehké cíle a boky tanků; silný čelní pancíř musí objet.', color:'#66764d' },
-  { id:'is2', nation:'ussr', name:'IS-2', variant:'1944', role:'Těžký tank', rank:5, cost:6000, requires:'is1', gun:'122 mm D-25T', gunCaliber:122, damageScale:1.45, armor:{front:120,side:90,rear:60}, speed:37, reload:14.0, penetration:230, description:'Mohutný 122mm kanón způsobuje ničivé průstřely. Po výstřelu se stáhni do krytu; dlouhé nabíjení musí krýt spojenci.', color:'#617449' },
-  { id:'bmpt', nation:'ussr', name:'BMPT', variant:'Terminator', role:'Bojové vozidlo podpory', rank:6, cost:6300, requires:'is2', gun:'2×30 mm 2A42', gunCaliber:30, weapon:'autocannon', damageScale:.55, durability:10, armor:{front:220,side:90,rear:45}, speed:65, reload:.1266667, penetration:185, description:'Moderní ruský bonus ve stromu SSSR. Dva rychlopalné 30mm kanóny ničí slabší pancíř; čtyři naváděné rakety prorazí těžké cíle. Raketu řídíš mířením.', color:'#65734b' },
+  { id:'pz4f2', nation:'de', name:'Panzer IV', variant:'F2', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'75 mm KwK 40 L/43', armor:{front:50,side:30,rear:20}, speed:42, reload:5.8, penetration:132, description:'Přesný dlouhý kanón. Drž si odstup a nastav nepříteli čelo korby.', color:'#9c9468' },
+  { id:'pz4h', nation:'de', name:'Panzer IV', variant:'H', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'pz4f2', gun:'75 mm KwK 40 L/48', armor:{front:80,side:30,rear:20}, speed:38, reload:5.6, penetration:145, description:'Silnější čelní pancíř a boční představné pláty. Spolehlivá palebná podpora.', color:'#a99b6b' },
+  { id:'tigerh1', nation:'de', name:'Tiger', variant:'H1', role:'Těžký tank', rank:3, line:'heavy', cost:5100, requires:'pz4h', gun:'88 mm KwK 36', armor:{front:100,side:80,rear:80}, speed:38, reload:7.6, penetration:166, description:'Silná osmaosmdesátka a odolné boky. Natočení korby zvyšuje účinnost pancíře.', color:'#a39165' },
+  { id:'tigere', nation:'de', name:'Tiger', variant:'E', role:'Těžký tank', rank:4, line:'heavy', cost:5550, requires:'tigerh1', gun:'88 mm KwK 36', armor:{front:110,side:80,rear:80}, speed:40, reload:7.0, penetration:178, description:'Vylepšená posádka a rychlejší nabíjení. Ovládni otevřené střelecké linie.', color:'#8f8860' },
+  { id:'tiger2', nation:'de', name:'Tiger II', variant:'Henschel', role:'Těžký tank', rank:5, line:'heavy', cost:6000, requires:'tigere', gun:'88 mm KwK 43 L/71', gunCaliber:88, armor:{front:150,side:80,rear:80}, speed:38, reload:8.2, penetration:237, description:'Dlouhá osmaosmdesátka a silně skloněné čelo. Ovládá vzdálené hřebeny, ale boky a pomalý přesun vyžadují krytí.', color:'#a2966b' },
+  { id:'maus', nation:'de', name:'Maus', variant:'128 mm', role:'Těžký tank', rank:6, line:'heavy', cost:7800, requires:'tiger2', gun:'128 mm KwK 44', gunCaliber:128, damageScale:1.65, width:3.9, length:9.1, acceleration:1.25, turnRate:.3, turretRate:.35, armor:{front:200,side:185,rear:150}, speed:20, reload:18, penetration:280, description:'Obrovský průlomový tank s masivním pancířem a 128mm dělem. Dlouhé nabíjení a pomalé otáčení vyžadují podporu týmu.', color:'#92876b' },
+  { id:'m4a1', nation:'us', name:'M4A1', variant:'Sherman', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'75 mm M3', armor:{front:62,side:38,rear:38}, speed:45, reload:5.2, penetration:112, description:'Vyvážený Sherman s oblou litou korbou. Rychlá palba a pohyblivá věž.', color:'#76825b' },
+  { id:'m4a2', nation:'us', name:'M4A2', variant:'Sherman', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'m4a1', gun:'75 mm M3', armor:{front:76,side:38,rear:38}, speed:47, reload:4.8, penetration:124, description:'Odolnější čelo a svižné nabíjení. Pomáhej spojencům a obsazuj zóny.', color:'#75835c' },
+  { id:'m4a376', nation:'us', name:'M4A3', variant:'Sherman 76 (W)', role:'Střední tank', rank:3, line:'medium', cost:5250, requires:'m4a2', gun:'76 mm M1', armor:{front:76,side:45,rear:38}, speed:49, reload:5.5, penetration:168, description:'Dlouhý 76mm kanón si poradí i s těžkými cíli. Mokré uložení střeliva snižuje riziko výbuchu.', color:'#69774f' },
+  { id:'m18', nation:'us', name:'M18', variant:'Hellcat', role:'Stíhač tanků', rank:3, line:'td', cost:5250, requires:'m4a2', gun:'76 mm M1A1', gunCaliber:76, width:2.9, length:5.3, acceleration:18.6, turnRate:2.6, turretRate:2.8, armor:{front:25,side:13,rear:13}, speed:271, reload:5.2, penetration:168, description:'Rychlý stíhač tanků s otevřenou věží. Objížděj protivníky a měň pozici; tenký pancíř tě před přímou palbou neochrání.', color:'#74805a' },
+  { id:'m26', nation:'us', name:'M26', variant:'Pershing', role:'Střední tank', rank:4, line:'medium', cost:6000, requires:'m4a376', gun:'90 mm M3', gunCaliber:90, armor:{front:102,side:76,rear:51}, speed:40, reload:7.8, penetration:203, description:'Nízký Pershing se silným 90mm dělem. Zaujmi palebné postavení za hřebenem a využij odolnou věž.', color:'#64754d' },
+  { id:'t341941', nation:'ussr', name:'T-34', variant:'1941', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'76 mm F-34', armor:{front:45,side:45,rear:40}, speed:53, reload:6.4, penetration:119, description:'Skloněný pancíř a široké pásy. V terénu se rychle dostaneš nepříteli do boku.', color:'#637950' },
+  { id:'t341942', nation:'ussr', name:'T-34', variant:'1942', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'t341941', gun:'76 mm F-34', armor:{front:53,side:45,rear:40}, speed:54, reload:5.7, penetration:131, description:'Zdokonalená věž a rychlejší obsluha kanónu. Pohyblivý bojovník pro obsazování.', color:'#6e8056' },
+  { id:'t3485', nation:'ussr', name:'T-34-85', variant:'D-5T', role:'Střední tank', rank:3, line:'medium', cost:5100, requires:'t341942', gun:'85 mm D-5T', armor:{front:55,side:45,rear:45}, speed:54, reload:6.6, penetration:159, description:'Větší věž a účinný 85mm kanón. Zůstávej v pohybu a využívej boční zásahy.', color:'#687d50' },
+  { id:'is1', nation:'ussr', name:'IS-1', variant:'1943', role:'Těžký tank', rank:4, line:'heavy', cost:5550, requires:'t3485', gun:'85 mm D-5T', armor:{front:120,side:90,rear:60}, speed:37, reload:6.8, penetration:170, description:'Silně pancéřovaný průlomový tank. Kryj slabší spojence a tlač na obsazované zóny.', color:'#5f714a' },
+  { id:'btr80a', nation:'ussr', name:'BTR-80A', variant:'30 mm', role:'Kolové obrněné vozidlo', rank:4, line:'light', cost:5700, requires:'t3485', gun:'30 mm 2A72', gunCaliber:30, weapon:'autocannon', damageScale:.36, wheeled:true, width:2.9, length:7.65, acceleration:4.8, armor:{front:10,side:7,rear:7}, speed:80, reload:.2, penetration:82, description:'Osmikolové vozidlo s rychlopalným 30mm kanónem. Loví lehké cíle a boky tanků; silný čelní pancíř musí objet.', color:'#66764d' },
+  { id:'is2', nation:'ussr', name:'IS-2', variant:'1944', role:'Těžký tank', rank:5, line:'heavy', cost:6000, requires:'is1', gun:'122 mm D-25T', gunCaliber:122, damageScale:1.45, armor:{front:120,side:90,rear:60}, speed:37, reload:14.0, penetration:230, description:'Mohutný 122mm kanón způsobuje ničivé průstřely. Po výstřelu se stáhni do krytu; dlouhé nabíjení musí krýt spojenci.', color:'#617449' },
+  { id:'bmpt', nation:'ussr', name:'BMPT', variant:'Terminator', role:'Bojové vozidlo podpory', rank:6, line:'td', cost:6300, requires:'is2', gun:'2×30 mm 2A42', gunCaliber:30, weapon:'autocannon', damageScale:.55, durability:10, armor:{front:220,side:90,rear:45}, speed:65, reload:.1266667, penetration:185, description:'Moderní ruský bonus ve stromu SSSR. Dva rychlopalné 30mm kanóny ničí slabší pancíř; čtyři naváděné rakety prorazí těžké cíle. Raketu řídíš mířením.', color:'#65734b' },
 ];
 
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -3871,7 +3901,7 @@ function tankLayout(type){
   layouts.set(type,layout);return layout;
 }
 
-return {NATIONS,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES};
+return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES};
 })();
 MODULES["tactics.js"]=(()=>{
 const {getTank,waterBetween} = MODULES["data.js"];
@@ -12724,7 +12754,7 @@ const {PlayerAccount} = MODULES["accounts.js"];
 const {AccountUI} = MODULES["account-ui.js"];
 const {ONLINE_CONFIG} = MODULES["online-config.js"];
 const {WorkshopEditor} = MODULES["workshop.js"];
-const {NATIONS,TANKS,MAPS,getTank,getMap,createBattleMap,releaseBattleMap,terrainAt,terrainHeight} = MODULES["data.js"];
+const {NATIONS,LINES,TANKS,MAPS,getTank,getMap,createBattleMap,releaseBattleMap,terrainAt,terrainHeight} = MODULES["data.js"];
 const {Game,SWAP_TIME,REINFORCE_TIME,loadRate} = MODULES["simulation.js"];
 const {weaponGeometry} = MODULES["ballistics.js"];
 const {CAMOUFLAGES,SKINS,ACCESSORIES,normalizeAppearance,normalizeAppearances,
@@ -12970,13 +13000,80 @@ function closeModal(){
   returnFocus=null;
   lastTime=performance.now();
 }
-function showResearch(focusId){
- const cards=n=>TANKS.filter(t=>t.nation===n).map(t=>{
-   let owned=progress.unlocked.includes(t.id),prereq=!t.requires||progress.unlocked.includes(t.requires),
+let researchNation='',researchLinksObserver=null;
+function researchCard(t,focusId){
+   const owned=progress.unlocked.includes(t.id),prereq=!t.requires||progress.unlocked.includes(t.requires),
      afford=progress.xp>=t.cost;
-   return `<article class="research-card ${owned?'owned':''} ${focusId===t.id?'active-research':''}">${tankSVG(t)}<small>${roman(t.rank)}. ÚROVEŇ · ${t.role.toUpperCase()}</small><h4>${esc(fullName(t))}</h4><small>${caliber(t)} mm · ${t.armor.front} mm · ${t.speed} km/h</small><div class="research-status">${owned?'✓ VYZKOUMÁNO':`${num(t.cost)} VÝZKUMNÝCH BODŮ`}</div>${owned?`<button data-equip="${t.id}">${t.id===progress.selected?'AKTUÁLNÍ STROJ':'NASADIT DO HANGÁRU'}</button>`:`<button data-unlock="${t.id}" class="${prereq&&afford?'available':''}" ${prereq&&afford?'':'disabled'}>${!prereq?'Nejdřív '+esc(fullName(getTank(t.requires))):afford?'VYZKOUMAT →':'Chybí '+num(t.cost-progress.xp)+' VB'}</button>`}</article>`;
+   return `<article class="research-card ${owned?'owned':''} ${!owned&&prereq&&afford?'ready':''} ${focusId===t.id?'active-research':''}" data-research-tank="${t.id}" title="${esc(t.role)}">${tankSVG(t)}<h4>${esc(fullName(t))}</h4><small>${caliber(t)} mm · ${t.armor.front} mm · ${t.speed} km/h</small><div class="research-action"><span class="research-status">${owned?'✓':num(t.cost)+' VB'}</span>${owned?`<button data-equip="${t.id}">${t.id===progress.selected?'VYBRÁNO':'NASADIT'}</button>`:`<button data-unlock="${t.id}" class="${prereq&&afford?'available':''}" ${prereq&&afford?'':'disabled'}>${!prereq?'Nejdřív '+esc(fullName(getTank(t.requires))):afford?'VYZKOUMAT →':'Chybí '+num(t.cost-progress.xp)+' VB'}</button>`}</div></article>`;
+}
+// One nation per view: lines side by side, one band per rank. A band is as tall
+// as the most vehicles any line has in that rank; other lines leave the space empty.
+function researchTree(nation,focusId){
+ const tanks=TANKS.filter(t=>t.nation===nation),ranks=Math.max(6,...TANKS.map(t=>t.rank)),
+   used=LINES.map(l=>tanks.some(t=>t.line===l.id)),full=used.filter(Boolean).length;
+ let html=LINES.map((l,i)=>`<div class="research-line-head" style="grid-column:${i+2}">${l.name.toUpperCase()}${used[i]?'':'<small>zatím prázdné</small>'}</div>`).join('');
+ for(let r=1;r<=ranks;r++){
+   const odd=r%2?'odd':'';
+   html+=`<div class="research-band ${odd}" style="grid-row:${r+1}"></div><div class="research-rank ${odd}" style="grid-row:${r+1}"><b>${roman(r)}</b><small>ÚROVEŇ</small></div>`;
+   LINES.forEach((l,i)=>{
+     const cell=tanks.filter(t=>t.line===l.id&&t.rank===r);
+     if(cell.length)html+=`<div class="research-cell" style="grid-row:${r+1};grid-column:${i+2}">${cell.map(t=>researchCard(t,focusId)).join('')}</div>`;
+   });
+ }
+ return `<div class="research-tree" style="--full:${full};--empty:${LINES.length-full};grid-template-columns:var(--gutter) ${used.map(u=>u?'var(--full-track)':'var(--empty-track)').join(' ')}"><svg class="research-links" aria-hidden="true"></svg>${html}</div>`;
+}
+function researchTabs(nation){
+ return NATIONS.map(n=>{
+   const all=TANKS.filter(t=>t.nation===n.id),owned=all.filter(t=>progress.unlocked.includes(t.id)).length,
+     ready=all.filter(researchable).length,active=n.id===nation;
+   return `<button class="nation-card ${active?'active':''}" data-research-nation="${n.id}" aria-pressed="${active}">${flag(n.id)}<span><strong>${esc(n.name)}</strong><small>${owned} / ${all.length} vyzkoumáno${ready?` · ${ready} k vyzkoumání`:''}</small></span><i style="width:${Math.round(owned/all.length*100)}%"></i></button>`;
  }).join('');
- openModal('research',`<span class="eyebrow">TECHNOLOGIE / VÝZKUMNÝ STROM</span><h2>Další stroj je na dosah.</h2><p class="modal-intro">Tři národy, tři vývojové linie. Bojuj, obsazuj a proměň výzkumné body v nové tanky. Základní stroj každého národa máš hned. Body můžeš využít v libovolné větvi.</p><div class="balance">✦ ${num(progress.xp)} VB <span class="eyebrow" style="display:inline;margin-left:18px">${progress.battles} BITEV · ${progress.wins} VÍTĚZSTVÍ</span></div><div class="research-grid">${NATIONS.map(n=>`<section class="research-column"><h3>${flag(n.id)}${n.name.toUpperCase()}</h3>${cards(n.id)}</section>`).join('')}</div><p class="modal-intro">Výzkum tanku stojí 4 500–7 800 VB; základní stroje zůstávají zdarma. Výdělek závisí na výsledku, zásazích a obsazování. Nic se nezkoumá na čas.</p>`);
+}
+// Links run through the gaps around cards: down between ranks, and along a
+// card's side when another vehicle is stacked in the same rank and line.
+function drawResearchLinks(tree){
+ const box=tree.getBoundingClientRect(),cards=new Map();
+ for(const el of tree.querySelectorAll('[data-research-tank]')){
+   const r=el.getBoundingClientRect();
+   cards.set(el.dataset.researchTank,{x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height,
+     top:el.parentElement.getBoundingClientRect().top-box.top,first:!el.previousElementSibling,last:!el.nextElementSibling,
+     owned:el.classList.contains('owned')});
+ }
+ let paths='';
+ for(const [id,q] of cards){
+   const p=cards.get(getTank(id).requires);
+   if(!p)continue;
+   const pcx=p.x+p.w/2,qcx=q.x+q.w/2,pcy=p.y+p.h/2,qcy=q.y+q.h/2,xR=p.x+p.w+6,xL=q.x-6,yA=q.top+7,yB=p.y+p.h+7;
+   const pts=p.last&&q.first?[[pcx,p.y+p.h],[pcx,yA],[qcx,yA],[qcx,q.y]]
+     :p.last?[[pcx,p.y+p.h],[pcx,yB],[xL,yB],[xL,qcy],[q.x,qcy]]
+     :q.first?[[p.x+p.w,pcy],[xR,pcy],[xR,yA],[qcx,yA],[qcx,q.y]]
+     :[[p.x+p.w,pcy],[xR,pcy],[xR,yA],[xL,yA],[xL,qcy],[q.x,qcy]];
+   paths+=`<path class="${q.owned?'owned':''}" d="M${pts.map(a=>a.map(Math.round).join(' ')).join('L')}"/>`;
+ }
+ tree.querySelector('.research-links').innerHTML=paths;
+}
+function watchResearchLinks(){
+ researchLinksObserver?.disconnect();
+ const tree=$('#modal-content .research-tree');
+ if(!tree)return;
+ drawResearchLinks(tree);
+ researchLinksObserver=new ResizeObserver(()=>tree.isConnected?drawResearchLinks(tree):researchLinksObserver.disconnect());
+ researchLinksObserver.observe(tree);
+}
+function showResearch(focusId){
+ researchNation=getTank(focusId||progress.selected).nation;
+ openModal('research',`<span class="eyebrow">TECHNOLOGIE / VÝZKUMNÝ STROM</span><h2>Další stroj je na dosah.</h2><p class="modal-intro">Každý národ má vlastní strom s linií lehkých, středních a těžkých tanků a stíhačů tanků. Bojuj, obsazuj a proměň výzkumné body v nové tanky. Základní stroj každého národa máš hned. Body můžeš využít v libovolné větvi.</p><div class="balance">✦ ${num(progress.xp)} VB <span class="eyebrow" style="display:inline;margin-left:18px">${progress.battles} BITEV · ${progress.wins} VÍTĚZSTVÍ</span></div><div class="nation-picker research-nations" role="group" aria-label="Národ">${researchTabs(researchNation)}</div><div class="research-scroll">${researchTree(researchNation,focusId)}</div><p class="modal-intro">Výzkum tanku stojí 4 500–7 800 VB; základní stroje zůstávají zdarma. Výdělek závisí na výsledku, zásazích a obsazování. Nic se nezkoumá na čas.</p>`);
+ watchResearchLinks();
+ if(focusId)$(`#modal-content [data-research-tank="${focusId}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function switchResearchNation(nation){
+ researchNation=nation;
+ $$('#modal-content [data-research-nation]').forEach(b=>{
+   const active=b.dataset.researchNation===nation;
+   b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+ });
+ $('#modal-content .research-scroll').innerHTML=researchTree(nation);
+ watchResearchLinks();
 }
 function showCustomization(){
  if(game||!renderer)return;
@@ -13762,6 +13859,7 @@ document.addEventListener('click',e=>{
  }
  if(b.dataset.tank)selectTank(b.dataset.tank);
  if(b.dataset.map){progress.map=b.dataset.map;save();renderHangar()}
+ if(b.dataset.researchNation)switchResearchNation(b.dataset.researchNation);
  if(b.dataset.equip){selectTank(b.dataset.equip);closeModal()}
  if(b.dataset.unlock){
    const t=getTank(b.dataset.unlock);
@@ -13769,7 +13867,10 @@ document.addEventListener('click',e=>{
      progress.xp-=t.cost;
      progress.unlocked.push(t.id);
      save();
+     const panel=$('#modal .modal'),scroll=[panel.scrollTop,$('#modal-content .research-scroll')?.scrollLeft||0];
      showResearch(t.id);
+     panel.scrollTop=scroll[0];
+     if($('#modal-content .research-scroll'))$('#modal-content .research-scroll').scrollLeft=scroll[1];
      renderHangar();
      toast(`${fullName(t)} vyzkoumán. Připraven k nasazení.`);
    }
