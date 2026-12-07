@@ -7253,6 +7253,7 @@ function cloudProgress(value={}){
 }
 const EXPIRED='Přihlášení vypršelo. Přihlas se znovu.';
 const conflictError=()=>Object.assign(Error(errors.cloud_conflict),{code:'cloud_conflict'});
+const sameProgress=(a,b)=>!!a&&!!b&&JSON.stringify(cloudProgress(a))===JSON.stringify(cloudProgress(b));
 class PlayerAccount{
  constructor(config,storage,fetcher=globalThis.fetch.bind(globalThis)){
   Object.assign(this,{config,storage,fetcher,profile:null,epoch:0,refreshing:null,saving:null,pending:null,conflicted:false});
@@ -7349,6 +7350,12 @@ class PlayerAccount{
   }
  }
  get pendingKey(){return 'hsw-account-pending:'+this.session?.user.id;}
+ // Uploads made on one revision whose reply never came. Any of them may be what the cloud now holds.
+ get sentKey(){return 'hsw-account-sent:'+this.session?.user.id;}
+ unanswered(revision){
+  try{const sent=JSON.parse(this.storage.getItem(this.sentKey)||'null');return sent?.revision===revision&&Array.isArray(sent.tries)?sent.tries:[];}
+  catch{return [];}
+ }
  async load(){
   const epoch=this.epoch,profile=await this.rpc('hsw_account');
   if(epoch!==this.epoch)throw Error('Relace byla změněna.');
@@ -7357,13 +7364,32 @@ class PlayerAccount{
   try{this.pending=JSON.parse(this.storage.getItem(this.pendingKey)||'null');}catch{this.pending=null;}
   if(this.pending){
    if(this.pending.revision!==profile.revision){
-    const alreadySaved=profile.progress&&JSON.stringify(cloudProgress(profile.progress))===JSON.stringify(cloudProgress(this.pending.progress));
-    if(alreadySaved){this.pending=null;this.storage.removeItem(this.pendingKey);}
-    else{this.conflicted=true;throw conflictError();}
+    if(sameProgress(profile.progress,this.pending.progress)){this.pending=null;this.storage.removeItem(this.pendingKey);}
+    else if(!this.rebaseLostSave(profile)){this.conflicted=true;throw conflictError();}
    }
    await this.flush();
   }
   return this.profile;
+ }
+ // A save can reach the server even when its reply is lost (timeout, dropped connection).
+ // If the cloud holds exactly such a save one revision later, this device made the newer
+ // revision, so the changes queued since then move onto it instead of being a conflict.
+ rebaseLostSave(profile){
+  const base=this.pending?.revision;
+  if(base===undefined||profile.revision!==base+1||!this.unanswered(base).some(p=>sameProgress(profile.progress,p)))return false;
+  this.storage.removeItem(this.sentKey);
+  this.profile=profile;this.remember({revision:profile.revision});
+  if(sameProgress(profile.progress,this.pending.progress)){this.pending=null;this.storage.removeItem(this.pendingKey);}
+  else{this.pending.revision=profile.revision;this.storage.setItem(this.pendingKey,JSON.stringify(this.pending));}
+  return true;
+ }
+ // Another tab of the game on this device saved newer progress: fetch it, unless this tab
+ // has unsaved changes of its own (those still go through the normal conflict check).
+ async pull(){
+  const epoch=this.epoch,profile=await this.rpc('hsw_account');
+  if(epoch!==this.epoch||this.pending||this.saving||this.conflicted)return null;
+  this.profile=profile;this.remember({revision:profile.revision});
+  return profile;
  }
  // Sign-in uses the email address. Registration also sends the chosen nickname;
  // when email confirmation is on, no session comes back until the link is clicked.
@@ -7438,9 +7464,19 @@ class PlayerAccount{
     const pending=this.pending;
     if(pending.revision!==this.profile?.revision){this.conflicted=true;throw conflictError();}
     let revision;
+    const tries=this.unanswered(pending.revision).filter(p=>!sameProgress(p,pending.progress)).slice(-19);
+    this.storage.setItem(this.sentKey,JSON.stringify({revision:pending.revision,tries:[...tries,pending.progress]}));
     try{revision=await this.rpc('hsw_save_progress',{p_progress:pending.progress,p_revision:pending.revision});}
-    catch(error){if(error.code==='cloud_conflict')this.conflicted=true;throw error;}
+    catch(error){
+     if(error.code!=='cloud_conflict')throw error;
+     if(epoch===this.epoch){
+      const profile=await this.rpc('hsw_account');
+      if(epoch===this.epoch&&this.rebaseLostSave(profile))continue;
+     }
+     this.conflicted=true;throw error;
+    }
     if(epoch!==this.epoch)return;
+    this.storage.removeItem(this.sentKey);
     this.profile.revision=revision;this.profile.progress=pending.progress;this.remember({revision});
     if(this.pending===pending){this.pending=null;this.storage.removeItem(this.pendingKey);}
     else{this.pending.revision=revision;this.storage.setItem(this.pendingKey,JSON.stringify(this.pending));}
@@ -7450,7 +7486,7 @@ class PlayerAccount{
  }
  async useRemote(){
   if(this.saving)await this.saving.catch(()=>{});
-  this.conflicted=false;this.pending=null;this.storage.removeItem(this.pendingKey);
+  this.conflicted=false;this.pending=null;this.storage.removeItem(this.pendingKey);this.storage.removeItem(this.sentKey);
   return this.load();
  }
  // Conflict resolution in the other direction: overwrite the cloud with this device's progress.
@@ -7529,7 +7565,7 @@ class PlayerAccount{
   // Already requested on another device: the result is the same.
   try{await this.request('/rest/v1/rpc/hsw_delete_account',{},token);}
   catch(e){if(e.code!=='account_deleted')throw e;}
-  try{this.storage.removeItem(this.pendingKey);}catch{}
+  try{this.storage.removeItem(this.pendingKey);this.storage.removeItem(this.sentKey);}catch{}
   this.forget();
  }
  async submit(score,run){
@@ -7658,6 +7694,7 @@ class AccountUI{
   if(stored&&current&&stored.user.id===current.user.id){
     this.account.session={...stored,meta:{...current.meta,...stored.meta}};
     this.render();
+    if(stored.meta?.revision>this.account.profile?.revision)return this.pullOtherTab();
     return;
   }
   clearTimeout(this.timer);clearTimeout(this.retryTimer);
@@ -7670,6 +7707,16 @@ class AccountUI{
   this.account.adopt(stored);this.setState('restoring');
   if(this.inBattle()){this.retryTimer=setTimeout(()=>this.reconnect(),30000);return;}
   this.restore();
+ }
+ // Another tab saved newer progress. An idle tab takes it, so it never later sends its
+ // older copy, which the server would refuse as a conflict.
+ async pullOtherTab(){
+  const a=this.account;
+  if(this.busy||this.inBattle()||a.pending||a.saving||a.conflicted)return;
+  this.busy=true;
+  try{const profile=await a.pull();if(profile)this.apply(profile);}
+  catch(e){this.fail(e);}
+  finally{this.busy=false;this.refreshOpen();}
  }
  guestProgress(){try{return JSON.parse(this.account.storage.getItem('hsw-guest-progress')||'{}');}catch{return {};}}
  apply(profile){

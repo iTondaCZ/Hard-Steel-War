@@ -117,6 +117,101 @@ test('a save queued on the current cloud revision is uploaded with that revision
   assert.equal(storage.getItem(account.pendingKey),undefined);
 });
 
+// A fake server holding one cloud copy. Setting cloud.dropReply saves the next upload
+// but loses its reply, as a timeout or a dropped connection would.
+function cloudServer(account,cloud){
+  account.fetcher=async(url,options)=>{
+    const name=url.split('/').pop(),body=options.body?JSON.parse(options.body):{};
+    const reply=data=>({ok:true,status:200,json:async()=>data});
+    if(name==='hsw_account')return reply({username:'player',player_id:'p1',revision:cloud.revision,progress:cloud.progress});
+    if(name!=='hsw_save_progress')throw Error('unexpected request '+url);
+    if(body.p_revision!==cloud.revision)return {ok:false,status:400,json:async()=>({message:'cloud_conflict'})};
+    Object.assign(cloud,{revision:cloud.revision+1,progress:body.p_progress});
+    if(cloud.dropReply){cloud.dropReply=false;throw Error('connection lost');}
+    return reply(cloud.revision);
+  };
+}
+
+async function loseSaveReply(){
+  const {account,storage}=loadAccounts();
+  signIn(account);
+  const cloud={revision:5,progress:{xp:900}};
+  cloudServer(account,cloud);
+  await account.load();
+  cloud.dropReply=true;
+  account.queue({xp:1000});
+  await assert.rejects(account.flush(),{code:'network'});
+  assert.deepEqual([cloud.revision,cloud.progress.xp],[6,1000],'the save reached the cloud');
+  return {account,storage,cloud};
+}
+
+test('a save whose reply was lost is not a conflict: later changes are saved on top of it',async()=>{
+  const {account,storage,cloud}=await loseSaveReply();
+  account.queue({xp:1100});
+  await account.flush();
+  assert.deepEqual([cloud.revision,cloud.progress.xp],[7,1100]);
+  assert.equal(account.conflicted,false);
+  assert.equal(storage.getItem(account.pendingKey),undefined);
+});
+
+test('a save whose reply was lost before the page closed is not a conflict at the next sign-in',async()=>{
+  const {account,storage,cloud}=await loseSaveReply();
+  account.queue({xp:1100});
+  const reloaded=new account.constructor(account.config,storage,account.fetcher);
+  await reloaded.load();
+  assert.deepEqual([cloud.revision,cloud.progress.xp],[7,1100]);
+  assert.equal(reloaded.profile.progress.xp,1100);
+  assert.equal(storage.getItem(reloaded.pendingKey),undefined);
+});
+
+test('a lost reply followed by a save from another device is still a conflict',async()=>{
+  const {account,cloud}=await loseSaveReply();
+  Object.assign(cloud,{revision:7,progress:{xp:50}});
+  account.queue({xp:1100});
+  await assert.rejects(account.flush(),{code:'cloud_conflict'});
+  assert.equal(cloud.progress.xp,50,'the other device\'s save is kept');
+  assert.equal(account.conflicted,true);
+});
+
+test('pull() takes a save made by another tab, and leaves alone a tab with its own unsaved changes',async()=>{
+  const {account}=loadAccounts();
+  signIn(account);
+  const cloud={revision:5,progress:{xp:900}};
+  cloudServer(account,cloud);
+  await account.load();
+  Object.assign(cloud,{revision:6,progress:{xp:1200}});
+  assert.equal((await account.pull()).progress.xp,1200);
+  account.queue({xp:1300});
+  await account.flush();
+  assert.equal(cloud.revision,7);
+  account.queue({xp:1400});
+  assert.equal(await account.pull(),null);
+});
+
+test('when another tab saves newer progress, an idle tab takes it instead of keeping its older copy',async()=>{
+  const start=html.indexOf('MODULES["account-ui.js"]=');
+  const MODULES={'accounts.js':{cloudProgress:p=>p},'data.js':{TANKS:[]},'leaderboard.js':{escapeHTML:String}};
+  vm.runInNewContext(html.slice(start,html.indexOf('\nMODULES[',start+1)),{MODULES,Intl,setTimeout,clearTimeout});
+  const tab=({inBattle=false,pending=null}={})=>{
+    const applied=[];
+    const account={session:{user:{id:'u1'},meta:{revision:5}},profile:{revision:5},pending,saving:null,conflicted:false,
+      stored:()=>({user:{id:'u1'},meta:{revision:6}}),
+      pull:async()=>({player_id:'p1',username:'player',revision:6,progress:{xp:1200}}),flush:async()=>{}};
+    const ui=Object.create(MODULES['account-ui.js'].AccountUI.prototype);
+    Object.assign(ui,{account,busy:false,state:'synced',inBattle:()=>inBattle,render(){},refreshOpen(){},flushScores(){},
+      getProgress:()=>({}),applyProgress:p=>applied.push(p)});
+    return {ui,applied};
+  };
+  const idle=tab();
+  await idle.ui.sessionChanged();
+  assert.equal(idle.applied[0]?.xp,1200);
+  for(const busy of [{inBattle:true},{pending:{progress:{},revision:5}}]){
+    const other=tab(busy);
+    await other.ui.sessionChanged();
+    assert.equal(other.applied.length,0);
+  }
+});
+
 test('a queued score refused by the 30-second limit is sent again once the limit is over',async()=>{
   const start=html.indexOf('MODULES["account-ui.js"]=');
   const MODULES={'accounts.js':{},'data.js':{TANKS:[]},'leaderboard.js':{escapeHTML:String}};
