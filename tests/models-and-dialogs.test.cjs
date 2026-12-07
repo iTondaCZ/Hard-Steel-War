@@ -65,7 +65,7 @@ test('Escape closes account and scores even while a form field has focus',()=>{
   for(const view of ['account','scores']){
     let handler,closed=0,prevented=0;
     const ctx=vm.createContext({
-      document:{addEventListener:(_,fn)=>handler=fn},customDraft:null,game:null,
+      document:{addEventListener:(_,fn)=>handler=fn},customDraft:null,sim:{open:false},game:null,
       modalView:view,performance:{now:()=>1000},lastUnlock:0,
       closeModal:()=>closed++,pause:()=>assert.fail('unexpected pause')
     });

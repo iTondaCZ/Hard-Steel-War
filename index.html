@@ -316,12 +316,13 @@ body.in-battle .topbar{display:none}
 .xray-ring{position:absolute;inset:0;pointer-events:none}
 .xray-ring>*{position:absolute;transform:translate(-50%,-50%)}
 .xray-crew-chip{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
-  background:#1d3a25e6;border:1px solid #9fd18a;color:#e4f3d6}
+  background:#0f3a1fe6;border:1px solid #22c55e;color:#d4f7df}
 .xray-crew-chip svg{width:17px;height:17px}
-.xray-crew-chip.wounded{border-color:#e2ad60;color:#f4d7a4;background:#3d3220e6}
-.xray-crew-chip.dead{border-color:#d4463a;background:#3a1612e6;color:#a8594f}
-.xray-crew-chip.dead::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;background:#e5574a;transform:rotate(-45deg)}
-.xray-crew-chip.moving{border-style:dashed;border-color:#f0c27a;color:#f0c27a;animation:xray-blink .7s steps(2) infinite}
+.xray-crew-chip.wounded{border-color:#f5c518;color:#fff0a6;background:#3a330cee}
+.xray-crew-chip.critical{border-color:#e5261c;color:#ffb4ad;background:#3f100cee}
+.xray-crew-chip.dead{border-color:#ff3a2a;background:#060606f0;color:#ff5a4a;box-shadow:0 0 0 1px #ff3a2a55}
+.xray-crew-chip.dead::after{content:'';position:absolute;left:3px;right:3px;top:50%;height:2px;background:#ff3a2a;transform:rotate(-45deg)}
+.xray-crew-chip.moving{border-style:dashed;animation:xray-blink .7s steps(2) infinite}
 @keyframes xray-blink{50%{opacity:.35}}
 .xray-icon{color:#b9c9aa}
 .xray-icon svg{width:18px;height:18px}
@@ -586,11 +587,15 @@ body.in-battle #scene{cursor:none;touch-action:none;outline:none}
   .camera-mode-button{left:12px;top:69px;font-size:7px;padding:7px}
 }
 
+/* Under the camera button on the left: the top-right corner belongs to the
+   hit and death cameras. Narrow screens put those cameras under the score bar,
+   so there the button keeps the top-right corner. */
 #nuke-button{
-  position:absolute;right:25px;top:66px;z-index:8;border:1px solid #baa369;background:#25342ce8;color:#f1d38d;padding:12px 15px;
+  position:absolute;left:25px;top:124px;z-index:8;border:1px solid #baa369;background:#25342ce8;color:#f1d38d;padding:12px 15px;
   font:600 11px monospace;cursor:pointer;
 }
 #nuke-button:disabled{color:#a9b29f;border-color:#65715d;cursor:default}
+@media(max-width:960px){#nuke-button{left:auto;right:25px;top:66px}}
 .mg-hud{margin:9px auto;width:170px;font:10px monospace;color:#cad3ba;text-align:center}
 .mg-hud>div{height:3px;background:#57614e;margin-top:5px}
 .mg-hud i{display:block;height:100%;background:#e6ad5d;width:0}
@@ -626,6 +631,81 @@ body.in-battle #scene{cursor:none;touch-action:none;outline:none}
 }
 
 .customize-button{position:absolute;z-index:3;border:1px solid #bdae78;color:#e5c98b;letter-spacing:1px}
+/* Hit and death cameras, top right: the frame is see-through; the renderer
+   draws the shot replay into its rectangle on the 3D canvas underneath. The
+   kill feed moves down below whichever is showing. */
+/* The right column holds the camera slot, the kill feed under it (room for
+   three entries) and the minimap, so on short screens the cameras shrink. */
+#battle{--cam-top:62px;--cam-right:24px;--hit-w:340px;--death-w:min(440px,42vw);--cam-max-h:max(105px,100vh - 503px)}
+.shot-cam{--w:var(--hit-w);position:absolute;top:var(--cam-top);right:var(--cam-right);width:min(var(--w),var(--cam-max-h) * 4 / 3);aspect-ratio:4/3;pointer-events:none;z-index:6;border:1px solid #8fd2ea66;box-shadow:0 12px 40px #000a,inset 0 0 0 1px #00000055;overflow:hidden;animation:shot-cam-in .25s ease-out}
+.shot-cam.death{--w:var(--death-w)}
+.shot-cam-view{position:absolute;inset:0;background:#0a1316}
+.shot-cam-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot-cam-caption{position:absolute;inset:0;padding:5px 10px 7px;display:flex;flex-direction:column;gap:2px;text-align:left;color:#e8f4f7;text-shadow:0 1px 3px #000;
+  background:linear-gradient(#050b0dd0,#050b0d00 22%),linear-gradient(#050b0d00 66%,#050b0de6)}
+.shot-cam-caption strong{font-size:13px;letter-spacing:2px;color:#ffb347;padding-left:12px;margin-bottom:auto}
+.shot-cam-caption small{font-size:9px;color:#bcd2da;line-height:1.35}
+.shot-cam-caption span{font-size:9px;color:#ffd35c;line-height:1.35}
+.shot-cam-caption span:empty{display:none}
+.shot-cam[data-result=kill] strong{color:#ff4b3a}
+.shot-cam[data-result=ricochet] strong,.shot-cam[data-result=nonpen] strong{color:#8fd2ff}
+.shot-cam::before{content:'';position:absolute;z-index:1;left:9px;top:10px;width:7px;height:7px;border-radius:50%;background:#ff4b3a;box-shadow:0 0 8px #ff4b3a;animation:xray-blink 1s steps(2) infinite}
+.shot-cam.death .shot-cam-caption strong{font-size:15px}
+.shot-cam.death .shot-cam-caption small,.shot-cam.death .shot-cam-caption span{font-size:10px}
+@keyframes shot-cam-in{from{opacity:0}}
+/* The kill feed always sits below the camera slot (sized for the larger death
+   camera), so it never jumps when a camera opens or closes. */
+#battle .kill-feed,#battle #network-hud{top:calc(var(--cam-top) + min(var(--death-w) * .75,var(--cam-max-h)) + 14px)}
+@media(max-width:1100px),(max-height:760px){#battle{--hit-w:270px;--death-w:320px}}
+/* Narrow screens: under the score bar, and the respawn panel steps down. */
+@media(max-width:960px){#battle{--cam-top:136px;--cam-right:12px}#battle.death-cam-on #respawn-panel{top:auto;bottom:16%;transform:translateX(-50%)}}
+@media(max-width:700px),(max-height:560px){#battle{--cam-right:12px;--hit-w:190px;--death-w:220px}}
+@media(max-height:560px){#battle{--cam-top:52px}}
+/* Short and narrow: the nuke button holds the top-right corner, cameras go under it. */
+@media(max-height:560px) and (max-width:960px){#battle{--cam-top:112px}}
+/* Shell simulator */
+#hangar .sim-button{bottom:143px}
+#shell-sim{position:fixed;inset:0;background:var(--backdrop);backdrop-filter:blur(9px);z-index:50;display:flex;align-items:center;justify-content:center;padding:30px}
+.sim-dialog{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 360px;width:min(1500px,100%);height:min(900px,92dvh);background:var(--modal);border:1px solid var(--modal-line);box-shadow:0 30px 100px #0008;overflow:hidden}
+#sim-close{position:absolute;right:12px;top:12px;margin:0;float:none;z-index:4}
+#sim-preview{position:relative;min-width:0;min-height:0;cursor:crosshair;touch-action:none;overflow:hidden}
+#sim-map{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.sim-hint{position:absolute;left:14px;bottom:12px;z-index:2;font-size:10px;color:#cfdad2;text-shadow:0 1px 3px #000;pointer-events:none;letter-spacing:.5px}
+#sim-reticle{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%)}
+#sim-reticle>i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid var(--sim-c,#fff);box-shadow:0 0 0 1px #000a,0 0 12px var(--sim-c,#fff)}
+#sim-reticle>i::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--sim-c,#fff)}
+#sim-reticle>div{position:absolute;left:26px;top:22px;min-width:210px;padding:8px 10px;background:#081014e6;border-left:3px solid var(--sim-c,#fff);color:#e8f1ee;font-size:11px;line-height:1.5;white-space:nowrap}
+#sim-reticle>div b{color:var(--sim-c,#fff);letter-spacing:1px}
+#sim-reticle.left>div{left:auto;right:26px}
+#shell-sim aside{padding:58px 26px 26px;background:var(--surface-2);border-left:1px solid #4d5a48;overflow:auto}
+#shell-sim h2{font-size:26px;margin:12px 0}
+#shell-sim p{color:var(--soft-text);font-size:12px;line-height:1.5}
+.sim-fields label{display:flex;flex-direction:column;gap:6px;margin:12px 0;font-size:12px;color:var(--text)}
+.sim-fields label b{color:var(--accent-text,#e0c58e);font-weight:700}
+.sim-fields select{background:var(--field);border:1px solid var(--field-line);color:var(--text);padding:8px;width:100%}
+.sim-fields input[type=range]{width:100%}
+.sim-toggles{display:flex;gap:16px;flex-wrap:wrap;margin:14px 0 8px;font-size:12px}
+.sim-toggles label{display:flex;align-items:center;gap:6px}
+.sim-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--soft-text);margin-bottom:12px}
+.sim-legend span::before{content:'';display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.sim-legend .pen::before{background:#2ee66b}.sim-legend .maybe::before{background:#ffd21a}.sim-legend .no::before{background:#ff3b30}
+#sim-result{border-top:1px solid var(--modal-line);padding-top:12px;font-size:12px}
+#sim-result:empty{display:none}
+#sim-result h3{font-size:18px;letter-spacing:2px;margin:0 0 6px}
+#sim-result h3.pen{color:#ff9a3c}#sim-result h3.kill{color:#ff4b3a}#sim-result h3.bounce{color:#6fc4ff}
+#sim-result p{margin:4px 0}
+#sim-result ul,#sim-armor ul{list-style:none;margin:8px 0 0;padding:0}
+#sim-result li,#sim-armor li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #ffffff12}
+#sim-result li b{font-weight:700}
+#sim-result li .dead{color:#ff4b3a}#sim-result li .hurt{color:#ffb347}
+#sim-armor{margin-top:16px;font-size:11px;color:var(--soft-text)}
+#sim-armor h4{font-size:11px;letter-spacing:1px;margin:0;color:var(--text)}
+@media(max-width:820px){
+  #shell-sim{padding:10px}.sim-dialog{grid-template-columns:1fr;grid-template-rows:minmax(220px,50%) minmax(0,1fr);height:94dvh}
+  #shell-sim aside{padding:18px}
+  #shell-sim h2{font-size:20px;margin:6px 0}
+  #sim-reticle>div{min-width:0;white-space:normal;width:170px}
+}
 #workshop{position:fixed;inset:0;background:var(--backdrop);backdrop-filter:blur(9px);z-index:50;display:flex;align-items:center;justify-content:center;padding:30px}
 .workshop-dialog{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 340px;width:min(1400px,100%);height:min(850px,90dvh);background:var(--modal);border:1px solid var(--modal-line);box-shadow:0 30px 100px #0008;overflow:hidden}
 #custom-close{position:absolute;right:12px;top:12px;margin:0;float:none}
@@ -902,6 +982,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #efd
   #hangar .vehicle-label h2{font-size:26px}
   #hangar .vehicle-label small{font-size:8px}
   #hangar .customize-button{bottom:86px}
+  #hangar .sim-button{bottom:126px}
   #hangar .deploy-panel{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:17px}
   #hangar .difficulty-label select{padding:10px}
   #hangar .mode-label{grid-column:1/-1;padding-top:10px}
@@ -1003,7 +1084,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #efd
   border-bottom:1px solid #6f7d5e50;color:var(--soft-text);font-size:12px;
 }
 .mp-offline button{border-radius:5px}
-#server-chat{position:absolute;left:25px;top:max(150px,calc(50% - 125px));width:min(330px,calc(100vw - 24px));z-index:12;pointer-events:none}
+#server-chat{position:absolute;left:25px;top:max(176px,calc(50% - 125px));width:min(330px,calc(100vw - 24px));z-index:12;pointer-events:none}
 #server-chat-toggle{
   pointer-events:auto;padding:9px 13px;border:1px solid #7c9e8360;background:#14221ef0;color:#d1e0d4;font:10px monospace;
   border-radius:4px;
@@ -1519,12 +1600,18 @@ html[data-theme=m90] .hangar-heading h1,html[data-theme=m90] .panel-head h2,html
   .battle-score{width:min(65vw,350px);padding:8px}
   .zone-hud{margin-top:6px;gap:12px}
   .battle-map-label,.view-status,.camera-mode-button,.battle-objective{display:none}
-  #nuke-button{left:auto;right:max(12px,env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));min-height:44px;padding:6px;font-size:9px}
+  #nuke-button{left:max(12px,env(safe-area-inset-left));top:calc(60px + env(safe-area-inset-top));min-height:44px;padding:6px;font-size:9px}
   .kill-feed{top:112px;right:12px;max-width:160px}
   .modal button,.modal select{min-height:44px}
   .modal input,.modal select{font-size:16px}
 }
+@media(any-pointer:coarse) and (max-width:960px){
+  #nuke-button{left:auto;right:max(12px,env(safe-area-inset-right))}
+}
 @media(any-pointer:coarse) and (orientation:portrait){
+  /* Below the score bar, with the cameras under it. */
+  #nuke-button{top:calc(96px + env(safe-area-inset-top))}
+  #battle{--cam-top:calc(150px + env(safe-area-inset-top))}
   .driving-hud{bottom:100px}
   .kill-feed{top:165px}
 }
@@ -1547,10 +1634,10 @@ try{const theme=localStorage.getItem('hsw-theme');if(theme==='light'||theme==='m
 </head>
 <body>
 <div id="app">
-<header class="topbar"><a class="brand" href="#" aria-label="Hard Steel War — hangár"><span class="brand-mark">✣</span><span>HARD<span class="brand-light">STEEL WAR</span><small>ARMORED WARFARE</small></span></a><nav aria-label="Hlavní navigace"><button class="nav active" data-view="hangar">Hangár</button><button class="nav" data-view="multiplayer">Multiplayer</button><button class="nav" data-view="guide">Příručka</button><button class="nav" data-view="scores">TOP 5</button></nav><div class="profile"><span class="xp-total"><b>✦</b> <strong id="xp-top">0</strong> <small>VB</small></span><select id="language-select" aria-label="Jazyk"><option value="cs">Čeština</option><option value="en">English</option><option value="auto">Auto</option></select><button id="settings-button" class="icon-button" aria-label="Nastavení">⚙</button><button id="account-chip" class="account-chip" data-view="account" data-state="guest"><span class="account-avatar"></span><span class="account-chip-text"><strong>Přihlásit se</strong><small hidden></small></span></button></div></header>
+<header class="topbar"><a class="brand" href="#" aria-label="Hard Steel War — hangár"><span class="brand-mark">✣</span><span>HARD<span class="brand-light">STEEL WAR</span><small>ARMORED WARFARE</small></span></a><nav aria-label="Hlavní navigace"><button class="nav active" data-view="hangar">Hangár</button><button class="nav" data-view="multiplayer">Multiplayer</button><button class="nav" data-view="guide">Příručka</button><button class="nav" data-view="simulator">Simulátor</button><button class="nav" data-view="scores">TOP 5</button></nav><div class="profile"><span class="xp-total"><b>✦</b> <strong id="xp-top">0</strong> <small>VB</small></span><select id="language-select" aria-label="Jazyk"><option value="cs">Čeština</option><option value="en">English</option><option value="auto">Auto</option></select><button id="settings-button" class="icon-button" aria-label="Nastavení">⚙</button><button id="account-chip" class="account-chip" data-view="account" data-state="guest"><span class="account-avatar"></span><span class="account-chip-text"><strong>Přihlásit se</strong><small hidden></small></span></button></div></header>
 <main id="hangar">
 <div class="hangar-heading"><div><span class="eyebrow">VELITELSTVÍ / HANGÁR</span><h1>Připraven k nasazení.</h1></div><div class="hangar-status" id="hangar-status"><span class="status-dot"></span> 3 NÁRODY · 18 STROJŮ · 6 MAP</div></div>
-<div class="command-layout"><section class="hero"><canvas id="scene" aria-label="3D náhled vybraného tanku"></canvas><div class="hero-shade"></div><div class="hero-copy"><div class="eyebrow">TVŮJ VYBRANÝ STROJ</div></div><div class="hero-corner"><small>Pravým tlačítkem otáčej pohled</small></div><button id="customize-button" class="customize-button">✎ UPRAVIT VZHLED</button><div class="vehicle-label"><span id="hero-flag">DE</span><div><small id="hero-role">STŘEDNÍ TANK · I. ÚROVEŇ</small><h2 id="hero-name">Panzer IV F2</h2></div><span class="hero-year" id="hero-gun">75 <small>mm</small></span></div><div id="loading">PŘIPRAVUJI HANGÁR<span class="loading-line"></span></div></section>
+<div class="command-layout"><section class="hero"><canvas id="scene" aria-label="3D náhled vybraného tanku"></canvas><div class="hero-shade"></div><div class="hero-copy"><div class="eyebrow">TVŮJ VYBRANÝ STROJ</div></div><div class="hero-corner"><small>Pravým tlačítkem otáčej pohled</small></div><button id="customize-button" class="customize-button">✎ UPRAVIT VZHLED</button><button id="sim-button" class="customize-button sim-button">◎ SIMULÁTOR STŘEL</button><div class="vehicle-label"><span id="hero-flag">DE</span><div><small id="hero-role">STŘEDNÍ TANK · I. ÚROVEŇ</small><h2 id="hero-name">Panzer IV F2</h2></div><span class="hero-year" id="hero-gun">75 <small>mm</small></span></div><div id="loading">PŘIPRAVUJI HANGÁR<span class="loading-line"></span></div></section>
 <aside class="deploy-panel"><span class="eyebrow">PŘÍPRAVA BITVY</span><label class="mode-picker">Herní režim<select id="game-mode"><option value="battle">Nadvláda · tanky proti tankům</option><option value="deathmatch">Týmový deathmatch · pouze killy</option><option value="zombies">Zombie · přežití ve vlnách</option><option value="multiplayer">Online · hráči proti hráčům</option></select></label><label class="difficulty-label">Obtížnost <select id="difficulty"><option value="easy">Rekrut</option><option value="normal" selected>Veterán</option><option value="hard">Eso</option></select></label><div class="loadout-summary" role="group" aria-label="Vybraná sestava"><button type="button" class="summary-row" data-jump="vehicles-panel"><span>Stroj</span><strong id="summary-tank">Panzer IV F2</strong><small id="summary-nation"></small></button><button type="button" class="summary-row" data-jump="maps-panel"><span>Bojiště</span><strong id="summary-map">Zelené údolí</strong><small id="summary-map-kind"></small></button></div><div class="mode-label"><span class="mode-icon">⚑</span><div><strong>NADVLÁDA</strong><small>3 zóny · 4,84 km² · 6 proti 6</small></div></div><p><span id="matchup-label">Bitva národů</span><br>Obsaď zóny. Vybojuj další stroj.</p><button id="play-button" class="primary-button">DO BITVY <span>→</span></button><div class="offline-note"><i></i> Boti i fyzika běží na tvém zařízení</div></aside></div>
 <div class="hangar-content"><div class="loadout-grid">
 <section id="vehicles-panel" class="loadout-panel" aria-labelledby="vehicles-title"><div class="panel-head"><div><span class="eyebrow">01 / VOZIDLO</span><h2 id="vehicles-title">Vyber národ a stroj</h2></div><button class="research-button" data-view="research"><span>Výzkumný strom ↗</span><small id="research-xp">✦ 0 VB</small><b id="research-ready" hidden></b></button></div><div id="nation-tabs" class="nation-picker" role="group" aria-label="Národ"></div><div class="garage-grid"><div id="tank-cards" class="tank-cards"></div><aside class="spec-panel"><div class="spec-heading"><span>TECHNICKÝ PROFIL</span><span id="spec-role">STŘEDNÍ</span></div><div id="tank-specs"></div><p id="tank-description"></p></aside></div></section>
@@ -1558,10 +1645,10 @@ try{const theme=localStorage.getItem('hsw-theme');if(theme==='light'||theme==='m
 </div>
 <section class="game-about" aria-labelledby="about-title"><div><span class="eyebrow">TANKOVÁ HRA ZDARMA</span><h2 id="about-title">Co je Hard Steel War?</h2></div><div><p>Hard Steel War je bezplatná 3D tanková hra, kterou hraješ přímo v prohlížeči bez stahování. Vel tankům Německa, USA a SSSR, zkoumej nové stroje a upravuj jejich vzhled vlastními 3D modely.</p><p>Bojuj proti botům, vyzkoušej online multiplayer s přáteli nebo přežij vlny zombie. V režimu Nadvláda obsazuj zóny, v týmovém deathmatchi nič soupeřovy tanky. Hra podporuje češtinu i angličtinu a po prvním načtení nabízí i hraní proti botům offline.</p><small>Pro přehled návštěvnosti odesíláme do Supabase anonymní záznam návštěvy bez jména, e-mailu a cookies. Respektujeme Do Not Track i Global Privacy Control.</small></div></section><footer><span>HARD STEEL WAR <b> / </b> EXPERIMENTÁLNÍ TANKOVÝ POLYGON</span><span class="text-button">OFFLINE EDICE · VŠE V TOMTO SOUBORU</span><button class="text-button" data-view="guide">Ovládání a mechaniky ↗</button><button class="text-button" data-view="cookies">Cookies a soukromí ↗</button></footer></div>
 </main>
-<section id="battle" hidden><div id="battle-scene"></div><div class="battle-top"><button id="pause-button" class="hud-button">Ⅱ</button><div class="battle-score"><div class="score-row"><span class="team-blue">SPOJENCI <b id="friendly-score">2000</b></span><span id="battle-time">12:00</span><span class="team-red"><b id="enemy-score">2000</b> NEPŘÍTEL</span></div><div class="ticket-bars"><i id="friendly-bar"></i><i id="enemy-bar"></i></div><div id="zone-hud" class="zone-hud"></div></div><span class="battle-map-label" id="battle-map-label"></span></div><div id="network-hud" hidden></div><section id="server-chat" hidden><button id="server-chat-toggle" type="button">CHAT · ENTER</button><div id="server-chat-body" hidden><div id="server-chat-log" role="log" aria-label="Chat" aria-live="polite"></div><form id="server-chat-form"><input id="server-chat-input" aria-label="Zpráva" placeholder="Napiš zprávu…" maxlength="180" autocomplete="off"><button type="submit">ODESLAT</button></form></div></section><aside id="team-roster" hidden></aside><div id="name-tags"></div><div id="zombie-hud" hidden></div><div id="scope-overlay" class="scope-overlay" hidden><canvas id="scope-canvas" aria-hidden="true"></canvas></div><div id="view-status" class="view-status"></div><button id="camera-mode-button" class="camera-mode-button">1. OSOBA</button><div id="gun-marker" hidden></div><div id="reticle"><span></span></div><div id="action-rings" aria-live="polite"><div class="action-ring-row"></div><span id="repair-needed" hidden>NUTNÁ OPRAVA · F</span></div><div id="hit-notice" aria-live="polite"></div><div id="kill-confirmation" class="kill-confirmation" hidden><span>✦</span><strong>CÍL ZNIČEN</strong><small></small></div><div id="kill-feed" class="kill-feed"></div><div class="battle-objective" id="battle-objective">OBSAĎ A UDRŽ ZÓNY</div><div id="damage-flash"></div><div id="nuke-flash"></div><button id="nuke-button" disabled>☢ BODY 0 / 10</button><div class="battle-bottom"><div class="module-panel"><div class="module-layout"><div id="xray-hud" class="xray-hud"><div class="xray-speed"><strong id="xray-speed">0</strong><span>km/h</span></div><canvas id="xray-canvas" aria-label="Rentgen tanku shora"></canvas><div id="xray-crew" class="xray-ring"></div><div id="xray-smoke" class="xray-ring"></div></div></div><div class="module-actions"><button id="repair-button">[F] Opravit</button><button id="smoke-button">[G] Kouř <span>3</span></button></div><button id="secondary-button" class="missile-action" hidden>[R] 75 mm · PŘIPRAVENO</button><button id="missile-button" class="missile-action" hidden>[2] RAKETA 4/4</button></div><div class="driving-hud"><small id="cruise-status" hidden></small><div class="speed"><strong id="speed-value">0</strong><span>km/h</span></div><div class="ammo-hud"><div class="shell-icon"></div><div><strong id="ammo-name">APHE</strong><small id="reload-label">PŘIPRAVENO</small><div class="reload-track"><i id="reload-bar"></i></div></div><span id="reload-count"></span></div><div class="mg-hud"><span id="mg-status">KULOMET</span><div><i id="mg-heat"></i></div></div></div><div class="minimap-wrap"><canvas id="minimap" width="300" height="300" aria-label="Taktická mapa bojiště"></canvas></div></div><div id="respawn-panel" hidden><span class="eyebrow">STROJ VYŘAZEN</span><h2>Bitva ještě nekončí.</h2><p id="death-killer" translate="no"></p><p id="respawn-text">Připravuje se záložní tank…</p><button id="respawn-button" class="primary-button">ZPĚT DO BOJE →</button></div><div class="touch-controls"><div id="touch-stick" role="group" aria-label="Joystick"><span>POHYB</span><i></i></div><div class="touch-pad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="touch-aim-actions"><button id="touch-scope">ZAMĚŘOVAČ</button><button id="touch-mg">KULOMET</button><button id="touch-fire">PALBA</button></div></div></section>
+<section id="battle" hidden><div id="battle-scene"></div><div class="battle-top"><button id="pause-button" class="hud-button">Ⅱ</button><div class="battle-score"><div class="score-row"><span class="team-blue">SPOJENCI <b id="friendly-score">2000</b></span><span id="battle-time">12:00</span><span class="team-red"><b id="enemy-score">2000</b> NEPŘÍTEL</span></div><div class="ticket-bars"><i id="friendly-bar"></i><i id="enemy-bar"></i></div><div id="zone-hud" class="zone-hud"></div></div><span class="battle-map-label" id="battle-map-label"></span></div><div id="network-hud" hidden></div><section id="server-chat" hidden><button id="server-chat-toggle" type="button">CHAT · ENTER</button><div id="server-chat-body" hidden><div id="server-chat-log" role="log" aria-label="Chat" aria-live="polite"></div><form id="server-chat-form"><input id="server-chat-input" aria-label="Zpráva" placeholder="Napiš zprávu…" maxlength="180" autocomplete="off"><button type="submit">ODESLAT</button></form></div></section><aside id="team-roster" hidden></aside><div id="name-tags"></div><div id="zombie-hud" hidden></div><div id="scope-overlay" class="scope-overlay" hidden><canvas id="scope-canvas" aria-hidden="true"></canvas></div><div id="view-status" class="view-status"></div><button id="camera-mode-button" class="camera-mode-button">1. OSOBA</button><div id="gun-marker" hidden></div><div id="reticle"><span></span></div><div id="action-rings" aria-live="polite"><div class="action-ring-row"></div><span id="repair-needed" hidden>NUTNÁ OPRAVA · F</span></div><div id="hit-notice" aria-live="polite"></div><div id="kill-confirmation" class="kill-confirmation" hidden><span>✦</span><strong>CÍL ZNIČEN</strong><small></small></div><div id="kill-feed" class="kill-feed"></div><div class="battle-objective" id="battle-objective">OBSAĎ A UDRŽ ZÓNY</div><div id="damage-flash"></div><div id="nuke-flash"></div><button id="nuke-button" disabled>☢ BODY 0 / 10</button><div class="battle-bottom"><div class="module-panel"><div class="module-layout"><div id="xray-hud" class="xray-hud"><div class="xray-speed"><strong id="xray-speed">0</strong><span>km/h</span></div><canvas id="xray-canvas" aria-label="Rentgen tanku shora"></canvas><div id="xray-crew" class="xray-ring"></div><div id="xray-smoke" class="xray-ring"></div></div></div><div class="module-actions"><button id="repair-button">[F] Opravit</button><button id="smoke-button">[G] Kouř <span>3</span></button></div><button id="secondary-button" class="missile-action" hidden>[R] 75 mm · PŘIPRAVENO</button><button id="missile-button" class="missile-action" hidden>[2] RAKETA 4/4</button></div><div class="driving-hud"><small id="cruise-status" hidden></small><div class="speed"><strong id="speed-value">0</strong><span>km/h</span></div><div class="ammo-hud"><div class="shell-icon"></div><div><strong id="ammo-name">APHE</strong><small id="reload-label">PŘIPRAVENO</small><div class="reload-track"><i id="reload-bar"></i></div></div><span id="reload-count"></span></div><div class="mg-hud"><span id="mg-status">KULOMET</span><div><i id="mg-heat"></i></div></div></div><div class="minimap-wrap"><canvas id="minimap" width="300" height="300" aria-label="Taktická mapa bojiště"></canvas></div></div><div id="hit-cam" class="shot-cam" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="death-cam" class="shot-cam death" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="respawn-panel" hidden><span class="eyebrow">STROJ VYŘAZEN</span><h2>Bitva ještě nekončí.</h2><p id="death-killer" translate="no"></p><p id="respawn-text">Připravuje se záložní tank…</p><button id="respawn-button" class="primary-button">ZPĚT DO BOJE →</button></div><div class="touch-controls"><div id="touch-stick" role="group" aria-label="Joystick"><span>POHYB</span><i></i></div><div class="touch-pad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="touch-aim-actions"><button id="touch-scope">ZAMĚŘOVAČ</button><button id="touch-mg">KULOMET</button><button id="touch-fire">PALBA</button></div></div></section>
 <section id="scores-page" class="scores-page" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="scores-title"><button id="scores-close" class="modal-close" aria-label="Zavřít">&times;</button><h1 id="scores-title" tabindex="-1">TOP 5</h1><div id="scores-content"></div></div></section>
 <div id="modal" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button id="close-modal" class="modal-close" aria-label="Zavřít">×</button><div id="modal-content"></div></section></div>
-<section id="workshop" hidden><div class="workshop-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-title"><button id="custom-close" class="modal-close" aria-label="Zavřít">&times;</button><div id="custom-preview"></div><aside><span class="eyebrow">DÍLNA / VLASTNÍ VZHLED</span><h2 id="custom-title" tabindex="-1"></h2><p>Pravým tlačítkem si tank prohlédni ze všech stran. Štětec a nálepky použij přímo na 3D náhledu.</p><div id="custom-form"></div><button id="custom-reset" class="text-button">Obnovit původní vzhled</button><div class="custom-actions"><small id="custom-price" role="status"></small><button id="custom-save" class="primary-button">ULOŽIT VZHLED</button><button id="custom-cancel" class="secondary-button">ZRUŠIT</button></div><small>Úpravy vzhledu nemění bojové vlastnosti. Odemčené položky a vlastní vzhledy přeneseš zálohou v nastavení.</small></aside></div></section><div id="toast" role="status"></div>
+<section id="workshop" hidden><div class="workshop-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-title"><button id="custom-close" class="modal-close" aria-label="Zavřít">&times;</button><div id="custom-preview"></div><aside><span class="eyebrow">DÍLNA / VLASTNÍ VZHLED</span><h2 id="custom-title" tabindex="-1"></h2><p>Pravým tlačítkem si tank prohlédni ze všech stran. Štětec a nálepky použij přímo na 3D náhledu.</p><div id="custom-form"></div><button id="custom-reset" class="text-button">Obnovit původní vzhled</button><div class="custom-actions"><small id="custom-price" role="status"></small><button id="custom-save" class="primary-button">ULOŽIT VZHLED</button><button id="custom-cancel" class="secondary-button">ZRUŠIT</button></div><small>Úpravy vzhledu nemění bojové vlastnosti. Odemčené položky a vlastní vzhledy přeneseš zálohou v nastavení.</small></aside></div></section><section id="shell-sim" hidden><div class="sim-dialog" role="dialog" aria-modal="true" aria-labelledby="sim-title"><button id="sim-close" class="modal-close" aria-label="Zavřít">&times;</button><div id="sim-preview"><canvas id="sim-map" aria-hidden="true"></canvas><div id="sim-reticle" hidden><i></i><div></div></div><div class="sim-hint">Klikni pro výstřel · táhni pro otočení · kolečkem přibliž</div></div><aside><span class="eyebrow">STŘELNICE / ANALÝZA PRŮBOJNOSTI</span><h2 id="sim-title" tabindex="-1">Simulátor střel</h2><p>Vyber, kdo střílí a na co. Najeď na pancíř a uvidíš jeho účinnou tloušťku. Kliknutím vystřelíš a uvidíš, co střela udělá uvnitř.</p><div class="sim-fields"><label>Střílí<select id="sim-shooter"></select></label><label>Munice<select id="sim-ammo"></select></label><label>Cíl<select id="sim-target"></select></label><label>Vzdálenost <b id="sim-distance-value">100 m</b><input id="sim-distance" type="range" min="10" max="2000" step="10" value="100"></label><label>Natočení věže cíle <b id="sim-yaw-value">0°</b><input id="sim-yaw" type="range" min="-180" max="180" step="5" value="0"></label></div><div class="sim-toggles"><label><input type="checkbox" id="sim-map-toggle" checked> Mapa průbojnosti</label><label><input type="checkbox" id="sim-xray-toggle"> Rentgen</label></div><div class="sim-legend"><span class="pen">Průstřel</span><span class="maybe">Možný průstřel</span><span class="no">Bez průstřelu</span></div><div id="sim-result" aria-live="polite"></div><div id="sim-armor"></div></aside></div></section><div id="toast" role="status"></div>
 </div>
 <script src="visit-tracker.js"></script>
 <script src="vendor/three.js"></script>
@@ -1569,6 +1656,8 @@ try{const theme=localStorage.getItem('hsw-theme');if(theme==='light'||theme==='m
 const MODULES={};
 MODULES["i18n-content.js"]=(()=>{
 const CONTENT_TRANSLATIONS=[
+ // Hit camera, death camera and shell simulator.
+ ['Zásah pásu', 'Track hit'],['Šance na odraz', 'Ricochet chance'],['Požár', 'Fire'],['účinně', 'effective'],['průbojnost', 'penetration'],['Pás', 'Track'],['Horní čelní plát', 'Upper front plate'],['Dolní čelní plát', 'Lower front plate'],['Bok korby', 'Hull side'],['Spodní bok korby', 'Lower hull side'],['Záď korby', 'Hull rear'],['Strop korby', 'Hull roof'],['Dno korby', 'Hull floor'],['Čelo věže', 'Turret front'],['Štít děla', 'Gun mantlet'],['Bok věže', 'Turret side'],['Záď věže', 'Turret rear'],['Strop věže', 'Turret roof'],['Simulátor střel', 'Shell simulator'],['Simulátor', 'Simulator'],['STŘELNICE / ANALÝZA PRŮBOJNOSTI', 'FIRING RANGE / PROTECTION ANALYSIS'],['Vyber, kdo střílí a na co. Najeď na pancíř a uvidíš jeho účinnou tloušťku. Kliknutím vystřelíš a uvidíš, co střela udělá uvnitř.', 'Choose who fires and at what. Hover over the armor to see its effective thickness. Click to fire and see what the round does inside.'],['Střílí', 'Shooter'],['Cíl', 'Target'],['Vzdálenost', 'Distance'],['Natočení věže cíle', 'Target turret traverse'],['Mapa průbojnosti', 'Penetration map'],['Rentgen', 'X-ray'],['Možný průstřel', 'Possible penetration'],['Bez průstřelu', 'No penetration'],['Klikni pro výstřel · táhni pro otočení · kolečkem přibliž', 'Click to fire · drag to rotate · scroll to zoom'],['Hlavní zbraň', 'Main gun'],['Koaxiální kanón', 'Coaxial gun'],['Naváděná raketa', 'Guided missile'],['Pancéřování', 'Armor'],['Převodovka', 'Transmission'],['Palivová nádrž', 'Fuel tank'],['Závěr děla', 'Gun breech'],['Pohon věže', 'Turret drive'],['Mimo cíl', 'Miss'],['Střela projde pod korbou', 'The round passes under the hull'],['sklon', 'slope'],['za pásem', 'behind the track'],['Úhel dopadu', 'Impact angle'],['Průbojnost', 'Penetration'],['odraz', 'ricochet'],['Tank zničen', 'Vehicle destroyed'],['účinná tloušťka', 'effective thickness'],['Skrýt výstřel', 'Hide shot'],
  ["Účet","Account"],
  ["HRÁČSKÝ ÚČET","PLAYER ACCOUNT"],
  ["Hráčský účet","Player account"],
@@ -3812,6 +3901,42 @@ const CREW_ROLES=['commander','gunner','loader','driver','radio'];
 // Height of each visible turret's roof above the traverse ring, in metres.
 const TURRET_ROOF={pz4f2:1.43,pz4h:1.43,tigerh1:1.43,tigere:1.34,tiger2:1.43,m4a1:1.48,m4a2:1.48,m4a376:1.7,m26:1.36,m18:.97,
   t341941:1.2,t341942:1.22,t3485:1.36,is1:1.48,is2:1.48,maus:1.66};
+// Armour plates: [thickness mm, slope in degrees from the vertical]; roof and
+// floor are flat plates (thickness only). The hull front face is the lower
+// front plate (lfp) up to `split` of its height and the upper one (ufp) above;
+// `side` is the hull side above the track tops, `sideLow` the hull behind the
+// running gear. On the turret front the gun mantlet covers `mantletW` metres
+// around the gun. Values follow the real vehicles, rounded.
+const ARMOR={
+  pz4f2:{ufp:[50,10],lfp:[50,14],side:[30,0],sideLow:[30,0],rear:[20,10],roof:12,floor:10,tFront:[50,11],mantlet:[50,0],mantletW:.9,tSide:[30,25],tRear:[30,15],tRoof:10},
+  pz4h:{ufp:[80,10],lfp:[80,14],side:[30,0],sideLow:[30,0],rear:[20,10],roof:12,floor:10,tFront:[50,10],mantlet:[50,0],mantletW:.9,tSide:[30,25],tRear:[30,15],tRoof:16},
+  tigerh1:{ufp:[100,10],lfp:[100,25],split:.55,side:[80,0],sideLow:[60,0],rear:[80,9],roof:25,floor:25,tFront:[100,8],mantlet:[120,0],mantletW:1.3,tSide:[80,0],tRear:[80,0],tRoof:25},
+  tigere:{ufp:[100,10],lfp:[100,25],split:.55,side:[80,0],sideLow:[60,0],rear:[80,9],roof:25,floor:25,tFront:[100,8],mantlet:[120,0],mantletW:1.3,tSide:[80,0],tRear:[80,0],tRoof:40},
+  tiger2:{ufp:[150,50],lfp:[100,50],side:[80,25],sideLow:[80,0],rear:[80,30],roof:40,floor:25,tFront:[180,9],mantlet:[150,0],mantletW:.9,tSide:[80,21],tRear:[80,20],tRoof:44},
+  maus:{ufp:[200,55],lfp:[200,35],side:[185,0],sideLow:[160,0],rear:[150,38],roof:60,floor:100,tFront:[240,0],mantlet:[250,0],mantletW:1.4,tSide:[200,30],tRear:[200,15],tRoof:60},
+  m4a1:{ufp:[51,50],lfp:[51,30],split:.55,side:[38,0],sideLow:[38,0],rear:[38,10],roof:19,floor:13,tFront:[76,30],mantlet:[89,0],mantletW:.9,tSide:[51,5],tRear:[51,0],tRoof:25},
+  m4a2:{ufp:[64,47],lfp:[51,30],split:.55,side:[38,0],sideLow:[38,0],rear:[38,10],roof:19,floor:13,tFront:[76,30],mantlet:[89,0],mantletW:.9,tSide:[51,5],tRear:[51,0],tRoof:25},
+  m4a376:{ufp:[64,47],lfp:[64,25],split:.55,side:[38,0],sideLow:[38,0],rear:[38,10],roof:19,floor:13,tFront:[64,0],mantlet:[89,0],mantletW:1,tSide:[64,0],tRear:[64,0],tRoof:25},
+  m18:{ufp:[13,38],lfp:[13,24],side:[13,23],sideLow:[13,0],rear:[13,10],roof:7,floor:5,tFront:[19,23],mantlet:[19,0],mantletW:.8,tSide:[13,20],tRear:[13,10],tRoof:0},
+  m26:{ufp:[102,46],lfp:[76,53],side:[76,0],sideLow:[51,0],rear:[51,10],roof:22,floor:13,tFront:[102,0],mantlet:[114,0],mantletW:1.1,tSide:[76,0],tRear:[76,0],tRoof:25},
+  t341941:{ufp:[45,60],lfp:[45,53],side:[40,40],sideLow:[45,0],rear:[40,47],roof:20,floor:15,tFront:[45,30],mantlet:[45,0],mantletW:.8,tSide:[45,30],tRear:[45,30],tRoof:15},
+  t341942:{ufp:[45,60],lfp:[45,53],side:[40,40],sideLow:[45,0],rear:[40,47],roof:20,floor:15,tFront:[65,20],mantlet:[52,0],mantletW:.8,tSide:[52,20],tRear:[52,10],tRoof:20},
+  t3485:{ufp:[45,60],lfp:[45,53],side:[45,40],sideLow:[45,0],rear:[45,47],roof:20,floor:20,tFront:[90,20],mantlet:[90,0],mantletW:.9,tSide:[75,20],tRear:[52,10],tRoof:20},
+  is1:{ufp:[120,30],lfp:[100,30],side:[90,15],sideLow:[90,0],rear:[60,45],roof:30,floor:20,tFront:[100,20],mantlet:[100,0],mantletW:1,tSide:[100,20],tRear:[100,30],tRoof:30},
+  is2:{ufp:[100,60],lfp:[100,30],side:[90,15],sideLow:[90,0],rear:[60,45],roof:30,floor:20,tFront:[100,20],mantlet:[100,0],mantletW:1.1,tSide:[90,20],tRear:[100,30],tRoof:30},
+  btr80a:{ufp:[10,60],lfp:[10,45],side:[7,15],sideLow:[7,0],rear:[7,10],roof:7,floor:7,tFront:[10,25],mantlet:[10,0],mantletW:.5,tSide:[7,25],tRear:[7,25],tRoof:7},
+  bmpt:{ufp:[80,68],lfp:[80,60],side:[80,0],sideLow:[70,0],rear:[45,0],roof:40,floor:20,tFront:[100,20],mantlet:[60,0],mantletW:.9,tSide:[60,20],tRear:[40,10],tRoof:30},
+};
+const armorCache=new Map();
+// Every plate of a vehicle, filled in from its front/side/rear summary when the
+// table has no entry for it.
+function armorPlates(type){
+  const cached=armorCache.get(type);if(cached)return cached;
+  const a=getTank(type).armor,row=ARMOR[type]||{};
+  const plates={ufp:[a.front,0],lfp:[a.front,0],side:[a.side,0],sideLow:[a.side,0],rear:[a.rear,0],roof:Math.round(a.side*.45),floor:Math.round(a.side*.3),
+    tFront:[a.front,0],mantlet:[a.front,0],mantletW:.9,tSide:[a.side,0],tRear:[a.rear,0],tRoof:Math.round(a.side*.45),split:.45,...row};
+  armorCache.set(type,plates);return plates;
+}
 const layouts=new Map();
 function tankLayout(type){
   const cached=layouts.get(type);if(cached)return cached;
@@ -3901,7 +4026,7 @@ function tankLayout(type){
   layouts.set(type,layout);return layout;
 }
 
-return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES};
+return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
 })();
 MODULES["tactics.js"]=(()=>{
 const {getTank,waterBetween} = MODULES["data.js"];
@@ -4234,7 +4359,7 @@ const {TacticalDirector} = MODULES["tactics.js"];
 const {ObstacleIndex,Lattice} = MODULES["spatial.js"];
 // Tanks with deep-wading gear (Maus, both Tiger I variants); the rest drown.
 const WADERS=new Set(['maus','tigerh1','tigere']),DROWN_TIME=5;
-const { TANKS, getTank, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, tankLayout } = MODULES["data.js"];
+const { TANKS, getTank, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, tankLayout, armorPlates } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, secondaryWeaponGeometry, solveWeaponAim, GRAVITY } = MODULES["ballistics.js"];
 const TAU = Math.PI * 2;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -4307,6 +4432,331 @@ function damageCrew(t,amount,index=-1){
   let loss=0;
   for(const [i,c] of t.crew.entries())if((index<0||i===index)&&c.hp>0){const d=Math.min(c.hp,amount);c.hp-=d;loss+=d;}
   return loss;
+}
+// ---------------------------------------------------------------------------
+// Armour and penetration. A hull or turret face stands for one plate of
+// armorPlates(): its slope tilts the face normal, so the impact angle comes
+// from the round's real direction against the sloped plate. Cannon and
+// autocannon rounds turn a few degrees towards the normal as they bite; a round
+// much wider than the plate overmatches it (slope counts for less and it no
+// longer ricochets). Thin plates do not arm an APHE fuse.
+const DEG=Math.PI/180;
+const BURST_POWER={pz4f2:1,pz4h:1,tigerh1:1.4,tigere:1.4,tiger2:1.45,m4a1:1.25,m4a2:1.25,m4a376:.95,m26:1.4,t341941:1.35,t341942:1.35,t3485:1.45,is1:1.45,is2:1.8};
+// The ricochet chance climbs from 0 to 1 between these impact angles (degrees from the plate normal).
+const RICOCHET_ANGLES={cannon:[50,70],autocannon:[55,75],machinegun:[45,68],missile:[72,86]};
+const NORMALIZATION={cannon:5,autocannon:5,machinegun:0,missile:0};
+// Effective thickness (mm) an APHE round must cross to arm its fuse.
+const FUSE_SENSITIVITY=10;
+const smoothStep=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);};
+const caliberOf=type=>{const s=getTank(type);return s.gunCaliber||parseInt(s.gun)||75;};
+const r2=v=>Math.round(v*100)/100;
+const pt=p=>[r2(p.x),r2(p.y),r2(p.z)];
+function shellCaliber(shell,shooterType){
+  if(shell.caliber)return shell.caliber;
+  const weapon=shell.missile?'missile':shell.weapon||'cannon';
+  return weapon==='missile'?152:weapon==='machinegun'?7.92:weapon==='autocannon'?30:shell.secondary?75:shooterType?caliberOf(shooterType):75;
+}
+// The plate behind the face that was hit, with its outward normal in the frame
+// of that box (the turret's for turret hits). Front plates lean back, the lower
+// front plate leans forward under the nose, side plates lean in at the top.
+function plateAt(t,hit){
+  const A=armorPlates(t.type),geo=weaponGeometry(t.type),s=hit.sign,l=hit.local;
+  const plate=(id,[mm,slope],axis,sign,up=1)=>{
+    const a=slope*DEG,c=Math.cos(a),n=Math.sin(a)*up;
+    return {id,mm,slope,normal:axis==='z'?{x:0,y:n,z:c*sign}:{x:c*sign,y:n,z:0}};
+  };
+  const flat=(id,mm,sign)=>({id,mm,slope:0,normal:{x:0,y:sign,z:0}});
+  if(hit.turret){
+    if(hit.axis==='y')return s>0?flat('tRoof',A.tRoof,1):flat('roof',A.roof,-1);
+    if(hit.axis==='x')return plate('tSide',A.tSide,'x',s);
+    if(s<0)return plate('tRear',A.tRear,'z',-1);
+    const gun=Math.abs(l.x)<A.mantletW/2&&Math.abs(l.y-geo.turretBaseY-geo.gunY)<.38;
+    return gun?plate('mantlet',A.mantlet,'z',1):plate('tFront',A.tFront,'z',1);
+  }
+  if(hit.axis==='y')return s>0&&l.y>.9?flat('roof',A.roof,1):flat('floor',A.floor,s);
+  if(hit.axis==='x')return l.y<trackTop(t.type)?plate('sideLow',A.sideLow,'x',s):plate('side',A.side,'x',s);
+  if(s<0)return plate('rear',A.rear,'z',-1);
+  return l.y>=.35+(geo.turretBaseY-.4)*A.split?plate('ufp',A.ufp,'z',1):plate('lfp',A.lfp,'z',1,-1);
+}
+// Effective thickness, penetration and ricochet for a round arriving with
+// velocity v (plate frame). Without rand the result is the expected one, as the
+// shell simulator shows it; extra is armour already crossed (a track).
+function armorCheck(shell,plate,v,caliber,rand=null,extra=0){
+  const speed=Math.hypot(v.x,v.y,v.z)||1,n=plate.normal;
+  const angle=Math.acos(clamp(-(v.x*n.x+v.y*n.y+v.z*n.z)/speed,0,1))/DEG;
+  const weapon=shell.missile?'missile':shell.weapon||'cannon',mm=Math.max(0,plate.mm||0),ratio=mm?caliber/mm:Infinity;
+  const turned=Math.max(0,angle-(NORMALIZATION[weapon]??0));
+  const k=weapon==='missile'?1:clamp(1.25-.25*ratio,.5,1);
+  const eff=(mm?mm*Math.pow(1/Math.max(.12,Math.cos(turned*DEG)),k):0)+extra;
+  let [lo,hi]=RICOCHET_ANGLES[weapon]||RICOCHET_ANGLES.cannon;
+  if(weapon!=='missile'&&ratio>1){const shift=Math.min(2,ratio-1)*8;lo+=shift;hi+=shift;}
+  const chance=!mm||shell.overmatch||(weapon!=='missile'&&ratio>=3)?0:smoothStep(lo,hi,angle);
+  const falloff=shell.missile?1:Math.max(.70,1-(shell.distance||0)*.00062);
+  const pen=shell.penetration*falloff*(rand?.96+rand()*.08:1);
+  const ricochet=chance>0&&(rand?rand()<chance:chance>=.5);
+  return {angle,eff,pen,chance,ricochet,penetrated:!ricochet&&(!!shell.overmatch||pen>=eff)};
+}
+// Tracks and road wheels are a thin outer layer, as on the models: they run
+// along the outer band of the hit box from the ground up to the top of the
+// track loop. Behind them the hull continues down to its belly: the sponsons
+// from 0.77 m up, the narrower lower hull between the tracks below that. A shot
+// through the running gear goes on into whichever hull part is behind it; only
+// one passing under the belly hits the track alone (hull: null).
+function trackPass(t,hit){
+  if(hit.turret||hit.local.y>=trackTop(t.type)||Math.abs(hit.local.x)<=t.width*.405)return null;
+  const v=hit.localVelocity,speed=Math.hypot(v.x,v.y,v.z)||1;
+  const armor=(getTank(t.type).wheeled?3:12)/Math.max(.6,Math.abs(v[hit.axis])/speed);
+  const end={x:hit.local.x+v.x/speed*t.length*2,y:hit.local.y+v.y/speed*t.length*2,z:hit.local.z+v.z/speed*t.length*2};
+  const upper=segmentBox(hit.local,end,{x:-t.width*.405,y:.77,z:-t.length/2},{x:t.width*.405,y:weaponGeometry(t.type).turretBaseY-.05,z:t.length/2});
+  const lower=segmentBox(hit.local,end,{x:-t.width*.33,y:HULL_BELLY,z:-t.length*.47},{x:t.width*.33,y:.77,z:t.length*.47});
+  const box=upper&&(!lower||upper.t<=lower.t)?upper:lower;
+  return {armor,trackId:hit.local.x<0?'trackL':'trackR',
+    hull:box?{...hit,axis:box.axis,sign:box.sign,local:{x:mix(hit.local.x,end.x,box.t),y:mix(hit.local.y,end.y,box.t),z:mix(hit.local.z,end.z,box.t)}}:null};
+}
+// Health of every part (layout.parts order) and every crew box (layout.crew
+// order: the living occupant's health, 0 for a body only, -1 when empty).
+function internalsState(t){
+  const layout=tankLayout(t.type);
+  return {parts:layout.parts.map(p=>Math.round(Math.max(0,t.parts?.[p.id]??100))),
+    crew:layout.crew.map((_,i)=>{
+      if(!t.crew)return 100;
+      let hp=-1;for(const c of t.crew)if(c.at===i)hp=Math.max(hp,c.hp>0?Math.max(1,Math.round(c.hp)):0);
+      return hp;
+    })};
+}
+// How far something travelling from p along unit d stays inside the vehicle
+// (hull and turret taken as one box).
+function exitDistance(t,p,d){
+  const geo=weaponGeometry(t.type),hx=t.width/2-.1,hz=t.length/2-.1,top=geo.turretBaseY+(geo.turretHeight??1)-.08;
+  let far=Infinity;
+  for(const [k,min,max] of [['x',-hx,hx],['y',.35,top],['z',-hz,hz]]){
+    const v=d[k];if(Math.abs(v)<1e-6)continue;
+    far=Math.min(far,((v>0?max:min)-p[k])/v);
+  }
+  return Number.isFinite(far)?Math.max(.15,far):3;
+}
+// One round striking a vehicle: tracks, the armour check and, through the
+// plate, the damage inside. Changes t.parts and t.crew only; the game applies
+// fires, scores and events. The trace records the shot for the hit camera.
+function resolveHit(shell,t,hit,{rand=Math.random,shooterType=null,scale=1}={}){
+  const spec=getTank(t.type),v=hit.localVelocity,speed=Math.hypot(v.x,v.y,v.z)||1;
+  if(!t.parts||!t.crew||t._layoutType!==t.type)freshInternals(t);
+  const geometry=weaponGeometry(t.type),ly=(t.turretAngle??t.angle??0)-(t.angle||0),cs=Math.cos(ly),sn=Math.sin(ly);
+  const toHull=(q,offset=0)=>({x:q.x*cs+q.z*sn,y:q.y,z:-q.x*sn+q.z*cs+offset});
+  const weapon=shell.missile?'missile':shell.weapon||'cannon',caliber=shellCaliber(shell,shooterType);
+  const trace={v:1,target:t.type,shooter:shooterType||null,weapon,caliber,yaw:r2(Math.atan2(sn,cs)),pitch:r2(t.gunPitch||0),before:internalsState(t)};
+  let trackArmor=0,trackDamage=0;
+  const track=trackPass(t,hit);
+  if(track){
+    trackArmor=track.armor;
+    // Any cannon round (main gun, autocannon, the Maus 75 mm) or missile
+    // snaps the track outright; machine-gun fire needs ten hits to break it.
+    trackDamage=Math.min(t.parts[track.trackId]??0,!shell.missile&&shell.weapon==='machinegun'?10:Infinity);
+    t.parts[track.trackId]=Math.max(0,(t.parts[track.trackId]??0)-trackDamage);syncModules(t);
+    trace.track=pt(hit.local);
+    if(!track.hull){
+      Object.assign(trace,{result:'track',entry:pt(hit.local),dir:pt({x:v.x/speed,y:v.y/speed,z:v.z/speed}),after:internalsState(t),dmg:Math.round(trackDamage)});
+      return {kind:'track',trackDamage,trace};
+    }
+    hit=track.hull;
+  }
+  const plate=plateAt(t,hit),check=armorCheck(shell,plate,v,caliber,rand,trackArmor);
+  const entry=hit.turret?toHull(hit.local,geometry.turretOffsetZ):{...hit.local},flight=hit.turret?toHull(v):v;
+  const dir={x:flight.x/speed,y:flight.y/speed,z:flight.z/speed},aspect=hit.axis==='z'?(hit.sign>0?'front':'rear'):'side';
+  Object.assign(trace,{entry:pt(entry),dir:pt(dir),plate:{id:plate.id,mm:plate.mm,slope:plate.slope,angle:Math.round(check.angle),eff:Math.round(check.eff),pen:Math.round(check.pen),chance:r2(check.chance)}});
+  if(!check.penetrated){
+    trace.result=check.ricochet?'ricochet':'nonpen';
+    if(check.ricochet){
+      const n=hit.turret?toHull(plate.normal):plate.normal,dot=dir.x*n.x+dir.y*n.y+dir.z*n.z;
+      trace.out=pt({x:dir.x-2*dot*n.x,y:dir.y-2*dot*n.y,z:dir.z-2*dot*n.z});
+    }
+    trace.after=internalsState(t);trace.dmg=Math.round(trackDamage);
+    return {kind:'bounce',check,plate,trackDamage,aspect,trace};
+  }
+  const excess=clamp((check.pen-check.eff)/check.pen,0,1),aphe=weapon==='cannon'&&check.eff>=FUSE_SENSITIVITY;
+  const damageScale=(shell.damageScale??1)/(spec.durability||1);
+  const result=penetrate(rand,t,entry,dir,{excess,scale:damageScale*scale,aphe,burstPower:aphe?BURST_POWER[shooterType]||1:0,heat:weapon==='missile',weapon,trace});
+  if(result.detonated)damageCrew(t,100);
+  syncModules(t);
+  const dealt=trackDamage+result.parts*.4+result.crew*.5;
+  Object.assign(trace,{result:'pen',after:internalsState(t),detonated:result.detonated,fire:result.fire,killed:result.detonated||t.modules.crew<=0,
+    knocked:result.knocked.slice(0,12),dmg:Math.round(dealt)});
+  return {kind:'pen',check,plate,trackDamage,aspect,result,dealt,aphe,trace};
+}
+// A penetrating round in the hull frame: it damages every crew box and
+// component it passes through, losing energy in each. APHE bursts after a
+// short fuse and its blast hits everything close by; then fragments (spall)
+// fly on in a cone from the burst or entry point. o.trace, when given, gets
+// the round's stopping point, the burst and every fragment's path.
+function penetrate(rand,t,entry,dir,o) {
+  const layout=tankLayout(t.type),geo=weaponGeometry(t.type),offset=geo.turretOffsetZ,base=geo.turretBaseY;
+  const ly=(t.turretAngle??t.angle)-t.angle,cs=Math.cos(ly),sn=Math.sin(ly);
+  const toTurret=p=>{const z=p.z-offset;return {x:p.x*cs-z*sn,y:p.y-base,z:p.x*sn+z*cs};};
+  const items=[...layout.parts.map(part=>({box:part,part})),...layout.crew.map((box,crew)=>({box,crew}))];
+  for(const item of items){const b=item.box;item.min={x:b.x-b.sx/2,y:b.y-b.sy/2,z:b.z-b.sz/2};item.max={x:b.x+b.sx/2,y:b.y+b.sy/2,z:b.z+b.sz/2};}
+  const local=(item,p)=>item.box.turret?toTurret(p):p,reach=Math.hypot(t.width,t.length)*1.2;
+  const along=(from,d)=>{
+    const to={x:from.x+d.x*reach,y:from.y+d.y*reach,z:from.z+d.z*reach},list=[];
+    for(const item of items){const hit=segmentBox(local(item,from),local(item,to),item.min,item.max);if(hit)list.push({item,dist:hit.t*reach});}
+    return list.sort((a,b)=>a.dist-b.dist);
+  };
+  const ahead=(from,d,k)=>({x:from.x+d.x*k,y:from.y+d.y*k,z:from.z+d.z*k});
+  const out={crew:0,parts:0,knocked:[],fire:false,detonated:false,module:'crew',primary:''},losses=new Map(),rec=o.trace;
+  // The round itself striking an ammunition rack sets it off (machine-gun
+  // bullets excepted); wet stowage often smothers it. Fragments and blast
+  // only damage racks, which may still cook off below.
+  let ammoStruck=false;
+  const hurt=(item,amount,direct=false)=>{
+    if(!(amount>0))return;
+    if(direct&&item.part?.kind==='ammo'&&o.weapon!=='machinegun'&&(!item.part.wet||rand()<.4))ammoStruck=true;
+    let d=0;
+    if(item.part){
+      const id=item.part.id,hp=t.parts[id]??0;if(hp<=0)return;
+      d=Math.min(hp,amount*(item.part.wet?.55:1));t.parts[id]=hp-d;out.parts+=d;
+      if(t.parts[id]<=0)out.knocked.push(PART_NAMES[item.part.kind]);
+    }else for(const c of t.crew)if(c.hp>0&&c.at===item.crew){
+      const x=Math.min(c.hp,amount*CREW_WOUND);c.hp-=x;d+=x;out.crew+=x;
+      if(c.hp<=0)out.knocked.push(ROLE_NAMES[c.role]);
+    }
+    if(d>0)losses.set(item,(losses.get(item)||0)+d);
+  };
+  const kindOf=item=>item.part?item.part.kind:'crew';
+  // 1. The round itself, until its fuse fires, it runs out of energy or it
+  // leaves through the far side.
+  const exit=exitDistance(t,entry,dir);
+  const path=along(entry,dir),burst=o.aphe?Math.min(1.4,(path[0]?.dist??.85)+.35,exit):Infinity;
+  let energy=(45+rand()*24+o.excess*22)*o.scale*(o.heat?1.35:1),travelled=0;
+  for(const step of path){
+    if(step.dist>burst||energy<.5)break;
+    hurt(step.item,energy*(step.item.part?1:1.1),true);
+    energy*=Math.min(.92,PASS_THROUGH[kindOf(step.item)]*(o.heat?1.3:1));
+    travelled=step.dist;
+  }
+  if(rec)rec.stop=pt(ahead(entry,dir,o.aphe?burst:energy<.5?Math.min(exit,travelled+.25):exit));
+  // 2. The APHE bursting charge, or a HEAT warhead's overpressure just behind the plate.
+  let origin=entry;
+  if(o.aphe||o.heat){
+    origin=ahead(entry,dir,o.aphe?burst:.6);
+    if(rec)rec.burst=pt(origin);
+    const radius=o.aphe?1.6+.5*o.burstPower:1.5,blast=(62+o.excess*35)*o.scale*(o.aphe?o.burstPower*APHE_BOOST:.8);
+    for(const item of items){
+      const q=local(item,origin),d=Math.hypot(Math.max(item.min.x-q.x,0,q.x-item.max.x),Math.max(item.min.y-q.y,0,q.y-item.max.y),Math.max(item.min.z-q.z,0,q.z-item.max.z));
+      if(d<radius)hurt(item,blast*Math.pow(1-d/radius,.8)*(item.part?item.part.kind==='ammo'?.4:.6:1.55));
+    }
+  }
+  // 3. Spall: fragments in a cone around the flight direction.
+  const rays=o.weapon==='machinegun'?0:o.aphe?10:o.heat?8:o.weapon==='autocannon'?3:6;
+  if(rec){rec.spallFrom=pt(origin);rec.spall=[];}
+  if(rays){
+    const cone=o.aphe?1:o.heat?.45:.55,spall=(15+o.excess*18+rand()*9)*o.scale*(o.aphe?.55*APHE_BOOST:o.heat?1.1:.9);
+    const ref=Math.abs(dir.y)<.9?{x:0,y:1,z:0}:{x:1,y:0,z:0};
+    let u={x:dir.y*ref.z-dir.z*ref.y,y:dir.z*ref.x-dir.x*ref.z,z:dir.x*ref.y-dir.y*ref.x};
+    const ul=Math.hypot(u.x,u.y,u.z)||1;u={x:u.x/ul,y:u.y/ul,z:u.z/ul};
+    const w={x:dir.y*u.z-dir.z*u.y,y:dir.z*u.x-dir.x*u.z,z:dir.x*u.y-dir.y*u.x};
+    for(let i=0;i<rays;i++){
+      const cosT=1-rand()*(1-Math.cos(cone)),sinT=Math.sqrt(1-cosT*cosT),phi=rand()*TAU,a=Math.cos(phi)*sinT,b=Math.sin(phi)*sinT;
+      const d={x:dir.x*cosT+u.x*a+w.x*b,y:dir.y*cosT+u.y*a+w.y*b,z:dir.z*cosT+u.z*a+w.z*b};
+      let e=spall;
+      const struck=along(origin,d).slice(0,2);
+      for(const step of struck){hurt(step.item,e);e*=.45;}
+      if(rec)rec.spall.push(pt(ahead(origin,d,Math.min(exitDistance(t,origin,d),struck.length>1?struck[1].dist+.2:Infinity))));
+    }
+  }
+  // Consequences: ammunition cook-off, fuel and engine fires.
+  if(ammoStruck)out.detonated=true;
+  let worst=null;
+  for(const [item,loss] of losses){
+    if(!worst||loss>worst.loss)worst={item,loss};
+    if(item.part?.kind==='ammo'){
+      const hp=t.parts[item.part.id];
+      // A wrecked rack usually cooks off; a badly damaged one may.
+      if(rand()<(hp<=0?.5:hp<25?.3:hp<50?.05:0)*(item.part.wet?.4:1))out.detonated=true;
+    }
+    if(item.part?.kind==='engine'&&loss>8&&rand()<.55*Math.min(1,o.scale))out.fire=true;
+    if(item.part?.kind==='fuel'&&loss>8&&rand()<(getTank(t.type).nation==='ussr'?.12:.3)*Math.min(1,o.scale))out.fire=true;
+  }
+  if(worst){out.module=worst.item.part?LEGACY_MODULE[worst.item.part.kind]:'crew';out.primary=worst.item.part?PART_NAMES[worst.item.part.kind]:ROLE_NAMES[layout.crew[worst.item.crew].role];}
+  out.knocked=[...new Set(out.knocked)];
+  return out;
+}
+// A trace from the network is checked field by field before it is drawn.
+function sanitizeTrace(tr){
+  if(!tr||typeof tr!=='object'||tr.v!==1||!TANKS.some(t=>t.id===tr.target))return null;
+  const num=(n,limit=60)=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=limit;
+  const P=a=>Array.isArray(a)&&a.length===3&&a.every(n=>num(n))?[a[0],a[1],a[2]]:null;
+  const layout=tankLayout(tr.target);
+  const state=s=>s&&Array.isArray(s.parts)&&Array.isArray(s.crew)&&s.parts.length===layout.parts.length&&s.crew.length===layout.crew.length&&
+    [...s.parts,...s.crew].every(n=>num(n,100))?{parts:[...s.parts],crew:[...s.crew]}:null;
+  const entry=P(tr.entry),dir=P(tr.dir),before=state(tr.before),after=state(tr.after);
+  if(!entry||!dir||!before||!after||!['track','ricochet','nonpen','pen'].includes(tr.result))return null;
+  const p=tr.plate,plate=p&&typeof p==='object'&&typeof p.id==='string'&&/^[a-zA-Z]{2,8}$/.test(p.id)&&['mm','slope','angle','eff','pen','chance'].every(k=>num(p[k],9999))?
+    {id:p.id,mm:p.mm,slope:p.slope,angle:p.angle,eff:p.eff,pen:p.pen,chance:p.chance}:null;
+  return {v:1,target:tr.target,shooter:TANKS.some(t=>t.id===tr.shooter)?tr.shooter:null,
+    weapon:['cannon','autocannon','machinegun','missile'].includes(tr.weapon)?tr.weapon:'cannon',caliber:num(tr.caliber,500)?tr.caliber:75,
+    yaw:num(tr.yaw,7)?tr.yaw:0,pitch:num(tr.pitch,2)?tr.pitch:0,entry,dir,before,after,result:tr.result,plate,
+    track:P(tr.track),out:P(tr.out),stop:P(tr.stop),burst:P(tr.burst),spallFrom:P(tr.spallFrom),
+    spall:Array.isArray(tr.spall)?tr.spall.slice(0,16).map(P).filter(Boolean):[],
+    detonated:tr.detonated===true,fire:tr.fire===true,killed:tr.killed===true,
+    knocked:Array.isArray(tr.knocked)?tr.knocked.filter(s=>typeof s==='string'&&s.length<40).slice(0,12):[],dmg:num(tr.dmg,1e5)?Math.round(tr.dmg):0};
+}
+// ---------------------------------------------------------------------------
+// Shell simulator: a vehicle alone at the origin, facing +z on flat ground, so
+// its hull frame is the world frame.
+function sandboxTank(type,yaw=0){
+  const spec=getTank(type),heavy=spec.role==='Těžký tank'||type==='bmpt';
+  const t={id:'sandbox-target',type,team:1,x:0,y:0,z:0,angle:0,turretAngle:yaw,gunPitch:0,alive:true,
+    width:spec.width??(heavy?4:3.45),length:spec.length??(heavy?7.2:6.5)};
+  freshInternals(t);return t;
+}
+// Hull and turret hit boxes (the turret's in its own frame, y from the turret ring).
+function tankBoxes(t,geometry=weaponGeometry(t.type)){
+  const tw=geometry.turretWidth??t.width*.7;
+  return [{min:{x:-t.width/2,y:.35,z:-t.length/2},max:{x:t.width/2,y:geometry.turretBaseY-.05,z:t.length/2}},
+    {turret:true,min:{x:-tw/2,y:-.1,z:-(geometry.turretLength??3)/2},max:{x:tw/2,y:geometry.turretHeight??1.0,z:(geometry.turretLength??2.9)/2}}];
+}
+function sandboxHit(t,a,b){
+  const geo=weaponGeometry(t.type),ly=(t.turretAngle||0)-(t.angle||0),cs=Math.cos(ly),sn=Math.sin(ly);
+  const toTurret=p=>{const x=p.x,z=p.z-geo.turretOffsetZ;return {x:x*cs-z*sn,y:p.y-geo.turretBaseY,z:x*sn+z*cs};};
+  let closest=null;
+  for(const box of tankBoxes(t,geo)){
+    const la=box.turret?toTurret(a):a,lb=box.turret?toTurret(b):b,hit=segmentBox(la,lb,box.min,box.max);
+    if(hit&&(!closest||hit.t<closest.t))closest={...hit,turret:!!box.turret,
+      local:{x:mix(la.x,lb.x,hit.t),y:mix(la.y,lb.y,hit.t)+(box.turret?geo.turretBaseY:0),z:mix(la.z,lb.z,hit.t)},
+      localVelocity:{x:lb.x-la.x,y:lb.y-la.y,z:lb.z-la.z},point:{x:mix(a.x,b.x,hit.t),y:mix(a.y,b.y,hit.t),z:mix(a.z,b.z,hit.t)}};
+  }
+  return closest;
+}
+// Rounds a vehicle can fire: the main gun, the Maus coaxial 75 mm, the BMPT missile.
+function sandboxAmmo(type){
+  const spec=getTank(type),list=[{id:'main',weapon:spec.weapon||'cannon',caliber:caliberOf(type),penetration:spec.penetration}];
+  const second=secondaryWeaponGeometry(type);
+  if(second)list.push({id:'secondary',weapon:'cannon',caliber:second.caliber,penetration:second.penetration});
+  if(type==='bmpt')list.push({id:'missile',weapon:'missile',caliber:152,penetration:500});
+  return list;
+}
+function sandboxShell(shooterType,ammo='main',distance=100){
+  const spec=getTank(shooterType),second=secondaryWeaponGeometry(shooterType),base={team:0,shooterId:'sandbox-shooter',missile:false,distance,age:0};
+  if(ammo==='missile'&&shooterType==='bmpt')return {...base,penetration:500,damageScale:1.45,weapon:'missile',missile:true,distance:0};
+  if(ammo==='secondary'&&second)return {...base,penetration:second.penetration,damageScale:second.damageScale,weapon:'cannon',secondary:true};
+  return {...base,penetration:spec.penetration,damageScale:spec.damageScale??1,weapon:spec.weapon||'cannon'};
+}
+// What a shot along a ray would meet, without randomness or damage: the
+// plate, its effective thickness against this round and the ricochet chance.
+function probeShot({shooter,target,yaw=0,ammo='main',distance=100},origin,direction,t=sandboxTank(target,yaw)){
+  const len=Math.hypot(direction.x,direction.y,direction.z)||1,end={x:origin.x+direction.x/len*200,y:origin.y+direction.y/len*200,z:origin.z+direction.z/len*200};
+  let hit=sandboxHit(t,origin,end);if(!hit)return null;
+  const shell=sandboxShell(shooter,ammo,distance),point=hit.point,track=trackPass(t,hit);
+  if(track&&!track.hull)return {point,trackOnly:true};
+  if(track)hit=track.hull;
+  const plate=plateAt(t,hit);
+  return {point,plate,track:!!track,turret:hit.turret,check:armorCheck(shell,plate,hit.localVelocity,shellCaliber(shell,shooter),null,track?.armor||0)};
+}
+// One full shot with damage, on a fresh vehicle.
+function simulateShot({shooter,target,yaw=0,ammo='main',distance=100},origin,direction){
+  const t=sandboxTank(target,yaw),len=Math.hypot(direction.x,direction.y,direction.z)||1;
+  const hit=sandboxHit(t,origin,{x:origin.x+direction.x/len*200,y:origin.y+direction.y/len*200,z:origin.z+direction.z/len*200});
+  if(!hit)return null;
+  return {...resolveHit(sandboxShell(shooter,ammo,distance),t,hit,{shooterType:shooter}),point:hit.point};
 }
 const DIFFICULTY = {
   easy:{aim:2.0,think:.7,reaction:1.6,enemyDamage:.85,vision:1050},
@@ -5090,10 +5540,8 @@ class Game {
       const localYaw=t.turretAngle-t.angle,cs=Math.cos(localYaw),sn=Math.sin(localYaw);
       const turretPose={inverse:v=>{const q=frame.pose.inverse(v);return {x:q.x*cs-q.z*sn,y:q.y,z:q.x*sn+q.z*cs};}};
       // Separate hull and turret bounds leave the air above the rear deck empty.
-      const boxes=[
-        {ref:t,y:base,min:{x:-t.width/2,y:.35,z:-t.length/2},max:{x:t.width/2,y:geometry.turretBaseY-.05,z:t.length/2}},
-        {ref:{x:frame.root.x,z:frame.root.z,pose:turretPose},y:frame.root.y,turret:true,min:{x:-(geometry.turretWidth??t.width*.7)/2,y:-.1,z:-(geometry.turretLength??3)/2},max:{x:(geometry.turretWidth??t.width*.7)/2,y:geometry.turretHeight??1.0,z:(geometry.turretLength??2.9)/2}},
-      ];
+      const [hullBox,turretBox]=tankBoxes(t,geometry);
+      const boxes=[{...hullBox,ref:t,y:base},{...turretBox,ref:{x:frame.root.x,z:frame.root.z,pose:turretPose},y:frame.root.y}];
       for(const box of boxes){
         const la=localPoint(a,box.ref,box.y),lb=localPoint(b,box.ref,box.y),hit=segmentBox(la,lb,box.min,box.max);
         if(hit&&(!closest||hit.t<closest.t))closest={...hit,tank:t,turret:!!box.turret,local:{x:mix(la.x,lb.x,hit.t),y:mix(la.y,lb.y,hit.t)+(box.turret?geometry.turretBaseY:0),z:mix(la.z,lb.z,hit.t)},localVelocity:{x:lb.x-la.x,y:lb.y-la.y,z:lb.z-la.z}};
@@ -5194,168 +5642,44 @@ class Game {
   _hit(shell,t,hit,p) {
     const playerRelated=t.isPlayer||shell.shooterId==='player';
     if(t.team===shell.team){
-      this._event({type:'bounce',text:shell.shooterId==='player'?'Spojenec v dráze střely':'',...p,team:t.team,targetId:t.id,playerRelated,weapon:shell.weapon});
+      this._event({type:'bounce',text:shell.shooterId==='player'?'Spojenec v dráze střely':'',...p,team:t.team,targetId:t.id,sourceId:shell.shooterId,playerRelated,weapon:shell.weapon});
       return;
     }
-    const spec=getTank(t.type),v=hit.localVelocity,speed=Math.hypot(v.x,v.y,v.z);
-    const damageScale=(shell.damageScale??1)/(getTank(t.type).durability||1);
-    if(!t.parts||!t.crew||t._layoutType!==t.type)freshInternals(t);
-    let trackArmor=0,trackDamage=0;
-    // Tracks and road wheels are a thin outer layer, as on the models: they
-    // run along the outer band of the hit box from the ground up to the top of
-    // the track loop. Behind them the hull continues down to its belly: the
-    // sponsons from 0.77 m up, the narrower lower hull between the tracks
-    // below that. A shot through the running gear goes on into whichever hull
-    // part is behind it; only one passing under the belly hits the track alone.
-    if(!hit.turret&&hit.local.y<trackTop(t.type)&&Math.abs(hit.local.x)>t.width*.405){
-      trackArmor=(spec.wheeled?3:12)/Math.max(.6,Math.abs(v[hit.axis])/(speed||1));
-      const trackId=hit.local.x<0?'trackL':'trackR';
-      // Any cannon round (main gun, autocannon, the Maus 75 mm) or missile
-      // snaps the track outright; machine-gun fire needs ten hits to break it.
-      trackDamage=Math.min(t.parts[trackId]??0,!shell.missile&&shell.weapon==='machinegun'?10:Infinity);
-      t.parts[trackId]=Math.max(0,(t.parts[trackId]??0)-trackDamage);syncModules(t);
-      const end={x:hit.local.x+v.x/(speed||1)*t.length*2,y:hit.local.y+v.y/(speed||1)*t.length*2,z:hit.local.z+v.z/(speed||1)*t.length*2};
-      const upper=segmentBox(hit.local,end,{x:-t.width*.405,y:.77,z:-t.length/2},{x:t.width*.405,y:weaponGeometry(t.type).turretBaseY-.05,z:t.length/2});
-      const lower=segmentBox(hit.local,end,{x:-t.width*.33,y:HULL_BELLY,z:-t.length*.47},{x:t.width*.33,y:.77,z:t.length*.47});
-      const hull=upper&&(!lower||upper.t<=lower.t)?upper:lower;
-      if(!hull){
-        if(shell.shooterId==='player'){this._addDamage(trackDamage);t._lastPlayerHit=this.time;}
-        t.lastHit={time:this.time,penetrated:false,module:'tracks',aspect:'side',trackOnly:true};
-        this._event({type:'hit',text:`Zásah pásu · mimo korbu · ${Math.round(trackDamage)}`,...p,team:shell.team,module:'tracks',targetId:t.id,playerRelated,damage:Math.round(trackDamage),weapon:shell.weapon});
-        return;
-      }
-      hit={...hit,axis:hull.axis,sign:hull.sign,local:{x:mix(hit.local.x,end.x,hull.t),y:mix(hit.local.y,end.y,hull.t),z:mix(hit.local.z,end.z,hull.t)}};
+    const shooter=this.tanks.find(o=>o.id===shell.shooterId);
+    const r=resolveHit(shell,t,hit,{rand:()=>this._rand(),shooterType:shooter?.type||null,
+      scale:this.mode!=='multiplayer'&&shell.team===1?this._rules.enemyDamage:1});
+    // The shot's trace drives the hit camera and the death camera; only events
+    // a player can see carry it.
+    const share=playerRelated||shooter?.isHuman||t.isHuman?{trace:r.trace}:{};
+    if(r.kind==='track'){
+      if(shell.shooterId==='player'){this._addDamage(r.trackDamage);t._lastPlayerHit=this.time;}
+      t.lastHit={time:this.time,penetrated:false,module:'tracks',aspect:'side',trackOnly:true};
+      this._event({type:'hit',text:`Zásah pásu · mimo korbu · ${Math.round(r.trackDamage)}`,...p,team:shell.team,module:'tracks',targetId:t.id,sourceId:shell.shooterId,playerRelated,damage:Math.round(r.trackDamage),weapon:shell.weapon,...share});
+      return;
     }
-    const incidence=Math.abs(v[hit.axis])/(speed||1);
-    let aspect=hit.axis==='z'?(hit.sign>0?'front':'rear'):'side';
-    let armor=hit.axis==='y'?Math.max(20,spec.armor.side*.45):spec.armor[aspect];
-    // Plate slope is separate from the yaw angle at which the shell arrives.
-    if(aspect==='front'&&hit.axis==='z')armor*=t.type.startsWith('t34')?1.36:t.type.startsWith('m4')?1.17:t.type==='is1'?1.1:1;
-    if(hit.local.y>1.75)armor*=1.08;
-    const effective=armor/Math.max(.16,incidence)+trackArmor,
-      penetration=shell.penetration*(shell.missile?1:Math.max(.70,1-shell.distance*.00062))*(.93+this._rand()*.14);
-    const ricochet=incidence<(shell.missile?.10:.23)&&penetration<armor*3.0;
-      if(!shell.overmatch&&(ricochet||penetration<effective)) {
+    const armor=Math.round(r.check.eff),penetration=Math.round(r.check.pen);
+    if(r.kind==='bounce'){
       // Exposed track links can still be damaged by a stopped low side hit.
-      if(shell.shooterId==='player'&&trackDamage)this._addDamage(trackDamage);
-      t.lastHit={time:this.time,penetrated:false,armor:Math.round(effective),penetration:Math.round(penetration),aspect};
-      this._event({type:'bounce',text:ricochet?'Odražená střela':`Neproraženo · ${Math.round(effective)} mm`,...p,team:shell.team,targetId:t.id,playerRelated,weapon:shell.weapon});
+      if(shell.shooterId==='player'&&r.trackDamage)this._addDamage(r.trackDamage);
+      t.lastHit={time:this.time,penetrated:false,armor,penetration,aspect:r.aspect,plate:r.plate.id};
+      this._event({type:'bounce',text:r.check.ricochet?'Odražená střela':`Neproraženo · ${armor} mm`,...p,team:shell.team,targetId:t.id,sourceId:shell.shooterId,playerRelated,weapon:shell.weapon,...share});
       return;
     }
-    const excess=clamp((penetration-effective)/penetration,0,1);
-    const aphe=!shell.missile&&(shell.weapon??'cannon')==='cannon';
-    const burstPower=aphe?({pz4f2:1,pz4h:1,tigerh1:1.4,tigere:1.4,tiger2:1.45,m4a1:1.25,m4a2:1.25,m4a376:.95,m26:1.4,t341941:1.35,t341942:1.35,t3485:1.45,is1:1.45,is2:1.8})[this.tanks.find(o=>o.id===shell.shooterId)?.type]||1:0;
-    // Entry point and flight direction in the hull frame; a turret plate hit
-    // arrives in the turret frame (see _traceSegment).
-    const geometry=weaponGeometry(t.type),ly=(t.turretAngle??t.angle)-t.angle,cs=Math.cos(ly),sn=Math.sin(ly);
-    const toHull=(q,offset)=>({x:q.x*cs+q.z*sn,y:q.y,z:-q.x*sn+q.z*cs+offset});
-    const entry=hit.turret?toHull(hit.local,geometry.turretOffsetZ):{...hit.local},flight=hit.turret?toHull(v,0):v;
-    const dir={x:flight.x/(speed||1),y:flight.y/(speed||1),z:flight.z/(speed||1)};
-    const result=this._penetrate(t,entry,dir,{excess,scale:damageScale*(this.mode!=='multiplayer'&&shell.team===1?this._rules.enemyDamage:1),
-      aphe,burstPower,heat:!!shell.missile,weapon:shell.weapon??'cannon'});
+    const result=r.result,dealt=r.dealt,module=result.module;
     if(result.fire&&!(t.fire>0)){t.fire=13;t._fireSource=shell.shooterId;}
-    if(result.detonated)damageCrew(t,100);
-    syncModules(t);
-    const dealt=trackDamage+result.parts*.4+result.crew*.5,module=result.module;
     if(t.repair>0)t.repair=Math.min(11,t.repair+1.5);
     if(shell.shooterId==='player'){
       this._addDamage(dealt);
       t._playerDamage=(t._playerDamage||0)+dealt;
       t._lastPlayerHit=this.time;
     }
-    t.lastHit={time:this.time,penetrated:true,module,knocked:result.knocked,aphe,armor:Math.round(effective),penetration:Math.round(penetration),aspect};
+    t.lastHit={time:this.time,penetrated:true,module,knocked:result.knocked,aphe:r.aphe,armor,penetration,aspect:r.aspect,plate:r.plate.id};
     const what=result.detonated?'Výbuch munice':result.knocked.length?`Vyřazen: ${result.knocked.join(', ')}`:result.primary?`Zásah: ${result.primary}`:'Průstřel';
-    this._event({type:'hit',text:`${aphe?'APHE · výbuch uvnitř · ':''}${what} · ${Math.round(dealt)}`,...p,team:shell.team,module,knocked:result.knocked,targetId:t.id,playerRelated,damage:Math.round(dealt),penetration:Math.round(penetration),armor:Math.round(effective),missile:!!shell.missile,weapon:shell.weapon});
+    this._event({type:'hit',text:`${r.aphe?'APHE · výbuch uvnitř · ':''}${what} · ${Math.round(dealt)}`,...p,team:shell.team,module,knocked:result.knocked,targetId:t.id,sourceId:shell.shooterId,playerRelated,damage:Math.round(dealt),penetration,armor,missile:!!shell.missile,weapon:shell.weapon,...share});
     if(result.detonated||t.modules.crew<=0)this._destroy(t,shell.shooterId,result.detonated?'Výbuch munice':'Posádka vyřazena');
   }
 
-  // A penetrating round in the hull frame: it damages every crew box and
-  // component it passes through, losing energy in each. APHE bursts after a
-  // short fuse and its blast hits everything close by; then fragments (spall)
-  // fly on in a cone from the burst or entry point.
-  _penetrate(t,entry,dir,o) {
-    const layout=tankLayout(t.type),geo=weaponGeometry(t.type),offset=geo.turretOffsetZ,base=geo.turretBaseY;
-    const ly=(t.turretAngle??t.angle)-t.angle,cs=Math.cos(ly),sn=Math.sin(ly);
-    const toTurret=p=>{const z=p.z-offset;return {x:p.x*cs-z*sn,y:p.y-base,z:p.x*sn+z*cs};};
-    const items=[...layout.parts.map(part=>({box:part,part})),...layout.crew.map((box,crew)=>({box,crew}))];
-    for(const item of items){const b=item.box;item.min={x:b.x-b.sx/2,y:b.y-b.sy/2,z:b.z-b.sz/2};item.max={x:b.x+b.sx/2,y:b.y+b.sy/2,z:b.z+b.sz/2};}
-    const local=(item,p)=>item.box.turret?toTurret(p):p,reach=Math.hypot(t.width,t.length)*1.2;
-    const along=(from,d)=>{
-      const to={x:from.x+d.x*reach,y:from.y+d.y*reach,z:from.z+d.z*reach},list=[];
-      for(const item of items){const hit=segmentBox(local(item,from),local(item,to),item.min,item.max);if(hit)list.push({item,dist:hit.t*reach});}
-      return list.sort((a,b)=>a.dist-b.dist);
-    };
-    const out={crew:0,parts:0,knocked:[],fire:false,detonated:false,module:'crew',primary:''},losses=new Map();
-    // The round itself striking an ammunition rack sets it off (machine-gun
-    // bullets excepted); wet stowage often smothers it. Fragments and blast
-    // only damage racks, which may still cook off below.
-    let ammoStruck=false;
-    const hurt=(item,amount,direct=false)=>{
-      if(!(amount>0))return;
-      if(direct&&item.part?.kind==='ammo'&&o.weapon!=='machinegun'&&(!item.part.wet||this._rand()<.4))ammoStruck=true;
-      let d=0;
-      if(item.part){
-        const id=item.part.id,hp=t.parts[id]??0;if(hp<=0)return;
-        d=Math.min(hp,amount*(item.part.wet?.55:1));t.parts[id]=hp-d;out.parts+=d;
-        if(t.parts[id]<=0)out.knocked.push(PART_NAMES[item.part.kind]);
-      }else for(const c of t.crew)if(c.hp>0&&c.at===item.crew){
-        const x=Math.min(c.hp,amount*CREW_WOUND);c.hp-=x;d+=x;out.crew+=x;
-        if(c.hp<=0)out.knocked.push(ROLE_NAMES[c.role]);
-      }
-      if(d>0)losses.set(item,(losses.get(item)||0)+d);
-    };
-    const kindOf=item=>item.part?item.part.kind:'crew';
-    // 1. The round itself.
-    const path=along(entry,dir),burst=o.aphe?Math.min(1.4,(path[0]?.dist??.85)+.35):Infinity;
-    let energy=(45+this._rand()*24+o.excess*22)*o.scale*(o.heat?1.35:1);
-    for(const step of path){
-      if(step.dist>burst||energy<.5)break;
-      hurt(step.item,energy*(step.item.part?1:1.1),true);
-      energy*=Math.min(.92,PASS_THROUGH[kindOf(step.item)]*(o.heat?1.3:1));
-    }
-    // 2. The APHE bursting charge, or a HEAT warhead's overpressure just behind the plate.
-    let origin=entry;
-    if(o.aphe||o.heat){
-      const at=o.aphe?burst:.6;
-      origin={x:entry.x+dir.x*at,y:entry.y+dir.y*at,z:entry.z+dir.z*at};
-      const radius=o.aphe?1.6+.5*o.burstPower:1.5,blast=(62+o.excess*35)*o.scale*(o.aphe?o.burstPower*APHE_BOOST:.8);
-      for(const item of items){
-        const q=local(item,origin),d=Math.hypot(Math.max(item.min.x-q.x,0,q.x-item.max.x),Math.max(item.min.y-q.y,0,q.y-item.max.y),Math.max(item.min.z-q.z,0,q.z-item.max.z));
-        if(d<radius)hurt(item,blast*Math.pow(1-d/radius,.8)*(item.part?item.part.kind==='ammo'?.4:.6:1.55));
-      }
-    }
-    // 3. Spall: fragments in a cone around the flight direction.
-    const rays=o.weapon==='machinegun'?0:o.aphe?10:o.heat?8:o.weapon==='autocannon'?3:6;
-    if(rays){
-      const cone=o.aphe?1:o.heat?.45:.55,spall=(15+o.excess*18+this._rand()*9)*o.scale*(o.aphe?.55*APHE_BOOST:o.heat?1.1:.9);
-      const ref=Math.abs(dir.y)<.9?{x:0,y:1,z:0}:{x:1,y:0,z:0};
-      let u={x:dir.y*ref.z-dir.z*ref.y,y:dir.z*ref.x-dir.x*ref.z,z:dir.x*ref.y-dir.y*ref.x};
-      const ul=Math.hypot(u.x,u.y,u.z)||1;u={x:u.x/ul,y:u.y/ul,z:u.z/ul};
-      const w={x:dir.y*u.z-dir.z*u.y,y:dir.z*u.x-dir.x*u.z,z:dir.x*u.y-dir.y*u.x};
-      for(let i=0;i<rays;i++){
-        const cosT=1-this._rand()*(1-Math.cos(cone)),sinT=Math.sqrt(1-cosT*cosT),phi=this._rand()*TAU,a=Math.cos(phi)*sinT,b=Math.sin(phi)*sinT;
-        const d={x:dir.x*cosT+u.x*a+w.x*b,y:dir.y*cosT+u.y*a+w.y*b,z:dir.z*cosT+u.z*a+w.z*b};
-        let e=spall;
-        for(const step of along(origin,d).slice(0,2)){hurt(step.item,e);e*=.45;}
-      }
-    }
-    // Consequences: ammunition cook-off, fuel and engine fires.
-    if(ammoStruck)out.detonated=true;
-    let worst=null;
-    for(const [item,loss] of losses){
-      if(!worst||loss>worst.loss)worst={item,loss};
-      if(item.part?.kind==='ammo'){
-        const hp=t.parts[item.part.id];
-        // A wrecked rack usually cooks off; a badly damaged one may.
-        if(this._rand()<(hp<=0?.5:hp<25?.3:hp<50?.05:0)*(item.part.wet?.4:1))out.detonated=true;
-      }
-      if(item.part?.kind==='engine'&&loss>8&&this._rand()<.55*Math.min(1,o.scale))out.fire=true;
-      if(item.part?.kind==='fuel'&&loss>8&&this._rand()<(getTank(t.type).nation==='ussr'?.12:.3)*Math.min(1,o.scale))out.fire=true;
-    }
-    if(worst){out.module=worst.item.part?LEGACY_MODULE[worst.item.part.kind]:'crew';out.primary=worst.item.part?PART_NAMES[worst.item.part.kind]:ROLE_NAMES[layout.crew[worst.item.crew].role];}
-    out.knocked=[...new Set(out.knocked)];
-    return out;
-  }
+  _penetrate(t,entry,dir,o) { return penetrate(()=>this._rand(),t,entry,dir,o); }
 
   _addDamage(value){this.stats.damage+=Math.round(value);this._recalculateXP();}
   _recalculateXP(){this.stats.xp=Math.round(this.stats.kills*100+this.stats.captures*140+this.stats.damage*.2);}
@@ -5702,7 +6026,7 @@ class Game {
 
 function specName(t) {const s=getTank(t.type);return `${s.name} ${s.variant}`;}
 
-return {BATTLE_SETTINGS,SWAP_TIME,REINFORCE_TIME,loadRate,Game};
+return {BATTLE_SETTINGS,SWAP_TIME,REINFORCE_TIME,loadRate,Game,armorCheck,plateAt,probeShot,simulateShot,sandboxTank,sandboxAmmo,sanitizeTrace,internalsState,resolveHit};
 })();
 MODULES["appearance.js"]=(()=>{
 const {TANKS,getTank} = MODULES["data.js"];
@@ -8589,6 +8913,8 @@ MODULES["renderer.js"]=(()=>{
 const {normalizeAppearance,SKINS,PAINT_SIDES,PAINT_SURFACES,PAINT_EXTENT,parseWorkshopOBJ} = MODULES["appearance.js"];
 const { getTank, getMap, terrainHeight, surfaceHeight, terrainAt, bareTerrainAt, waterLevel, TERRAIN, BRIDGE_FILL, tankLayout } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, hullPose, GRAVITY } = MODULES["ballistics.js"];
+// Loaded later than this module in tests that only build models.
+const internalsState = t => MODULES["simulation.js"].internalsState(t);
 // All geometry and surface textures are generated locally. No runtime asset requests.
 const TAU = Math.PI * 2;
 const clamp = THREE.MathUtils.clamp;
@@ -9867,6 +10193,224 @@ function gableGeometry(w,d,h,rise,alongX){
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
   geo.computeVertexNormals();return geo;
 }
+// ---------------------------------------------------------------------------
+// X-ray colours, the same for every module and crew member, in the 3D X-ray,
+// the hit cameras and the HUD's X-ray circle: green while healthy, yellow when
+// damaged, red when badly damaged, black inside a red rim when destroyed. In
+// the hit cameras ('dim') healthy items are fainter so the damage stands out.
+const XRAY_HEALTHY='#22c55e',XRAY_DAMAGED='#f5c518',XRAY_CRITICAL='#e5261c',XRAY_DEAD='#060606',XRAY_RIM='#ff3a2a';
+function xrayColor(hp){
+  if(hp<=0)return XRAY_DEAD;
+  if(hp<=35)return XRAY_CRITICAL;
+  if(hp<=70)return XRAY_DAMAGED;
+  return XRAY_HEALTHY;
+}
+// One mesh per tankLayout box: hull items in model.internals, turret items in
+// a group riding on the turret. Built the first time the X-ray is shown.
+function buildInternals(model){
+  const layout=tankLayout(model.layoutId||model.type);
+  model.turretInternals=new THREE.Group();model.turret.add(model.turretInternals);
+  // BOX is a unit cube; CYL and BALL have radius 1 (and CYL height 1).
+  const make=(item,geo,shape)=>{
+    // Not tone mapped: the filmic curve would wash the palette out to pastels.
+    const material=mat('#ffffff',{emissive:'#ffffff',transparent:true,opacity:.7,roughness:.5,metalness:0,toneMapped:false});
+    const r=shape==='box'?1:.5,mesh=addMesh(item.turret?model.turretInternals:model.internals,geo,material,item.x,item.y,item.z,
+      item.sx*r,item.sy*(shape==='ball'?.5:1),item.sz*r);
+    mesh.castShadow=mesh.receiveShadow=false;
+    // Distance from the centre to each face in the geometry's own units, for the rim.
+    mesh.userData.extent=shape==='box'?[.5,.5,.5]:shape==='cyl'?[1,.5,1]:[1,1,1];
+    return mesh;
+  };
+  model.partMeshes=Object.fromEntries(layout.parts.map(p=>[p.id,p.kind==='turretDrive'?make(p,CYL(),'cyl'):make(p,BOX(),'box')]));
+  model.crewMeshes=layout.crew.map(c=>make(c,BALL(),'ball'));
+  model.turretInternals.visible=model.internals.visible;
+}
+// A destroyed item turns black inside a red rim: a slightly larger copy that
+// shows only its back faces, so it reads as an outline around the black core.
+function paintInternal(mesh,colour,dead,glow=0,dim=false){
+  const neutral=dim&&colour===XRAY_HEALTHY,key=colour+(dead?'+':'-')+(neutral?'d':'')+glow.toFixed(2);
+  if(mesh.userData.paint===key)return;
+  mesh.userData.paint=key;
+  const m=mesh.material;
+  // Half lit, half self-lit: shaded enough to read the shapes, never dull.
+  m.color.set(colour).multiplyScalar(dead?1:.6);m.emissive.set(dead?'#000000':colour).multiplyScalar(neutral?.2:.42);
+  m.emissiveIntensity=1+glow*1.6;
+  // Slightly see-through, so items behind show; a destroyed core stays solid
+  // black (its rim's back faces sit behind it and would tint it red).
+  m.opacity=dead?1:neutral?.3:.7;
+  let rim=mesh.userData.rim;
+  if(dead&&!rim){
+    rim=mesh.userData.rim=new THREE.Mesh(mesh.geometry,new THREE.MeshBasicMaterial({color:XRAY_RIM,side:THREE.BackSide,transparent:true,depthWrite:false}));
+    const [ex,ey,ez]=mesh.userData.extent||[.5,.5,.5],s=mesh.scale,edge=.045;
+    rim.scale.set(1+edge/Math.max(.02,ex*s.x),1+edge/Math.max(.02,ey*s.y),1+edge/Math.max(.02,ez*s.z));
+    rim.renderOrder=-1;mesh.add(rim);
+  }
+  if(rim)rim.visible=dead;
+  mesh.renderOrder=dead?0:1;
+}
+// Colours a model's internals from a state ({parts:[hp…], crew:[hp…]} in layout
+// order, crew -1 for an empty seat). Items in `changed` glow by `pulse`.
+function paintInternals(model,state,{palette='kind',changed=null,pulse=0}={}){
+  const layout=tankLayout(model.layoutId||model.type);
+  layout.parts.forEach((p,i)=>{
+    const mesh=model.partMeshes?.[p.id];if(!mesh)return;
+    const hp=state?state.parts[i]??100:100;
+    paintInternal(mesh,xrayColor(hp),hp<=0,changed?.parts[i]?pulse:0,palette==='neutral');
+  });
+  (model.crewMeshes||[]).forEach((mesh,i)=>{
+    const hp=state?state.crew[i]??100:100;
+    mesh.visible=hp>=0;
+    if(hp>=0)paintInternal(mesh,xrayColor(hp),hp<=0,changed?.crew[i]?pulse:0,palette==='neutral');
+  });
+}
+// ---------------------------------------------------------------------------
+// A recorded shot (resolveHit's trace) replayed on an X-ray model of the
+// target, in its hull frame: hull and turret as faint glass, the internals by
+// health, the round flying in, the impact, its path inside, the fuse burst and
+// the spall cone. Damage switches from the state before the shot to the state
+// after it when the round bursts. The hit and death cameras draw it in a
+// corner of the screen; the shell simulator shows it full size.
+const beamGeometry=()=>geometry('shot-beam',()=>new THREE.CylinderGeometry(1,1,1,8,1,true));
+// The round flies in for SHOT_START seconds before it strikes.
+const SHOT_START=.3;
+function glowMaterial(colour,opacity=1){
+  return new THREE.MeshBasicMaterial({color:colour,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false});
+}
+class ShotView {
+  constructor(type,{yaw=0,pitch=0,palette='neutral'}={}){
+    this.type=type;this.palette=palette;this.time=0;this.trace=null;this.loop=false;
+    this.root=new THREE.Group();
+    const model=this.model=makeTank(type);model.type=type;
+    this.root.add(model.group);
+    this.solid=new Map();
+    model.group.traverse(o=>{if(o.isMesh)this.solid.set(o,o.material);});
+    this.glassMaterial=new THREE.MeshBasicMaterial({color:'#9cc7df',transparent:true,opacity:.1,depthWrite:false});
+    buildInternals(model);
+    this.fx=new THREE.Group();model.group.add(this.fx);
+    this.pose(yaw,pitch);
+    this.glass=null;this.setGlass(true);
+    paintInternals(model,null,{palette});
+  }
+  pose(yaw,pitch=0){
+    const m=this.model;
+    m.turret.position.set(0,m.turretBaseY,m.turretOffsetZ||0);m.turret.rotation.set(0,yaw,0);
+    (m.barrels||[]).forEach((barrel,i)=>{(m.barrelPivots?.[i]||barrel).rotation.x=-pitch;});
+  }
+  // Glass shows the internals through a see-through hull; solid is the plain model.
+  setGlass(on){
+    if(this.glass===on)return;this.glass=on;
+    for(const [mesh,material] of this.solid){mesh.material=on?this.glassMaterial:material;mesh.castShadow=!on;}
+    this.model.internals.visible=this.model.turretInternals.visible=on;
+  }
+  clearFx(){
+    for(const o of [...this.fx.children]){o.removeFromParent();o.material?.dispose();}
+    this.trace=null;this.time=0;this.parts=null;
+  }
+  // quick: a follow-up hit on the same vehicle (autocannon bursts) starts at
+  // the impact instead of flying the round in again.
+  show(trace,{loop=false,quick=false}={}){
+    this.clearFx();this.trace=trace;this.loop=loop;this.time=0;
+    this.pose(trace.yaw||0,trace.pitch||0);
+    const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+    const dir=V(trace.dir).normalize(),entry=V(trace.entry),hit=trace.track?V(trace.track):entry;
+    const stop=trace.stop?V(trace.stop):trace.result==='track'?hit.clone().addScaledVector(dir,3):entry;
+    const P=this.points={dir,entry,hit,stop,start:hit.clone().addScaledVector(dir,-7),
+      out:trace.out?hit.clone().addScaledVector(V(trace.out).normalize(),6):null,
+      burst:trace.burst?V(trace.burst):null,spallFrom:trace.spallFrom?V(trace.spallFrom):stop.clone(),spall:(trace.spall||[]).map(V)};
+    const inside=trace.result==='pen'||trace.result==='track'?Math.max(.15,hit.distanceTo(stop)):0;
+    const impact=SHOT_START,burst=impact+clamp(inside/5,.08,.4);
+    this.timeline={impact,burst,end:burst+(trace.result==='pen'?2.4:1.8)};
+    // The tracer, the round, the impact flash, the path inside, the burst and fragments.
+    const beam=(colour,radius,opacity=1)=>{const m=new THREE.Mesh(beamGeometry(),glowMaterial(colour,opacity));m.userData.radius=radius;m.renderOrder=5;m.visible=false;this.fx.add(m);return m;};
+    const ball=(colour,opacity=1)=>{const m=new THREE.Mesh(BALL(),glowMaterial(colour,opacity));m.renderOrder=6;m.visible=false;this.fx.add(m);return m;};
+    this.parts={trail:beam('#ffe7a3',.022,.9),round:beam('#fff6d8',.06),inner:beam('#ff9a3c',.035),out:beam('#9fd8ff',.025,.85),
+      flash:ball('#ffd27a'),burstGlow:ball('#ff7b2a'),spall:P.spall.map(()=>beam('#ffb347',.016,.95))};
+    this.parts.round.userData.length=.55;
+    this.paintState(trace.before,false);
+    if(quick)this.time=impact-.05;
+  }
+  paintState(state,after){
+    const tr=this.trace,changed=after&&tr?{parts:state.parts.map((hp,i)=>hp<tr.before.parts[i]),crew:state.crew.map((hp,i)=>hp<tr.before.crew[i])}:null;
+    this.changed=changed;this.after=after;
+    paintInternals(this.model,state,{palette:this.palette,changed,pulse:0});
+  }
+  setBeam(mesh,a,b){
+    const d=_shotDir.subVectors(b,a),len=d.length();
+    if(len<1e-3){mesh.visible=false;return;}
+    mesh.visible=true;mesh.position.addVectors(a,b).multiplyScalar(.5);
+    mesh.scale.set(mesh.userData.radius,len,mesh.userData.radius);
+    mesh.quaternion.setFromUnitVectors(UP,d.divideScalar(len));
+  }
+  update(dt){
+    const tr=this.trace;if(!tr||!this.parts)return;
+    this.time+=dt;
+    const T=this.timeline,P=this.points,F=this.parts;
+    if(this.loop&&this.time>T.end+1.2){this.time=0;this.paintState(tr.before,false);}
+    this.clock=(this.clock||0)+dt;
+    const t=this.time,pen=tr.result==='pen'||tr.result==='track';
+    // The round: in from the side it was fired from, then along its path inside,
+    // off a ricochet, or stopped at the plate.
+    let at=null;
+    if(t<T.impact)at=_shotA.lerpVectors(P.start,P.hit,t/T.impact);
+    else if(pen&&t<T.burst)at=_shotA.lerpVectors(P.hit,P.stop,(t-T.impact)/(T.burst-T.impact));
+    else if(tr.result==='ricochet'&&P.out&&t<T.impact+.7)at=_shotA.lerpVectors(P.hit,P.out,(t-T.impact)/.7);
+    F.round.visible=!!at;
+    if(at)this.setBeam(F.round,_shotB.copy(at).addScaledVector(t<T.impact||pen?P.dir:_shotC.subVectors(P.out,P.hit).normalize(),-F.round.userData.length),at);
+    this.setBeam(F.trail,P.start,t<T.impact?_shotB.copy(at):P.hit);
+    F.trail.material.opacity=.9*clamp(1.6-(t-T.impact)/1.4,0,1);
+    if(pen)this.setBeam(F.inner,P.hit,t<T.impact?P.hit:t<T.burst?_shotB.copy(at):P.stop);
+    if(tr.result==='ricochet'&&P.out)this.setBeam(F.out,P.hit,t<T.impact?P.hit:at?_shotB.copy(at):P.out);
+    // The flash at the plate.
+    const k=(t-T.impact)/.3;F.flash.visible=k>=0&&k<1;
+    if(F.flash.visible){F.flash.position.copy(P.hit);F.flash.scale.setScalar(.12+.45*k);F.flash.material.opacity=1-k;}
+    // The burst and the fragments.
+    const b=t-T.burst;
+    if(pen&&P.burst){
+      F.burstGlow.visible=b>=0&&b<1.4;
+      if(F.burstGlow.visible){F.burstGlow.position.copy(P.burst);F.burstGlow.scale.setScalar(.2+.75*Math.min(1,b/.15));F.burstGlow.material.opacity=Math.max(0,1-b/1.4)*.85;}
+    }
+    if(pen)F.spall.forEach((mesh,i)=>{
+      const grow=clamp(b/.3,0,1);
+      if(grow<=0){mesh.visible=false;return;}
+      this.setBeam(mesh,P.spallFrom,_shotB.lerpVectors(P.spallFrom,P.spall[i],grow));
+      mesh.material.opacity=.95-.55*clamp((b-.6)/1.5,0,1);
+    });
+    const due=pen?T.burst:T.impact;
+    if(t>=due&&!this.after)this.paintState(tr.after,true);
+    // Items the shot damaged keep pulsing.
+    if(this.after&&this.changed)paintInternals(this.model,tr.after,{palette:this.palette,changed:this.changed,pulse:.35+.35*Math.sin(t*9)});
+  }
+  // Orbit camera for a corner view: from the side of the shot, a little above,
+  // turning slowly around the vehicle.
+  placeCamera(camera,aspect){
+    const P=this.points,size=Math.max(this.model.length||6,this.model.width||3.4);
+    const look=_shotA.set(0,1.2,0).lerp(P?P.entry:_shotB.set(0,1.2,0),.35);
+    const yaw=(P?Math.atan2(-P.dir.x,-P.dir.z):.6)+.95+(this.clock||0)*.09,pitch=.42,dist=size*1.35+3;
+    camera.aspect=aspect;camera.position.set(look.x+Math.sin(yaw)*Math.cos(pitch)*dist,look.y+Math.sin(pitch)*dist,look.z+Math.cos(yaw)*Math.cos(pitch)*dist);
+    camera.lookAt(look);camera.updateProjectionMatrix();
+  }
+  // Its own scene, lights and camera, for drawing in a corner of the screen.
+  ensureScene(){
+    if(this.scene)return this.scene;
+    const scene=this.scene=new THREE.Scene();scene.background=color('#0a1316');
+    scene.add(new THREE.HemisphereLight('#dcf2fa','#1d2723',2.3));
+    const sun=new THREE.DirectionalLight('#ffffff',2);sun.position.set(6,10,8);scene.add(sun);
+    const grid=new THREE.GridHelper(18,18,'#2e5257','#18292d');grid.position.y=.01;scene.add(grid);
+    scene.add(this.root);
+    this.camera=new THREE.PerspectiveCamera(30,1.6,.05,200);
+    return scene;
+  }
+  // Puts the plain materials back so a tree disposal reaches them.
+  detach(){
+    this.setGlass(false);this.glassMaterial.dispose();
+  }
+  dispose(renderer){
+    this.detach();this.root.removeFromParent();
+    renderer.disposeRenderTrees(this.scene||this.root);
+    if(this.scene)renderer.disposeRenderTrees(this.root);
+  }
+}
+const _shotA=new THREE.Vector3(),_shotB=new THREE.Vector3(),_shotC=new THREE.Vector3(),_shotDir=new THREE.Vector3();
 // High and Low are fixed: High renders everything at its best (native
 // screen resolution, largest shadow map, full texture filtering), Low at its
 // cheapest (half resolution, no shadows, no antialiasing, no grass).
@@ -10190,6 +10734,8 @@ class Renderer {
   }
 
   clearWorld() {
+    // The simulator's model goes back to its own materials so they are freed too.
+    this.protectionView?.detach(); this.protectionView = null;
     this.disposeRenderTrees(this.world,this.dynamic);
     this.droneModels=new Map();
     this.sahurModels=new Map();
@@ -10404,6 +10950,7 @@ class Renderer {
     this.buildTerrain(map); this.buildBridges(map); this.buildProps(map); this.buildZones(game.zones);
     this.resetView(game);
     this.syncTanks(game, 1);
+    this.warmShotViews(game.tanks.map(t => t.type));
   }
 
   resetView(game) {
@@ -11284,23 +11831,9 @@ class Renderer {
     }
   }
 
-  // One mesh per tankLayout box: hull items in model.internals, turret items in
-  // a group riding on the turret. Built the first time the X-ray is shown.
-  buildInternals(model) {
-    const layout = tankLayout(model.layoutId || model.type);
-    model.turretInternals = new THREE.Group(); model.turret.add(model.turretInternals);
-    // BOX is a unit cube; CYL and BALL have radius 1 (and CYL height 1).
-    const make = (item, geo, colour, round = false) => {
-      const material = mat(colour, { emissive: colour, emissiveIntensity: .5, transparent: true, opacity: .85 });
-      return addMesh(item.turret ? model.turretInternals : model.internals, geo, material, item.x, item.y, item.z,
-        item.sx * (round ? .5 : 1), item.sy * (round === 'ball' ? .5 : 1), item.sz * (round ? .5 : 1));
-    };
-    model.partMeshes = Object.fromEntries(layout.parts.map(p => [p.id, p.kind === 'turretDrive' ? make(p, CYL(), '#78c9ad', 'cyl') : make(p, BOX(), '#78c9ad')]));
-    model.crewMeshes = layout.crew.map(c => make(c, BALL(), '#78c9ad', 'ball'));
-    model.turretInternals.visible = model.internals.visible;
-  }
+  buildInternals(model) { buildInternals(model); }
   setXray(model, active, tank) {
-    if (active && !model.partMeshes) this.buildInternals(model);
+    if (active && !model.partMeshes) buildInternals(model);
     if (model.xray !== active) {
       model.xray = active; model.internals.visible = active;
       if (model.turretInternals) model.turretInternals.visible = active;
@@ -11316,23 +11849,9 @@ class Renderer {
       for (const barrel of model.barrels || []) barrel.traverse(o => { if (o.isMesh) o.renderOrder = active ? 1 : 0; });
     }
     if (!active) return;
-    const paint = (mesh, health, dead) => {
-      const colour = dead ? '#4a2a26' : health > 65 ? '#78c9ad' : health > 25 ? '#ecc06c' : health > 0 ? '#ef6a4d' : '#a3271c';
-      if (mesh.userData.colour === colour) return;
-      mesh.userData.colour = colour;
-      mesh.material.color.set(colour); mesh.material.emissive.copy(mesh.material.color);
-      mesh.material.emissiveIntensity = dead ? .15 : .5;
-    };
-    for (const [id, mesh] of Object.entries(model.partMeshes)) paint(mesh, tank?.parts?.[id] ?? 100, false);
     // A crew box shows whoever sits in it now: a living member by health, a
     // body when only the dead remain, nothing once its occupant moved away.
-    model.crewMeshes.forEach((mesh, i) => {
-      const crew = tank?.crew;
-      if (!crew) { mesh.visible = true; paint(mesh, 100, false); return; }
-      const living = crew.find(c => c.hp > 0 && c.at === i), body = crew.some(c => c.hp <= 0 && c.at === i);
-      mesh.visible = !!(living || body);
-      if (mesh.visible) paint(mesh, living?.hp ?? 0, !living);
-    });
+    paintInternals(model, tank?.parts ? internalsState(tank) : null, { palette: 'kind' });
   }
 
   // The gunner looks through a stable optic in the turret. The visible center
@@ -11592,6 +12111,8 @@ class Renderer {
         mesh.material.dispose();
         this.shellMeshes.delete(id);
       }
+    } else if (this.mode === 'protection' && this.protectionView) {
+      this.updateProtectionCamera(); this.protectionView.update(dt);
     } else if (this.hangarTank) {
       this.hangarTank.group.rotation.y = this.hangarYaw + (this.canvas.parentElement?.id==='custom-preview'?0:Math.sin(this.clock * .13)*.055);
       if(this.canvas.parentElement?.id==='custom-preview')this.updateWorkshopCamera();
@@ -11614,6 +12135,7 @@ class Renderer {
     }
     this.renderer.render(this.scene, this.mode==='lobby'?this.lobbyCamera:view);
     if (shake) { view.position.copy(shakePosition); view.quaternion.copy(shakeRotation); view.updateMatrixWorld(); }
+    this.renderShotCams(dt);
   }
 
   // How far the player's firing kick has thrown the camera right now: out to
@@ -12115,8 +12637,128 @@ class Renderer {
     this.renderer.shadowMap.enabled=useShadows;
     this.resize();
   }
+  // Corner replays of a shot: the hit camera after the player's own shots and
+  // the death camera on the round that killed the player. A view is kept per
+  // vehicle type and reused, so a hit never waits for a model to be built.
+  showShotCam(key, trace, element, { loop = false, quick = false } = {}) {
+    let cam = this.shotCams?.get(key);
+    if (!cam || cam.view.type !== trace.target) {
+      this.hideShotCam(key);
+      cam = { view: this.takeShotView(trace.target), element };
+      (this.shotCams ??= new Map()).set(key, cam);
+    }
+    cam.element = element;
+    cam.view.show(trace, { loop, quick });
+  }
+  hideShotCam(key) {
+    const cam = this.shotCams?.get(key); if (!cam) return;
+    this.shotCams.delete(key); this.releaseShotView(cam.view);
+    const out = this.shotCanvases?.get(cam.element); if (out) out.ctx.clearRect(0, 0, out.canvas.width, out.canvas.height);
+  }
+  takeShotView(type) {
+    const pool = this.shotViewPool ??= new Map(), idle = pool.get(type);
+    if (idle) { pool.delete(type); return idle; }
+    const view = new ShotView(type, { palette: 'neutral' }); view.ensureScene(); return view;
+  }
+  releaseShotView(view) {
+    const pool = this.shotViewPool ??= new Map();
+    view.clearFx();
+    if (pool.has(view.type) || pool.size >= 8) view.dispose(this); else pool.set(view.type, view);
+  }
+  // Builds the replay views for these vehicle types ahead of time and compiles
+  // their shaders, so the first hit of a battle does not stall.
+  warmShotViews(types) {
+    for (const type of new Set(types)) {
+      if (this.shotViewPool?.has(type) || [...(this.shotCams?.values() || [])].some(c => c.view.type === type)) continue;
+      const view = this.takeShotView(type);
+      view.placeCamera(view.camera, 4 / 3);
+      try { this.renderer.compile(view.scene, view.camera); } catch {}
+      this.releaseShotView(view);
+    }
+  }
+  // Each replay is drawn into its frame's rectangle of the 3D canvas and then
+  // copied onto a canvas inside the frame, so it sits above every HUD layer,
+  // the gunner's sight vignette included.
+  renderShotCams(dt) {
+    if (!this.shotCams?.size) return;
+    const frame = this.canvas.getBoundingClientRect(), gl = this.renderer, scale = this.canvas.width / Math.max(1, frame.width);
+    let drawn = false;
+    for (const { view, element } of this.shotCams.values()) {
+      if (!element.isConnected || element.closest('[hidden]')) continue;
+      const r = element.getBoundingClientRect(), w = r.width, h = r.height, x = r.left - frame.left, top = r.top - frame.top;
+      if (w < 8 || h < 8) continue;
+      view.update(dt); view.placeCamera(view.camera, w / h);
+      gl.setViewport(x, frame.height - top - h, w, h); gl.setScissor(x, frame.height - top - h, w, h); gl.setScissorTest(true);
+      gl.render(view.scene, view.camera); drawn = true;
+      let out = (this.shotCanvases ??= new WeakMap()).get(element);
+      if (!out) {
+        const canvas = document.createElement('canvas'); canvas.className = 'shot-cam-canvas'; element.append(canvas);
+        out = { canvas, ctx: canvas.getContext('2d') }; this.shotCanvases.set(element, out);
+      }
+      const pw = Math.max(1, Math.round(w * scale)), ph = Math.max(1, Math.round(h * scale));
+      if (out.canvas.width !== pw || out.canvas.height !== ph) { out.canvas.width = pw; out.canvas.height = ph; }
+      out.ctx.drawImage(this.canvas, Math.round(x * scale), Math.round(top * scale), pw, ph, 0, 0, pw, ph);
+    }
+    if (drawn) { gl.setScissorTest(false); gl.setViewport(0, 0, this.width, this.height); }
+  }
+
+  // Shell simulator: the target alone on a test stand under an orbit camera;
+  // a simulated shot is replayed on its X-ray model.
+  setProtection(type, yaw = 0) {
+    const orbit = this.protectionOrbit;
+    this.resetHangarScene('protection');
+    this.scene.fog.density = .012;
+    box(this.world, mat('#2c3633', { roughness: .95 }), 0, -.16, 0, 90, .3, 90);
+    const grid = new THREE.GridHelper(40, 40, '#53665f', '#38453f'); grid.position.y = .005; this.world.add(grid);
+    const view = this.protectionView = new ShotView(type, { yaw, palette: 'kind' });
+    view.setGlass(!!this.protectionXray);
+    this.world.add(view.root);
+    this.protectionOrbit = orbit || { yaw: .8, pitch: .2, distance: 14 };
+    this.camera.fov = 36; this.resize(); this.camera.updateProjectionMatrix(); this.updateProtectionCamera();
+  }
+  updateProtectionCamera() {
+    const o = this.protectionOrbit; if (!o) return;
+    const c = Math.cos(o.pitch);
+    this.camera.position.set(Math.sin(o.yaw) * c * o.distance, 1.3 + Math.sin(o.pitch) * o.distance, Math.cos(o.yaw) * c * o.distance);
+    this.camera.lookAt(0, 1.3, 0); this.camera.updateMatrixWorld(true);
+  }
+  orbitProtection(dx, dy) {
+    const o = this.protectionOrbit; if (!o) return;
+    o.yaw -= dx * .007; o.pitch = clamp(o.pitch + dy * .005, -.12, 1.5); this.updateProtectionCamera();
+  }
+  zoomProtection(delta) {
+    const o = this.protectionOrbit; if (!o) return;
+    o.distance = clamp(o.distance * Math.exp(delta * .001), 5, 32); this.updateProtectionCamera();
+  }
+  setProtectionXray(on) {
+    this.protectionXray = !!on;
+    const v = this.protectionView; if (v && !v.trace) v.setGlass(this.protectionXray);
+  }
+  setProtectionYaw(yaw) { this.protectionView?.pose(yaw, 0); }
+  // Camera rays through points of the view (normalised device coordinates);
+  // protectionRays places the camera once for a whole batch of them.
+  protectionRays() {
+    this.updateProtectionCamera();
+    return (x, y) => {
+      this.raycaster.setFromCamera(this.screen.set(x, y), this.camera);
+      const { origin, direction } = this.raycaster.ray;
+      return { origin: { x: origin.x, y: origin.y, z: origin.z }, direction: { x: direction.x, y: direction.y, z: direction.z } };
+    };
+  }
+  protectionRay(x, y) { return this.protectionRays()(x, y); }
+  showProtectionShot(trace) {
+    const v = this.protectionView; if (!v) return;
+    v.palette = 'neutral'; v.setGlass(true); v.show(trace);
+  }
+  clearProtectionShot(yaw = 0) {
+    const v = this.protectionView; if (!v) return;
+    v.clearFx(); v.palette = 'kind'; v.pose(yaw, 0);
+    paintInternals(v.model, null, { palette: 'kind' }); v.setGlass(!!this.protectionXray);
+  }
+
   rotateCamera(dx, dy, { sensitivity = 1 } = {}) {
     if(this.game?.nuke?.state==='detonated'&&this.nukeOrbit)return;
+    if (this.mode === 'protection') return;
     if (this.mode === 'hangar' && this.hangarTank) { this.hangarYaw += dx * .006; return; }
     // Positive world yaw turns left in this +Z-forward world. Screen-right mouse
     // motion must reduce yaw; downward mouse motion increases downward pitch.
@@ -12136,6 +12778,8 @@ class Renderer {
   dispose() { this.disposed = true; this.resizeObserver?.disconnect(); this.clearWorld(); this.renderer.dispose(); }
 }
 
+// The X-ray palette, shared with the HUD's X-ray circle.
+Renderer.XRAY={HEALTHY:XRAY_HEALTHY,DAMAGED:XRAY_DAMAGED,CRITICAL:XRAY_CRITICAL,DEAD:XRAY_DEAD,RIM:XRAY_RIM};
 return {terrainGeometry,muzzleEffectProfile,Renderer};
 })();
 MODULES["audio.js"]=(()=>{
@@ -12755,7 +13399,7 @@ const {AccountUI} = MODULES["account-ui.js"];
 const {ONLINE_CONFIG} = MODULES["online-config.js"];
 const {WorkshopEditor} = MODULES["workshop.js"];
 const {NATIONS,LINES,TANKS,MAPS,getTank,getMap,createBattleMap,releaseBattleMap,terrainAt,terrainHeight} = MODULES["data.js"];
-const {Game,SWAP_TIME,REINFORCE_TIME,loadRate} = MODULES["simulation.js"];
+const {Game,SWAP_TIME,REINFORCE_TIME,loadRate,sanitizeTrace,probeShot,simulateShot,sandboxTank,sandboxAmmo} = MODULES["simulation.js"];
 const {weaponGeometry} = MODULES["ballistics.js"];
 const {CAMOUFLAGES,SKINS,ACCESSORIES,normalizeAppearance,normalizeAppearances,
  importTankImage,importWorkshopModel,workshopItems,normalizeCosmetics,DECAL_SURFACES} = MODULES["appearance.js"];
@@ -13298,6 +13942,7 @@ function startBattle(){
   $('#kill-feed').innerHTML='';
   $('#hit-notice').textContent='';
   $('#respawn-panel').hidden=true;
+  resetShotCams();
   $('#hangar').hidden=true;
   $('#battle').hidden=false;
   document.body.classList.add('in-battle');
@@ -13355,6 +14000,7 @@ function backToHangar(research=false){
   releaseControls();
   scope=false;
   if(game)releaseBattleMap(game.map.id);
+  resetShotCams();
   game=null;zoneHud.game=null;
   paused=false;
   modalView='';
@@ -13396,6 +14042,7 @@ function onGameEvent(e){
   }
   renderer?.addEvent(e);
   audio.event(e);
+  shotCamEvent(e);
   if(e.type==='kill'&&e.sourceId==='player'&&e.targetId!=='player'){
     clearTimeout(killConfirmTimer);
     const el=$('#kill-confirmation');
@@ -13422,6 +14069,274 @@ function onGameEvent(e){
     flashTimer=setTimeout(()=>$('#damage-flash').style.opacity='0',100);
   }
 }
+// ---------------------------------------------------------------------------
+// Hit camera and death camera (Renderer.showShotCam), both in the top right
+// corner: a replay of the player's latest shot on the enemy vehicle, and of
+// the round that killed the player while the respawn panel is up. Each frame
+// is see-through; the renderer draws the replay into its rectangle on the 3D
+// canvas.
+const PLATE_NAMES={ufp:'Horní čelní plát',lfp:'Dolní čelní plát',side:'Bok korby',sideLow:'Spodní bok korby',rear:'Záď korby',roof:'Strop korby',floor:'Dno korby',
+  tFront:'Čelo věže',mantlet:'Štít děla',tSide:'Bok věže',tRear:'Záď věže',tRoof:'Strop věže'};
+const SHOT_HEADLINES={pen:'PRŮSTŘEL',ricochet:'ODRAŽENO',nonpen:'NEPRORAŽENO',track:'ZÁSAH PÁSU'};
+const HIT_CAM_TIME=4600;
+let hitCamTimer=0,hitCamAt=-1e9,hitCamTrace=null,hitCamTarget=null,lastIncoming=null;
+function plateText(tr){
+  const p=tr.plate;
+  return p?`${PLATE_NAMES[p.id]||p.id} ${p.mm} mm · ${p.angle}° · účinně ${p.eff} mm · průbojnost ${p.pen} mm`:'Pás';
+}
+function shotOutcome(tr){
+  if(tr.result==='ricochet')return `Šance na odraz ${Math.round((tr.plate?.chance||0)*100)} %`;
+  return [tr.detonated?'Výbuch munice':'',tr.fire?'Požár':'',tr.knocked.length?'Vyřazen: '+tr.knocked.join(', '):''].filter(Boolean).join(' · ');
+}
+function fillShotCam(el,tr,headline,kind,detail){
+  el.dataset.result=kind;
+  el.querySelector('strong').textContent=headline;
+  el.querySelector('small').textContent=detail;
+  el.querySelector('span').textContent=shotOutcome(tr);
+}
+function showHitCam(tr,targetId,quick=false){
+  if(!renderer)return;
+  const el=$('#hit-cam');
+  renderer.showShotCam('hit',tr,el.querySelector('.shot-cam-view'),{quick});
+  el.hidden=false;$('#battle').classList.add('hit-cam-on');hitCamAt=performance.now();hitCamTrace=tr;hitCamTarget=targetId;
+  fillShotCam(el,tr,tr.killed?(tr.detonated?'VÝBUCH MUNICE':'CÍL ZNIČEN'):SHOT_HEADLINES[tr.result],tr.killed?'kill':tr.result,
+    fullName(getTank(tr.target))+' · '+plateText(tr));
+  clearTimeout(hitCamTimer);hitCamTimer=setTimeout(hideHitCam,HIT_CAM_TIME);
+}
+function hideHitCam(){
+  clearTimeout(hitCamTimer);hitCamTrace=null;hitCamTarget=null;
+  $('#hit-cam').hidden=true;$('#battle').classList.remove('hit-cam-on');renderer?.hideShotCam('hit');
+}
+function showDeathCam(e){
+  const tr=lastIncoming&&performance.now()-lastIncoming.at<30000?lastIncoming.trace:null;
+  if(!tr||!renderer){hideDeathCam();return;}
+  hideHitCam();
+  const el=$('#death-cam');
+  renderer.showShotCam('death',tr,el.querySelector('.shot-cam-view'),{loop:true});
+  el.hidden=false;$('#battle').classList.add('death-cam-on');
+  const shooter=tr.shooter?fullName(getTank(tr.shooter))+' → ':'';
+  fillShotCam(el,tr,(e.reason||'Posádka vyřazena').toLocaleUpperCase('cs-CZ'),'kill',shooter+plateText(tr));
+}
+function hideDeathCam(){
+  if($('#death-cam').hidden)return;
+  $('#death-cam').hidden=true;$('#battle').classList.remove('death-cam-on');renderer?.hideShotCam('death');
+}
+function shotCamEvent(e){
+  const me=game?.player?.id;
+  const trace=(e.type==='hit'||e.type==='bounce')&&e.trace?sanitizeTrace(e.trace):null;
+  if(trace&&e.targetId===me)lastIncoming={trace,at:performance.now()};
+  if(trace&&e.sourceId==='player'&&e.targetId!==me&&trace.weapon!=='machinegun'){
+    // Another hit on the vehicle already shown (an autocannon burst) updates
+    // the replay at once instead of flying the round in again.
+    showHitCam(trace,e.targetId,!!hitCamTrace&&hitCamTarget===e.targetId&&performance.now()-hitCamAt<HIT_CAM_TIME);
+  }
+  if(e.type==='kill'&&e.targetId===me)showDeathCam(e);
+  if(e.type==='kill'&&e.sourceId==='player'&&e.targetId!==me&&hitCamTrace&&e.targetId===hitCamTarget&&performance.now()-hitCamAt<HIT_CAM_TIME){
+    const el=$('#hit-cam');el.dataset.result='kill';
+    el.querySelector('strong').textContent=e.reason==='Výbuch munice'?'VÝBUCH MUNICE':'CÍL ZNIČEN';
+    clearTimeout(hitCamTimer);hitCamTimer=setTimeout(hideHitCam,HIT_CAM_TIME);
+  }
+}
+function resetShotCams(){hideHitCam();hideDeathCam();lastIncoming=null;}
+
+// ---------------------------------------------------------------------------
+// Shell simulator (protection analysis): choose a shooter, its round and a
+// target on the test stand. Hovering reads the armour under the cursor; the
+// penetration map colours the whole target; a click fires one simulated shot
+// and replays it on the target's X-ray model.
+const sim={open:false,shooter:'',target:'',ammo:'main',distance:100,yaw:0,map:true,xray:false,tank:null,drag:null,shot:false,frame:0,refine:0,coarse:false,hover:null};
+const SIM_COLORS={pen:'#2ee66b',maybe:'#ffd21a',no:'#ff3b30'};
+const SIM_AMMO={main:'Hlavní zbraň',secondary:'Koaxiální kanón',missile:'Naváděná raketa'};
+const SIM_ROUND={cannon:'APHE',autocannon:'AP',machinegun:'AP',missile:'HEAT'};
+const SIM_PART_NAMES={engine:'Motor',transmission:'Převodovka',fuel:'Palivová nádrž',ammo:'Munice',breech:'Závěr děla',turretDrive:'Pohon věže',track:'Pás'};
+const simYaw=()=>sim.yaw*Math.PI/180;
+const simConfig=()=>({shooter:sim.shooter,target:sim.target,ammo:sim.ammo,distance:sim.distance,yaw:simYaw()});
+function simTankOptions(selected){
+  return NATIONS.map(n=>`<optgroup label="${esc(translate(n.name))}">${TANKS.filter(t=>t.nation===n.id).map(t=>
+    `<option value="${t.id}"${t.id===selected?' selected':''}>${esc(fullName(t))} · ${gunLabel(t)} mm</option>`).join('')}</optgroup>`).join('');
+}
+function renderSimAmmo(){
+  const list=sandboxAmmo(sim.shooter);
+  if(!list.some(a=>a.id===sim.ammo))sim.ammo='main';
+  $('#sim-ammo').innerHTML=list.map(a=>`<option value="${a.id}"${a.id===sim.ammo?' selected':''}>${SIM_AMMO[a.id]} · ${a.caliber} mm ${SIM_ROUND[a.weapon]||''} · ${a.penetration} mm</option>`).join('');
+}
+function simPenetration(){
+  const a=sandboxAmmo(sim.shooter).find(a=>a.id===sim.ammo)||sandboxAmmo(sim.shooter)[0];
+  return Math.round(a.penetration*(a.weapon==='missile'?1:Math.max(.7,1-sim.distance*.00062)));
+}
+function updateSimLabels(){
+  $('#sim-distance-value').textContent=`${sim.distance} m · průbojnost ${simPenetration()} mm`;
+  $('#sim-yaw-value').textContent=sim.yaw+'°';
+}
+function renderSimArmor(){
+  const A=MODULES["data.js"].armorPlates(sim.target),row=id=>{const v=A[id],[mm,slope]=Array.isArray(v)?v:[v,0];
+    return `<li><span>${PLATE_NAMES[id]}</span><b>${mm} mm${slope?' · '+slope+'°':''}</b></li>`;};
+  $('#sim-armor').innerHTML=`<h4>PANCÉŘOVÁNÍ · ${esc(fullName(getTank(sim.target)))}</h4><ul>${['ufp','lfp','side','sideLow','rear','roof','tFront','mantlet','tSide','tRear','tRoof'].map(row).join('')}</ul>`;
+}
+function showSimulator(){
+  if(game||!renderer)return;
+  leaveScoresPage();closeModal();
+  if(customDraft)return;
+  sim.open=true;sim.shot=false;sim.drag=null;
+  if(!sim.shooter)sim.shooter=progress.selected;
+  if(!sim.target){
+    const s=getTank(sim.shooter);
+    sim.target=(TANKS.find(t=>t.nation!==s.nation&&t.rank===s.rank)||TANKS.find(t=>t.nation!==s.nation)).id;
+  }
+  $('#sim-shooter').innerHTML=simTankOptions(sim.shooter);$('#sim-target').innerHTML=simTankOptions(sim.target);
+  renderSimAmmo();updateSimLabels();renderSimArmor();
+  $('#sim-distance').value=sim.distance;$('#sim-yaw').value=sim.yaw;
+  $('#sim-map-toggle').checked=sim.map;$('#sim-xray-toggle').checked=sim.xray;
+  $('#sim-result').innerHTML='';$('#sim-reticle').hidden=true;
+  $('#shell-sim').hidden=false;
+  $('#sim-preview').prepend(canvas);
+  renderer.setProtection(sim.target,simYaw());renderer.setProtectionXray(sim.xray);renderer.resize();
+  sim.tank=sandboxTank(sim.target,simYaw());
+  scheduleSimMap();
+  $$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view==='simulator'));
+  $('#sim-title').focus({preventScroll:true});
+}
+function closeSimulator(){
+  if(!sim.open)return;
+  sim.open=false;sim.drag=null;sim.hover=null;
+  cancelAnimationFrame(sim.frame);sim.frame=0;clearTimeout(sim.refine);
+  $('#shell-sim').hidden=true;$('#sim-reticle').hidden=true;
+  hero.prepend(canvas);renderer.setHangar(progress.selected);renderer.resize();
+  $$('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view==='hangar'));
+  $('#sim-button').focus({preventScroll:true});
+}
+function clearSimShot(){
+  if(!sim.shot)return;
+  sim.shot=false;renderer.clearProtectionShot(simYaw());$('#sim-result').innerHTML='';
+}
+// Any change of shooter, round, range or target pose: the last shot no longer
+// applies, the map and the readout under the cursor are redone.
+function simChanged(newTank=false){
+  if(newTank)sim.tank=sandboxTank(sim.target,simYaw());
+  clearSimShot();updateSimLabels();scheduleSimMap();
+  if(sim.hover)simHoverAt(sim.hover.x,sim.hover.y);
+}
+function simClass(p){
+  if(!p||p.trackOnly)return null;
+  const {pen,eff,chance}=p.check;
+  if(chance>=.7||pen<eff*.93)return 'no';
+  if(chance>.25||pen<eff*1.07)return 'maybe';
+  return 'pen';
+}
+function scheduleSimMap(coarse=false){
+  if(!sim.open)return;
+  sim.coarse=coarse;
+  if(sim.frame)return;
+  sim.frame=requestAnimationFrame(()=>{
+    sim.frame=0;drawSimMap(sim.coarse?16:8);
+    clearTimeout(sim.refine);if(sim.coarse)sim.refine=setTimeout(()=>scheduleSimMap(false),160);
+  });
+}
+// The penetration map: one armour probe per grid cell of the view.
+function drawSimMap(step){
+  const c=$('#sim-map'),g=c.getContext('2d'),r=$('#sim-preview').getBoundingClientRect();
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  g.clearRect(0,0,w,h);
+  if(!sim.map||sim.shot||!sim.tank||!r.width)return;
+  const cfg=simConfig(),ray=renderer.protectionRays(),px=v=>Math.round(v*dpr);
+  g.globalAlpha=.36;
+  for(let y=0;y<r.height;y+=step)for(let x=0;x<r.width;x+=step){
+    const {origin,direction}=ray((x+step/2)/r.width*2-1,1-(y+step/2)/r.height*2);
+    const k=simClass(probeShot(cfg,origin,direction,sim.tank));
+    if(!k)continue;
+    g.fillStyle=SIM_COLORS[k];g.fillRect(px(x),px(y),px(x+step)-px(x),px(y+step)-px(y));
+  }
+  g.globalAlpha=1;
+}
+function simRayAt(cx,cy){
+  const r=$('#sim-preview').getBoundingClientRect(),x=cx-r.left,y=cy-r.top;
+  if(x<0||y<0||x>r.width||y>r.height)return null;
+  return {x,y,r,...renderer.protectionRay(x/r.width*2-1,1-y/r.height*2)};
+}
+function simHoverAt(cx,cy){
+  sim.hover={x:cx,y:cy};
+  const ray=simRayAt(cx,cy),ret=$('#sim-reticle'),box=ret.querySelector('div');
+  if(!ray||!sim.tank){ret.hidden=true;return;}
+  const p=probeShot(simConfig(),ray.origin,ray.direction,sim.tank);
+  ret.hidden=false;ret.style.left=ray.x+'px';ret.style.top=ray.y+'px';ret.classList.toggle('left',ray.x>ray.r.width-260);
+  let colour='#cfd8d4',html='';
+  if(!p)html=`<b>MIMO CÍL</b>`;
+  else if(p.trackOnly)html=`<b>PÁS</b><br>Střela projde pod korbou`;
+  else{
+    const k=simClass(p),c=p.check;colour=SIM_COLORS[k];
+    html=`<b>${{pen:'PRŮSTŘEL',maybe:'MOŽNÝ PRŮSTŘEL',no:c.chance>=.7?'ODRAŽENO':'BEZ PRŮSTŘELU'}[k]}</b><br>${PLATE_NAMES[p.plate.id]} · ${p.plate.mm} mm${p.plate.slope?' · sklon '+p.plate.slope+'°':''}${p.track?' · za pásem':''}`+
+      `<br>Úhel dopadu ${Math.round(c.angle)}° · účinně ${Math.round(c.eff)} mm<br>Průbojnost ${Math.round(c.pen)} mm${c.chance>=.01?` · odraz ${Math.round(c.chance*100)} %`:''}`;
+  }
+  ret.style.setProperty('--sim-c',colour);
+  if(box.dataset.html!==html){box.innerHTML=html;box.dataset.html=html;}
+}
+function simFire(cx,cy){
+  const ray=simRayAt(cx,cy);if(!ray)return;
+  const shot=simulateShot(simConfig(),ray.origin,ray.direction);
+  if(!shot){$('#sim-result').innerHTML='<h3 class="bounce">MIMO CÍL</h3>';return;}
+  sim.shot=true;drawSimMap(16);
+  renderer.showProtectionShot(shot.trace);
+  renderSimResult(shot.trace);
+}
+function renderSimResult(tr){
+  const layout=MODULES["data.js"].tankLayout(tr.target),rows=[];
+  layout.crew.forEach((c,i)=>{const a=tr.before.crew[i],b=tr.after.crew[i];if(a>0&&b<a)rows.push([XRAY_SEAT_NAMES[c.role]||c.role,b]);});
+  layout.parts.forEach((p,i)=>{const a=tr.before.parts[i],b=tr.after.parts[i];if(b<a)rows.push([SIM_PART_NAMES[p.kind]||p.kind,b]);});
+  const head=tr.killed?(tr.detonated?'VÝBUCH MUNICE':'TANK ZNIČEN'):SHOT_HEADLINES[tr.result],cls=tr.killed?'kill':tr.result==='pen'?'pen':'bounce';
+  const pl=tr.plate;
+  $('#sim-result').innerHTML=`<h3 class="${cls}">${head}</h3>`+
+    (pl?`<p>${PLATE_NAMES[pl.id]} · ${pl.mm} mm${pl.slope?' · sklon '+pl.slope+'°':''}</p><p>Úhel dopadu ${pl.angle}° · účinná tloušťka ${pl.eff} mm · průbojnost ${pl.pen} mm</p>`:'')+
+    (tr.result==='ricochet'?`<p>Šance na odraz ${Math.round((pl?.chance||0)*100)} %</p>`:'')+
+    (tr.fire?'<p>Požár</p>':'')+
+    (rows.length?`<ul>${rows.map(([name,hp])=>`<li><span>${esc(name)}</span><b class="${hp<=0?'dead':'hurt'}">${hp<=0?'VYŘAZEN':hp+' %'}</b></li>`).join('')}</ul>`:'')+
+    `<p><button class="text-button" id="sim-clear">✕ Skrýt výstřel</button></p>`;
+}
+{
+  const preview=$('#sim-preview');
+  preview.addEventListener('contextmenu',e=>e.preventDefault());
+  preview.addEventListener('pointerdown',e=>{
+    if(!sim.open)return;
+    sim.drag={id:e.pointerId,x:e.clientX,y:e.clientY,button:e.button,moved:false};
+    try{preview.setPointerCapture(e.pointerId);}catch{}
+  });
+  preview.addEventListener('pointermove',e=>{
+    if(!sim.open)return;
+    const d=sim.drag;
+    if(d&&d.id===e.pointerId){
+      const dx=e.clientX-d.x,dy=e.clientY-d.y;
+      if(!d.moved&&Math.hypot(dx,dy)>5)d.moved=true;
+      if(d.moved){renderer.orbitProtection(dx,dy);d.x=e.clientX;d.y=e.clientY;scheduleSimMap(true);}
+    }
+    if(e.pointerType!=='touch'||!d)simHoverAt(e.clientX,e.clientY);
+  });
+  const end=e=>{
+    const d=sim.drag;if(!d||d.id!==e.pointerId)return;
+    sim.drag=null;
+    if(e.type==='pointerup'&&!d.moved&&d.button===0)simFire(e.clientX,e.clientY);
+    if(d.moved)scheduleSimMap();
+    if(e.pointerType==='touch')simHoverAt(e.clientX,e.clientY);
+  };
+  preview.addEventListener('pointerup',end);preview.addEventListener('pointercancel',end);
+  preview.addEventListener('pointerleave',()=>{if(!sim.drag){$('#sim-reticle').hidden=true;sim.hover=null;}});
+  preview.addEventListener('wheel',e=>{
+    if(!sim.open)return;
+    e.preventDefault();renderer.zoomProtection(e.deltaY);scheduleSimMap(true);
+    if(sim.hover)simHoverAt(sim.hover.x,sim.hover.y);
+  },{passive:false});
+  $('#sim-shooter').addEventListener('change',e=>{sim.shooter=e.target.value;renderSimAmmo();simChanged();});
+  $('#sim-ammo').addEventListener('change',e=>{sim.ammo=e.target.value;simChanged();});
+  $('#sim-target').addEventListener('change',e=>{
+    sim.target=e.target.value;sim.shot=false;$('#sim-result').innerHTML='';
+    renderer.setProtection(sim.target,simYaw());renderer.setProtectionXray(sim.xray);
+    renderSimArmor();simChanged(true);
+  });
+  $('#sim-distance').addEventListener('input',e=>{sim.distance=Number(e.target.value)||100;simChanged();});
+  $('#sim-yaw').addEventListener('input',e=>{sim.yaw=Number(e.target.value)||0;renderer.setProtectionYaw(simYaw());simChanged(true);});
+  $('#sim-map-toggle').addEventListener('change',e=>{sim.map=e.target.checked;scheduleSimMap();});
+  $('#sim-xray-toggle').addEventListener('change',e=>{sim.xray=e.target.checked;renderer.setProtectionXray(sim.xray);});
+  window.addEventListener('resize',()=>{if(sim.open)scheduleSimMap();});
+}
 // X-ray circle in the bottom-left corner: the player's tank seen from above,
 // turned so the top of the circle is where the camera looks. Following the
 // aim keeps the turret pointing up while the hull turns under it; free look
@@ -13443,10 +14358,11 @@ const XRAY_ICONS={
 const XRAY_PATHS=Object.fromEntries(Object.entries(XRAY_ICONS).map(([k,d])=>[k,new Path2D(d)]));
 const xrayIcon=name=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${XRAY_ICONS[name]}"/></svg>`;
 const XRAY_SEAT_NAMES={driver:'Řidič',gunner:'Střelec',loader:'Nabíječ',commander:'Velitel',radio:'Radista'};
-const XRAY_KIND_COLORS={engine:'#6fae98',transmission:'#7d9fa6',fuel:'#b58f5c',ammo:'#d6b46a',breech:'#7aa8cf',turretDrive:'#a58bd0',track:'#8f9f78'};
+// The same vivid palette as the 3D X-ray; a destroyed item is black in a red rim.
+const XRAY=Renderer.XRAY;
 const XRAY_SMOKES=5,XRAY_RING=132,XRAY_CX=146,XRAY_CY=146,NUKE_ICON_POINTS=15;
 const xrayCanvas=$('#xray-canvas'),xrayCtx=xrayCanvas.getContext('2d');
-const xrayHealth=hp=>hp<=0?'#d4463a':hp<=35?'#e5774e':hp<=70?'#e2ad60':null;
+const xrayHealth=hp=>hp<=0?XRAY.DEAD:hp<=35?XRAY.CRITICAL:hp<=70?XRAY.DAMAGED:null;
 const xrayAt=(deg,radius=XRAY_RING)=>{const a=deg*Math.PI/180;return `left:${(XRAY_CX+radius*Math.sin(a)).toFixed(1)}px;top:${(XRAY_CY-radius*Math.cos(a)).toFixed(1)}px`;};
 // The layout box a crew member is heading for while changing seats: the box
 // of the dead crewman whose seat he takes, else that seat's own box.
@@ -13477,10 +14393,10 @@ function drawXray(p,heading){
   const dead=!p.alive,line=w=>{g.lineWidth=w*dpr;};
   box(hull,0,0,W,Lg);g.fillStyle=dead?'#2a2a2650':'#56634a55';g.fill();g.strokeStyle='#c8d4b8aa';line(1.2);g.stroke();
   const part=(map,item)=>{
-    const hp=p.parts?.[item.id]??100,warn=xrayHealth(hp);
+    const hp=p.parts?.[item.id]??100,warn=xrayHealth(hp),dead=hp<=0;
     box(map,item.x,item.z,item.sx,item.sz);
-    g.fillStyle=(warn||XRAY_KIND_COLORS[item.kind]||'#8fa47c')+(warn?'e6':'99');g.fill();
-    g.strokeStyle=warn||'#0d1a1199';line(warn?1.2:.8);g.stroke();
+    g.fillStyle=dead?XRAY.DEAD:(warn||XRAY.HEALTHY)+(warn?'c4':'aa');g.fill();
+    g.strokeStyle=dead?XRAY.RIM:'#03100acc';line(dead?1.9:.9);g.stroke();
   };
   // One dot per crew member in the box he sits in (c.at), with his seat's
   // icon. A body is drawn only while nobody living has taken its box; a
@@ -13495,14 +14411,14 @@ function drawXray(p,heading){
   const crewDot=({m,box,moving},map)=>{
     if(moving&&Math.floor(performance.now()/350)%2)return;
     const [x,y]=map(box.x,box.z),rad=Math.max(8*dpr,.32*s),hp=m.hp,icon=XRAY_PATHS[moving?m.moving.seat:m.seat];
-    g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fillStyle=hp<=0?'#5a211b':moving?'#f0c27a':xrayHealth(hp)||'#9fd18a';g.fill();
-    g.strokeStyle=hp<=0?'#d4463a':'#0d1a11';line(1);g.stroke();
+    g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fillStyle=hp<=0?XRAY.DEAD:xrayHealth(hp)||XRAY.HEALTHY;g.fill();
+    g.strokeStyle=hp<=0?XRAY.RIM:'#03100a';line(hp<=0?1.9:1);g.stroke();
     if(icon){
       const k=rad*1.4/24;g.save();g.translate(x-12*k,y-12*k);g.scale(k,k);
-      g.strokeStyle=hp<=0?'#b5645a':'#10200f';g.lineWidth=2.4;g.lineCap=g.lineJoin='round';g.stroke(icon);g.restore();
+      g.strokeStyle=hp<=0?'#ff5a4a':'#06140a';g.lineWidth=2.4;g.lineCap=g.lineJoin='round';g.stroke(icon);g.restore();
     }
     // A dead crewman is crossed out.
-    if(hp<=0){g.beginPath();g.moveTo(x-rad*.75,y+rad*.75);g.lineTo(x+rad*.75,y-rad*.75);g.strokeStyle='#ef6a5c';line(1.8);g.stroke();}
+    if(hp<=0){g.beginPath();g.moveTo(x-rad*.75,y+rad*.75);g.lineTo(x+rad*.75,y-rad*.75);g.strokeStyle=XRAY.RIM;line(1.8);g.stroke();}
   };
   for(const item of layout.parts)if(!item.turret)part(hull,item);
   for(const d of dots)if(!d.box.turret)crewDot(d,hull);
@@ -13546,7 +14462,7 @@ function updateActionRings(p,time,show){
 function updateXrayRing(p){
   const crew=p.crew||[],n=crew.length;
   const step=15,mid=212,crewHtml=crew.map((c,i)=>{
-    const seat=c.hp>0&&c.moving?c.moving.seat:c.seat,cls=c.hp<=0?' dead':c.moving?' moving':c.hp<60?' wounded':'';
+    const seat=c.hp>0&&c.moving?c.moving.seat:c.seat,cls=c.hp<=0?' dead':(c.moving?' moving':'')+(c.hp<=35?' critical':c.hp<=70?' wounded':'');
     return `<span class="xray-crew-chip${cls}" style="${xrayAt(mid+(i-(n-1)/2)*step)}" title="${translate(XRAY_SEAT_NAMES[seat]||'')}">${xrayIcon(seat)}</span>`;
   }).join('')+(n?`<span class="xray-icon" style="${xrayAt(mid+((n-1)/2+1.3)*step)}">${xrayIcon('crew')}</span>`:'');
   const crewRing=$('#xray-crew');if(crewRing.dataset.html!==crewHtml){crewRing.innerHTML=crewHtml;crewRing.dataset.html=crewHtml;}
@@ -13629,6 +14545,7 @@ function updateHUD(){
   smokeBtn.disabled=!p.alive||smokesLeft<=0||smokeCd>0;
   $('#repair-button').disabled=!p.alive;
   $('#respawn-panel').hidden=p.alive||!!game.finished;
+  if(p.alive||game.finished)hideDeathCam();
   if(!p.alive){
     const killer=p.lastKiller;
     $('#death-killer').textContent=killer?translate('Zničil tě:')+' '+(killer.nick?killer.nick+' · ':'')+(killer.tankName||translate(killer.reason||'Prostředí')):'';
@@ -13851,6 +14768,7 @@ document.addEventListener('click',e=>{
    if(b.dataset.view==='guide')showGuide();
    if(b.dataset.view==='cookies')showCookies();
    if(b.dataset.view==='multiplayer'&&!game)multiplayerUI?.open();
+   if(b.dataset.view==='simulator')showSimulator();
  }
  if(b.dataset.nation){
    progress.nation=b.dataset.nation;
@@ -13896,6 +14814,9 @@ document.addEventListener('click',e=>{
    previewCustomization();
  }
  if(b.id==='customize-button')showCustomization();
+ if(b.id==='sim-button')showSimulator();
+ if(b.id==='sim-close')closeSimulator();
+ if(b.id==='sim-clear'){clearSimShot();scheduleSimMap();}
  if(b.id==='custom-save')closeCustomization(true);
  if(b.id==='custom-cancel'||b.id==='custom-close')closeCustomization(false);
  if(b.id==='scores-close')leaveScoresPage();
@@ -14041,8 +14962,9 @@ document.addEventListener('keydown',e=>{
   if(e.target.id==='server-chat-input'){if(e.code==='Escape'){e.preventDefault();toggleServerChat(false);}return;}
   if(e.code==='Enter'&&game&&!paused&&!e.target.matches('input,select')){e.preventDefault();toggleServerChat();return;}
   if(customDraft&&e.code==='Escape'){e.preventDefault();closeCustomization(false);return;}
-  if(e.code==='Tab'&&(customDraft||!$('#scores-page').hidden||!$('#modal').hidden)){
-    const dialogRoot=customDraft?$('#workshop'):!$('#modal').hidden?$('#modal'):$('#scores-page');
+  if(sim.open&&e.code==='Escape'){e.preventDefault();closeSimulator();return;}
+  if(e.code==='Tab'&&(customDraft||sim.open||!$('#scores-page').hidden||!$('#modal').hidden)){
+    const dialogRoot=customDraft?$('#workshop'):sim.open?$('#shell-sim'):!$('#modal').hidden?$('#modal'):$('#scores-page');
     const focusable=[...dialogRoot.querySelectorAll('button:not([disabled]):not([hidden]),select,input:not([hidden]),a[href]')];
     const first=focusable[0],last=focusable.at(-1);
     if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}
