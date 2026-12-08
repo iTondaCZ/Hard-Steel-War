@@ -1804,7 +1804,7 @@ const CONTENT_TRANSLATIONS=[
  ['Žádné zóny. Každý zničený nepřítel je bod pro tým.','No zones. Every enemy destroyed scores a point for your team.'],
  ['TÝMOVÝ DEATHMATCH · PRVNÍ TÝM S 30 KILLY VYHRÁVÁ','TEAM DEATHMATCH · FIRST TEAM TO 30 KILLS WINS'],
  ['TÝMOVÝCH KILLŮ','TEAM KILLS'],['Dosažen limit zničených tanků','Kill limit reached'],['Remíza · stejný počet zničených tanků','Draw · equal kills'],
- ['Stíhač tanků','Tank destroyer'],['Kolové obrněné vozidlo','Wheeled armored vehicle'],
+ ['Stíhač tanků','Tank destroyer'],['Kolové obrněné vozidlo','Wheeled armored vehicle'],['Lehký tank','Light tank'],['Obrněný automobil','Armored car'],
  ['Obrovský průlomový tank s masivním pancířem a 128mm dělem. Dlouhé nabíjení a pomalé otáčení vyžadují podporu týmu.','An enormous breakthrough tank with heavy armor and a 128 mm gun. Long reloads and slow turns demand team support.'],
  ['Rychlý stíhač tanků s otevřenou věží. Objížděj protivníky a měň pozici; tenký pancíř tě před přímou palbou neochrání.','A fast tank destroyer with an open turret. Flank enemies and relocate; thin armor will not protect you from direct fire.'],
  ['Osmikolové vozidlo s rychlopalným 30mm kanónem. Loví lehké cíle a boky tanků; silný čelní pancíř musí objet.','An eight-wheeled vehicle with a rapid-firing 30 mm cannon. Hunt light targets and tank flanks; bypass heavy frontal armor.'],
@@ -1827,7 +1827,7 @@ const CONTENT_TRANSLATIONS=[
  ['Pro opravu nejprve zastav','Stop before repairing'],['Opravuji moduly… Zůstaň stát','Repairing modules… Stay still'],
  ['NUKE PŘIPRAVEN · stiskni N pro jaderný úder','NUKE READY · press N for a nuclear strike'],
  ['Spojenec v dráze střely','Ally in the line of fire'],['Zásah pásu · mimo korbu','Track hit · outside hull'],
- ['Odražená střela','Ricochet'],['Neproraženo','No penetration'],['APHE · výbuch uvnitř','APHE · internal explosion'],
+ ['Odražená střela','Ricochet'],['Neproraženo','No penetration'],['APHE · výbuch uvnitř','APHE · internal explosion'],['HEAT · kumulativní proud','HEAT · shaped-charge jet'],
  ['Vyřazen','Disabled'],['Zásah','Hit'],['motor','engine'],['pásy','tracks'],['pohon věže','turret drive'],['závěr děla','gun breech'],['munice','ammunition'],['posádka','crew'],
  ['řidič','driver'],['střelec','gunner'],['nabíječ','loader'],['velitel','commander'],['radista','radio operator'],['převodovka','transmission'],['palivová nádrž','fuel tank'],['pás','track'],['Průstřel','Penetration'],
  ['Řidič','Driver'],['Střelec','Gunner'],['Nabíječ','Loader'],['Velitel','Commander'],['Radista','Radio operator'],['přebírá řízení','takes over driving'],['přebírá kanón','takes over the gun'],['přebírá nabíjení','takes over loading'],['Posádka doplněna','Crew reinforced'],
@@ -1846,6 +1846,11 @@ const CONTENT_TRANSLATIONS=[
  ['Větší věž a účinný 85mm kanón. Zůstávej v pohybu a využívej boční zásahy.','Larger turret and effective 85 mm gun. Stay mobile and aim for flanking shots.'],
  ['Silně pancéřovaný průlomový tank. Kryj slabší spojence a tlač na obsazované zóny.','Heavily armored breakthrough tank. Protect lighter allies and push the objectives.'],
  ['Mohutný 122mm kanón způsobuje ničivé průstřely. Po výstřelu se stáhni do krytu; dlouhé nabíjení musí krýt spojenci.','Massive 122 mm gun with devastating penetrating hits. Pull into cover after firing; allies must cover your long reload.'],
+ ['Rychlý osmikolový obrněný automobil s 50mm kanónem. Průzkum, boční zásahy a rychlý ústup; pancíř zastaví jen střepiny.','Fast eight-wheeled armored car with a 50 mm gun. Scout, strike the flanks and fall back fast; its armor only stops splinters.'],
+ ['Silně skloněné čelo a dlouhý 75mm kanón s vysokou průbojností. Drž nepřítele před sebou; boky jsou zranitelné.','Steeply sloped front and a long, high-velocity 75 mm gun. Keep the enemy in front of you; the sides are vulnerable.'],
+ ['Lehký a rychlý Chaffee s 75mm kanónem. Obsazuj zóny a útoč z boku; čelní zásah nevydrží.','Light, fast Chaffee with a 75 mm gun. Capture zones and strike from the flanks; it cannot take frontal hits.'],
+ ['Stíhač tanků s 90mm kanónem v otevřené věži. Ničí těžké tanky z dálky, ale tenký pancíř a otevřená věž vyžadují krytí.','Tank destroyer with a 90 mm gun in an open-topped turret. Kills heavy tanks at range, but thin armor and the open turret need cover.'],
+ ['Obojživelný lehký tank s kumulativními granáty. Přeplave řeky a prorazí i silný pancíř, sám ale vydrží jen palbu z kulometu.','Amphibious light tank firing HEAT rounds. Swims across rivers and defeats heavy armor, but its own armor only stops machine-gun fire.'],
  ['Moderní ruský bonus ve stromu SSSR. Dva rychlopalné 30mm kanóny ničí slabší pancíř; čtyři naváděné rakety prorazí těžké cíle. Raketu řídíš mířením.','Modern Russian bonus vehicle in the USSR tree. Twin 30 mm autocannons defeat lighter armor; four guided missiles tackle heavy targets. Guide missiles with your aim.'],
  ['POLNÍ PŘÍRUČKA / ZÁKLADNÍ VÝCVIK','FIELD MANUAL / BASIC TRAINING'],
  ['Znát svůj tank. Ovládnout bojiště.','Know your tank. Master the battlefield.'],
@@ -2517,7 +2522,7 @@ function matchesDevCode(input,ssid,date=new Date()){
 return {foldNetwork,matchesDevCode};
 })();
 MODULES["realtime.js"]=(()=>{
-const MULTIPLAYER_VERSION=33;
+const MULTIPLAYER_VERSION=34;
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function roomCode(){
   const a=new Uint8Array(8);
@@ -2642,21 +2647,26 @@ const LINES = [
 
 const TANKS = [
   { id:'pz4f2', nation:'de', name:'Panzer IV', variant:'F2', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'75 mm KwK 40 L/43', armor:{front:50,side:30,rear:20}, speed:42, reload:5.8, penetration:132, description:'Přesný dlouhý kanón. Drž si odstup a nastav nepříteli čelo korby.', color:'#9c9468' },
+  { id:'puma', nation:'de', name:'Sd.Kfz. 234/2', variant:'Puma', role:'Obrněný automobil', rank:1, line:'light', cost:0, requires:null, gun:'50 mm KwK 39/1', gunCaliber:50, damageScale:.7, wheeled:true, commanderLoads:true, width:2.4, length:6.8, acceleration:4.2, armor:{front:30,side:8,rear:10}, speed:85, reload:3.6, penetration:98, description:'Rychlý osmikolový obrněný automobil s 50mm kanónem. Průzkum, boční zásahy a rychlý ústup; pancíř zastaví jen střepiny.', color:'#a39a6c' },
   { id:'pz4h', nation:'de', name:'Panzer IV', variant:'H', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'pz4f2', gun:'75 mm KwK 40 L/48', armor:{front:80,side:30,rear:20}, speed:38, reload:5.6, penetration:145, description:'Silnější čelní pancíř a boční představné pláty. Spolehlivá palebná podpora.', color:'#a99b6b' },
+  { id:'panther', nation:'de', name:'Panther', variant:'A', role:'Střední tank', rank:3, line:'medium', cost:5250, requires:'pz4h', gun:'75 mm KwK 42 L/70', gunCaliber:75, width:3.42, length:6.87, armor:{front:80,side:40,rear:40}, speed:46, reload:6.8, penetration:187, description:'Silně skloněné čelo a dlouhý 75mm kanón s vysokou průbojností. Drž nepřítele před sebou; boky jsou zranitelné.', color:'#b0a470' },
   { id:'tigerh1', nation:'de', name:'Tiger', variant:'H1', role:'Těžký tank', rank:3, line:'heavy', cost:5100, requires:'pz4h', gun:'88 mm KwK 36', armor:{front:100,side:80,rear:80}, speed:38, reload:7.6, penetration:166, description:'Silná osmaosmdesátka a odolné boky. Natočení korby zvyšuje účinnost pancíře.', color:'#a39165' },
   { id:'tigere', nation:'de', name:'Tiger', variant:'E', role:'Těžký tank', rank:4, line:'heavy', cost:5550, requires:'tigerh1', gun:'88 mm KwK 36', armor:{front:110,side:80,rear:80}, speed:40, reload:7.0, penetration:178, description:'Vylepšená posádka a rychlejší nabíjení. Ovládni otevřené střelecké linie.', color:'#8f8860' },
   { id:'tiger2', nation:'de', name:'Tiger II', variant:'Henschel', role:'Těžký tank', rank:5, line:'heavy', cost:6000, requires:'tigere', gun:'88 mm KwK 43 L/71', gunCaliber:88, armor:{front:150,side:80,rear:80}, speed:38, reload:8.2, penetration:237, description:'Dlouhá osmaosmdesátka a silně skloněné čelo. Ovládá vzdálené hřebeny, ale boky a pomalý přesun vyžadují krytí.', color:'#a2966b' },
   { id:'maus', nation:'de', name:'Maus', variant:'128 mm', role:'Těžký tank', rank:6, line:'heavy', cost:7800, requires:'tiger2', gun:'128 mm KwK 44', gunCaliber:128, damageScale:1.65, width:3.9, length:9.1, acceleration:1.25, turnRate:.3, turretRate:.35, armor:{front:200,side:185,rear:150}, speed:20, reload:18, penetration:280, description:'Obrovský průlomový tank s masivním pancířem a 128mm dělem. Dlouhé nabíjení a pomalé otáčení vyžadují podporu týmu.', color:'#92876b' },
   { id:'m4a1', nation:'us', name:'M4A1', variant:'Sherman', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'75 mm M3', armor:{front:62,side:38,rear:38}, speed:45, reload:5.2, penetration:112, description:'Vyvážený Sherman s oblou litou korbou. Rychlá palba a pohyblivá věž.', color:'#76825b' },
+  { id:'m24', nation:'us', name:'M24', variant:'Chaffee', role:'Lehký tank', rank:1, line:'light', cost:0, requires:null, gun:'75 mm M6', gunCaliber:75, width:3.0, length:5.2, armor:{front:25,side:19,rear:19}, speed:56, reload:5.0, penetration:112, description:'Lehký a rychlý Chaffee s 75mm kanónem. Obsazuj zóny a útoč z boku; čelní zásah nevydrží.', color:'#6f7d55' },
   { id:'m4a2', nation:'us', name:'M4A2', variant:'Sherman', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'m4a1', gun:'75 mm M3', armor:{front:76,side:38,rear:38}, speed:47, reload:4.8, penetration:124, description:'Odolnější čelo a svižné nabíjení. Pomáhej spojencům a obsazuj zóny.', color:'#75835c' },
   { id:'m4a376', nation:'us', name:'M4A3', variant:'Sherman 76 (W)', role:'Střední tank', rank:3, line:'medium', cost:5250, requires:'m4a2', gun:'76 mm M1', armor:{front:76,side:45,rear:38}, speed:49, reload:5.5, penetration:168, description:'Dlouhý 76mm kanón si poradí i s těžkými cíli. Mokré uložení střeliva snižuje riziko výbuchu.', color:'#69774f' },
   { id:'m18', nation:'us', name:'M18', variant:'Hellcat', role:'Stíhač tanků', rank:3, line:'td', cost:5250, requires:'m4a2', gun:'76 mm M1A1', gunCaliber:76, width:2.9, length:5.3, acceleration:18.6, turnRate:2.6, turretRate:2.8, armor:{front:25,side:13,rear:13}, speed:271, reload:5.2, penetration:168, description:'Rychlý stíhač tanků s otevřenou věží. Objížděj protivníky a měň pozici; tenký pancíř tě před přímou palbou neochrání.', color:'#74805a' },
+  { id:'m36', nation:'us', name:'M36', variant:'Jackson', role:'Stíhač tanků', rank:4, line:'td', cost:5550, requires:'m18', gun:'90 mm M3', gunCaliber:90, width:3.05, length:6.0, armor:{front:38,side:19,rear:19}, speed:48, reload:7.4, penetration:203, description:'Stíhač tanků s 90mm kanónem v otevřené věži. Ničí těžké tanky z dálky, ale tenký pancíř a otevřená věž vyžadují krytí.', color:'#6b7a52' },
   { id:'m26', nation:'us', name:'M26', variant:'Pershing', role:'Střední tank', rank:4, line:'medium', cost:6000, requires:'m4a376', gun:'90 mm M3', gunCaliber:90, armor:{front:102,side:76,rear:51}, speed:40, reload:7.8, penetration:203, description:'Nízký Pershing se silným 90mm dělem. Zaujmi palebné postavení za hřebenem a využij odolnou věž.', color:'#64754d' },
   { id:'t341941', nation:'ussr', name:'T-34', variant:'1941', role:'Střední tank', rank:1, line:'medium', cost:0, requires:null, gun:'76 mm F-34', armor:{front:45,side:45,rear:40}, speed:53, reload:6.4, penetration:119, description:'Skloněný pancíř a široké pásy. V terénu se rychle dostaneš nepříteli do boku.', color:'#637950' },
+  { id:'pt76', nation:'ussr', name:'PT-76', variant:'B', role:'Lehký tank', rank:1, line:'light', cost:0, requires:null, gun:'76 mm D-56T', gunCaliber:76, ammo:'heat', draft:1.1, swimSpeed:18, width:3.15, length:6.9, armor:{front:14,side:14,rear:7}, speed:44, reload:4.5, penetration:280, description:'Obojživelný lehký tank s kumulativními granáty. Přeplave řeky a prorazí i silný pancíř, sám ale vydrží jen palbu z kulometu.', color:'#6a7d52' },
   { id:'t341942', nation:'ussr', name:'T-34', variant:'1942', role:'Střední tank', rank:2, line:'medium', cost:4500, requires:'t341941', gun:'76 mm F-34', armor:{front:53,side:45,rear:40}, speed:54, reload:5.7, penetration:131, description:'Zdokonalená věž a rychlejší obsluha kanónu. Pohyblivý bojovník pro obsazování.', color:'#6e8056' },
   { id:'t3485', nation:'ussr', name:'T-34-85', variant:'D-5T', role:'Střední tank', rank:3, line:'medium', cost:5100, requires:'t341942', gun:'85 mm D-5T', armor:{front:55,side:45,rear:45}, speed:54, reload:6.6, penetration:159, description:'Větší věž a účinný 85mm kanón. Zůstávej v pohybu a využívej boční zásahy.', color:'#687d50' },
   { id:'is1', nation:'ussr', name:'IS-1', variant:'1943', role:'Těžký tank', rank:4, line:'heavy', cost:5550, requires:'t3485', gun:'85 mm D-5T', armor:{front:120,side:90,rear:60}, speed:37, reload:6.8, penetration:170, description:'Silně pancéřovaný průlomový tank. Kryj slabší spojence a tlač na obsazované zóny.', color:'#5f714a' },
-  { id:'btr80a', nation:'ussr', name:'BTR-80A', variant:'30 mm', role:'Kolové obrněné vozidlo', rank:4, line:'light', cost:5700, requires:'t3485', gun:'30 mm 2A72', gunCaliber:30, weapon:'autocannon', damageScale:.36, wheeled:true, width:2.9, length:7.65, acceleration:4.8, armor:{front:10,side:7,rear:7}, speed:80, reload:.2, penetration:82, description:'Osmikolové vozidlo s rychlopalným 30mm kanónem. Loví lehké cíle a boky tanků; silný čelní pancíř musí objet.', color:'#66764d' },
+  { id:'btr80a', nation:'ussr', name:'BTR-80A', variant:'30 mm', role:'Kolové obrněné vozidlo', rank:4, line:'light', cost:5700, requires:'pt76', gun:'30 mm 2A72', gunCaliber:30, weapon:'autocannon', damageScale:.36, wheeled:true, width:2.9, length:7.65, acceleration:4.8, armor:{front:10,side:7,rear:7}, speed:80, reload:.2, penetration:82, description:'Osmikolové vozidlo s rychlopalným 30mm kanónem. Loví lehké cíle a boky tanků; silný čelní pancíř musí objet.', color:'#66764d' },
   { id:'is2', nation:'ussr', name:'IS-2', variant:'1944', role:'Těžký tank', rank:5, line:'heavy', cost:6000, requires:'is1', gun:'122 mm D-25T', gunCaliber:122, damageScale:1.45, armor:{front:120,side:90,rear:60}, speed:37, reload:14.0, penetration:230, description:'Mohutný 122mm kanón způsobuje ničivé průstřely. Po výstřelu se stáhni do krytu; dlouhé nabíjení musí krýt spojenci.', color:'#617449' },
   { id:'bmpt', nation:'ussr', name:'BMPT', variant:'Terminator', role:'Bojové vozidlo podpory', rank:6, line:'td', cost:6300, requires:'is2', gun:'2×30 mm 2A42', gunCaliber:30, weapon:'autocannon', damageScale:.55, durability:10, armor:{front:220,side:90,rear:45}, speed:65, reload:.1266667, penetration:185, description:'Moderní ruský bonus ve stromu SSSR. Dva rychlopalné 30mm kanóny ničí slabší pancíř; čtyři naváděné rakety prorazí těžké cíle. Raketu řídíš mířením.', color:'#65734b' },
 ];
@@ -2858,7 +2868,9 @@ function carveRiver(r,x,z,h){
   let y=d<half?r.level+.3-(depth+.3)*(1-(d/half)**2):mix(r.level+.3,Math.max(h,r.level+.3),smooth((d-half)/r.bank));
   for(const is of r.islands){
     const rho=ellipseRho(is,x,z);
-    if(rho<1)y=r.level+is.h*(1-rho*rho);else if(rho<1.3&&d<half)y=mix(r.level-.25,y,smooth((rho-1)/.3));
+    // The island rises from the shallows ring around it (0.25 m under the
+    // surface) without a step, so a swimming tank can climb out onto it.
+    if(rho<1)y=r.level-.25+(is.h+.25)*(1-rho*rho);else if(rho<1.3&&d<half)y=mix(r.level-.25,y,smooth((rho-1)/.3));
   }
   return y;
 }
@@ -3845,6 +3857,14 @@ const MAPS=['valley','desert','winter','city','works','plains'].map(id=>assemble
 
 const tanksById=new Map(TANKS.map(t=>[t.id,t]));
 function getTank(id) { return tanksById.get(id) || TANKS[0]; }
+// Where a vehicle rests. Amphibious ones (a draft in metres) float with the
+// hull that deep in water deeper than that, and sit on the bed elsewhere.
+function tankGround(mapId,type,x,z,y){
+  const h=surfaceHeight(mapId,x,z,y),draft=getTank(type).draft;
+  if(!draft)return h;
+  const float=waterLevel(mapId,x,z)-draft;return float>h?float:h;
+}
+const afloat=(mapId,type,x,z,y)=>{const draft=getTank(type).draft;return !!draft&&waterLevel(mapId,x,z)-draft>surfaceHeight(mapId,x,z,y);};
 // Seeded knolls must not bury an objective, a spawn, a bridge or the river.
 function knollAllowed(s,k){
   const m=Math.max(k.rx,k.rz);
@@ -3900,7 +3920,7 @@ const VISUAL_HULL={pz4f2:[3.25,5.9],pz4h:[3.25,5.9],tigerh1:[3.8,6.65],tigere:[3
 const CREW_ROLES=['commander','gunner','loader','driver','radio'];
 // Height of each visible turret's roof above the traverse ring, in metres.
 const TURRET_ROOF={pz4f2:1.43,pz4h:1.43,tigerh1:1.43,tigere:1.34,tiger2:1.43,m4a1:1.48,m4a2:1.48,m4a376:1.7,m26:1.36,m18:.97,
-  t341941:1.2,t341942:1.22,t3485:1.36,is1:1.48,is2:1.48,maus:1.66};
+  t341941:1.2,t341942:1.22,t3485:1.36,is1:1.48,is2:1.48,maus:1.66,puma:.7,panther:1.05,m24:.74,m36:.85,pt76:.7};
 // Armour plates: [thickness mm, slope in degrees from the vertical]; roof and
 // floor are flat plates (thickness only). The hull front face is the lower
 // front plate (lfp) up to `split` of its height and the upper one (ufp) above;
@@ -3924,6 +3944,11 @@ const ARMOR={
   t3485:{ufp:[45,60],lfp:[45,53],side:[45,40],sideLow:[45,0],rear:[45,47],roof:20,floor:20,tFront:[90,20],mantlet:[90,0],mantletW:.9,tSide:[75,20],tRear:[52,10],tRoof:20},
   is1:{ufp:[120,30],lfp:[100,30],side:[90,15],sideLow:[90,0],rear:[60,45],roof:30,floor:20,tFront:[100,20],mantlet:[100,0],mantletW:1,tSide:[100,20],tRear:[100,30],tRoof:30},
   is2:{ufp:[100,60],lfp:[100,30],side:[90,15],sideLow:[90,0],rear:[60,45],roof:30,floor:20,tFront:[100,20],mantlet:[100,0],mantletW:1.1,tSide:[90,20],tRear:[100,30],tRoof:30},
+  puma:{ufp:[30,35],lfp:[30,55],side:[8,35],sideLow:[8,30],rear:[10,30],roof:8,floor:5,tFront:[30,20],mantlet:[40,0],mantletW:.6,tSide:[10,25],tRear:[10,25],tRoof:10},
+  panther:{ufp:[80,55],lfp:[60,55],split:.5,side:[40,40],sideLow:[40,0],rear:[40,30],roof:16,floor:16,tFront:[110,11],mantlet:[100,0],mantletW:1.2,tSide:[45,25],tRear:[45,25],tRoof:16},
+  m24:{ufp:[25,60],lfp:[25,45],side:[19,12],sideLow:[19,0],rear:[19,0],roof:13,floor:10,tFront:[38,10],mantlet:[38,0],mantletW:.8,tSide:[25,20],tRear:[25,0],tRoof:13},
+  m36:{ufp:[38,55],lfp:[51,56],side:[19,38],sideLow:[25,0],rear:[19,38],roof:19,floor:13,tFront:[76,0],mantlet:[76,0],mantletW:1,tSide:[32,5],tRear:[32,0],tRoof:0},
+  pt76:{ufp:[11,80],lfp:[14,45],split:.5,side:[14,0],sideLow:[10,0],rear:[7,0],roof:7,floor:5,tFront:[15,35],mantlet:[15,0],mantletW:.6,tSide:[15,35],tRear:[10,33],tRoof:8},
   btr80a:{ufp:[10,60],lfp:[10,45],side:[7,15],sideLow:[7,0],rear:[7,10],roof:7,floor:7,tFront:[10,25],mantlet:[10,0],mantletW:.5,tSide:[7,25],tRear:[7,25],tRoof:7},
   bmpt:{ufp:[80,68],lfp:[80,60],side:[80,0],sideLow:[70,0],rear:[45,0],roof:40,floor:20,tFront:[100,20],mantlet:[60,0],mantletW:.9,tSide:[60,20],tRear:[40,10],tRoof:30},
 };
@@ -3979,6 +4004,28 @@ function tankLayout(type){
     turretPart('ammoTurret','ammo',0,.35,-.75,1.1,.4,.5);
     breech(.75,.32,.7);turretRing(1.3);
     tracks(.9,6);
+  }else if(id==='puma'){
+    // Driver in the nose, the radio operator at the rear driving post, a
+    // two-man turret (the commander loads); the Tatra V12 sits at the back.
+    hullSeat('driver',0,front-.55);hullSeat('radio',0,rear+1.9);
+    turretSeat('gunner',-.38,.15);turretSeat('commander',.38,-.15,cupolaY);
+    part('engine','engine',0,low(.6),rear+.75,1.3,.6,1.1);
+    part('transmission','transmission',0,low(.35),-.2,.7,.35,.8);
+    pair('fuel','fuel',.7,low(.45),rear+1.5,.35,.45,.8);
+    pair('ammoHull','ammo',.75,low(.5),.5,.35,.5,.9);
+    breech(.3,.3,.6);turretRing(1);
+    tracks(1.1,6.2);
+  }else if(id==='pt76'){
+    // The driver centred in the bow, commander-gunner and loader in the
+    // turret; engine, gearbox and water-jets fill the rear.
+    hullSeat('driver',0,front-.6);
+    turretSeat('gunner',-.42,.05);turretSeat('loader',.42,-.05);
+    part('engine','engine',0,low(.6),rear+1.35,1.5,.6,1.3);
+    part('transmission','transmission',0,low(.4),rear+.4,1.6,.4,.6);
+    pair('fuel','fuel',1.05,low(.55),rear+1.35,.4,.55,1.2);
+    pair('ammoHull','ammo',.95,low(.5),.35,.4,.5,1.3);
+    breech(.38,.34,.7);turretRing(1.4);
+    tracks(.95,L*.86);
   }else if(id==='maus'){
     hullSeat('driver',-.75,front-.6);hullSeat('radio',.75,front-.6);
     turretSeat('gunner',-.7,.55);turretSeat('commander',-.8,-.5,cupolaY);turretSeat('loader',.75,.3);turretSeat('loader',.75,-.55);
@@ -3990,8 +4037,8 @@ function tankLayout(type){
     breech(.65,.45,1.1);turretRing(2.4);
     tracks(1,L*.88);
   }else{
-    const german=id.startsWith('pz4')||id.startsWith('tiger'),sherman=id.startsWith('m4'),t34=id.startsWith('t34'),is=id.startsWith('is');
-    const frontTransmission=german||sherman||id==='m18',side=german||sherman||id==='m18'?-1:1;
+    const german=id.startsWith('pz4')||id.startsWith('tiger')||id==='panther',sherman=id.startsWith('m4'),t34=id.startsWith('t34'),is=id.startsWith('is');
+    const american=sherman||['m18','m24','m36'].includes(id),frontTransmission=german||american,side=german||american?-1:1;
     const hullZ=frontTransmission?front-1:front-.55;
     hullSeat('driver',is?0:-W*.2,hullZ);
     if(!is)hullSeat('radio',W*.2,hullZ);
@@ -4016,7 +4063,7 @@ function tankLayout(type){
     else if(id.startsWith('tiger'))pair('ammoHull','ammo',W*.31,low(.7),.1,.45,.7,1.6);
     else if(is)pair('ammoHull','ammo',W*.3,low(.6),-.55,.42,.6,1);
     else pair('ammoHull','ammo',W*.3,low(Math.min(.6,inner-.1)),id==='m18'?-.25:-.15,.4,Math.min(.6,inner-.1),1.15);
-    if(['tiger2','t3485','is1','is2','m26','m18'].includes(id))turretPart('ammoTurret','ammo',0,.42,-(tl/2-.42),1.05*k,.42,.45);
+    if(['tiger2','t3485','is1','is2','m26','m18','m36'].includes(id))turretPart('ammoTurret','ammo',0,.42,-(tl/2-.42),1.05*k,.42,.45);
     const big=(spec.gunCaliber||75)>=100;
     breech(big?.56:.42,.38,.8);turretRing(Math.min(1.75,tw*.72));
     tracks(.95,L*.86);
@@ -4026,7 +4073,7 @@ function tankLayout(type){
   layouts.set(type,layout);return layout;
 }
 
-return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
+return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,tankGround,afloat,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
 })();
 MODULES["tactics.js"]=(()=>{
 const {getTank,waterBetween} = MODULES["data.js"];
@@ -4238,7 +4285,7 @@ class Lattice {
 return {ObstacleIndex,Lattice};
 })();
 MODULES["ballistics.js"]=(()=>{
-const { getTank, surfaceHeight } = MODULES["data.js"];
+const { getTank, tankGround } = MODULES["data.js"];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const GRAVITY = 9.81;
 
@@ -4270,6 +4317,11 @@ function weaponGeometry(type) {
   if (type === 'm26') Object.assign(geometry, {turretBaseY: 1.92, turretOffsetZ: .12, gunY: .58, mantletZ: 1.22, barrelLength: 4.35, speed: 853});
   if (type === 'bmpt') Object.assign(geometry, {turretBaseY: 1.72, turretOffsetZ: -.15, gunY: .78, mantletZ: 0, barrelLength: 4.5, speed: 970, minPitch: -.17, maxPitch: .55});
   if (type === 'm18') Object.assign(geometry, {turretBaseY:1.55,turretOffsetZ:.2,gunY:.5,mantletZ:1.02,barrelLength:3.7,speed:792,minPitch:-.175,maxPitch:.35});
+  if (type === 'puma') Object.assign(geometry, {turretBaseY:1.75,turretOffsetZ:.2,gunY:.35,mantletZ:.75,barrelLength:3.0,speed:835,minPitch:-.17,maxPitch:.35,turretHeight:.7});
+  if (type === 'panther') Object.assign(geometry, {turretBaseY:1.9,turretOffsetZ:.1,gunY:.55,mantletZ:1.25,barrelLength:5.25,speed:925});
+  if (type === 'm24') Object.assign(geometry, {turretBaseY:1.6,turretOffsetZ:.1,gunY:.4,mantletZ:.85,barrelLength:2.85,speed:619,turretWidth:1.7,turretLength:2.6,turretHeight:.78});
+  if (type === 'm36') Object.assign(geometry, {turretBaseY:1.95,turretOffsetZ:-.05,gunY:.5,mantletZ:1.15,barrelLength:4.35,speed:853,turretHeight:.85});
+  if (type === 'pt76') Object.assign(geometry, {turretBaseY:1.6,turretOffsetZ:.65,gunY:.4,mantletZ:.95,barrelLength:3.2,speed:700,minPitch:-.07,maxPitch:.53,turretHeight:.7});
   if (type === 'btr80a') Object.assign(geometry, {turretBaseY:2.0,turretOffsetZ:.3,gunY:.62,mantletZ:.5,barrelLength:2.4,speed:970,minPitch:-.087,maxPitch:1.05});
   if (type === 'maus') Object.assign(geometry, {turretBaseY:2.35,turretOffsetZ:-1.2,gunY:.85,mantletZ:1.8,barrelLength:5.5,speed:920,minPitch:-.14,maxPitch:.42,turretWidth:3.45,turretLength:3.8,turretHeight:1.65});
   geometryByType.set(type,geometry);
@@ -4281,8 +4333,8 @@ function hullPose(tank,mapId){
  // Samples read the tank's own layer (deck or the ground beneath it). A sample
  // across a sheer step (more than 45 degrees away) cannot carry the hull, so
  // it is held level with the centre instead of flipping the tank.
- const a=tank.angle||0,s=Math.sin(a),c=Math.cos(a),centre=surfaceHeight(mapId,tank.x,tank.z,tank.y);
- const height=(x,z,reach)=>{const h=surfaceHeight(mapId,x,z,tank.y);return Math.abs(h-centre)>reach?centre:h;};
+ const a=tank.angle||0,s=Math.sin(a),c=Math.cos(a),centre=tankGround(mapId,tank.type,tank.x,tank.z,tank.y);
+ const height=(x,z,reach)=>{const h=tankGround(mapId,tank.type,x,z,tank.y);return Math.abs(h-centre)>reach?centre:h;};
  const front=height(tank.x+s*2.4,tank.z+c*2.4,2.4),rear=height(tank.x-s*2.4,tank.z-c*2.4,2.4);
  const left=height(tank.x-c*1.4,tank.z+s*1.4,1.4),right=height(tank.x+c*1.4,tank.z-s*1.4,1.4);
  const pitch=-Math.atan2(front-rear,4.8),roll=Math.atan2(right-left,2.8),cp=Math.cos(pitch),sp=Math.sin(pitch),
@@ -4303,7 +4355,7 @@ function weaponFrame(tank,mapId,options={}){
  const pose=hullPose(tank,mapId),localYaw=yaw-(tank.angle||0),s=Math.sin(localYaw),c=Math.cos(localYaw);
  const side=secondary?secondary.offsetX:tank.type==='bmpt'?((options.barrelIndex??tank._barrelIndex??0)===0?-.22:.22):0;
  const rootOffset=pose.transform({x:0,y:geometry.turretBaseY,z:geometry.turretOffsetZ});
- const root={x:tank.x+rootOffset.x,y:(tank.fall?tank.y:surfaceHeight(mapId,tank.x,tank.z,tank.y))+.035+rootOffset.y,z:tank.z+rootOffset.z};
+ const root={x:tank.x+rootOffset.x,y:(tank.fall?tank.y:tankGround(mapId,tank.type,tank.x,tank.z,tank.y))+.035+rootOffset.y,z:tank.z+rootOffset.z};
  const direction=pose.transform({x:s*Math.cos(pitch),y:Math.sin(pitch),z:c*Math.cos(pitch)});
  const vertical=secondary?.offsetY||0,forward=geometry.mantletZ-vertical*Math.sin(pitch);
  const shift=pose.transform({x:s*forward+c*side,y:geometry.gunY+vertical*Math.cos(pitch),z:c*forward-s*side});
@@ -4359,7 +4411,7 @@ const {TacticalDirector} = MODULES["tactics.js"];
 const {ObstacleIndex,Lattice} = MODULES["spatial.js"];
 // Tanks with deep-wading gear (Maus, both Tiger I variants); the rest drown.
 const WADERS=new Set(['maus','tigerh1','tigere']),DROWN_TIME=5;
-const { TANKS, getTank, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, tankLayout, armorPlates } = MODULES["data.js"];
+const { TANKS, getTank, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, tankGround, afloat, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, tankLayout, armorPlates } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, secondaryWeaponGeometry, solveWeaponAim, GRAVITY } = MODULES["ballistics.js"];
 const TAU = Math.PI * 2;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -4386,7 +4438,7 @@ const CREW_WOUND=1.6;
 const APHE_BOOST=1.5;
 // Top of each model's track loop (0.11 m + the wheel-run diameter, see the
 // tank builders), and the hull belly height behind the road wheels.
-const TRACK_TOPS={tigerh1:1.41,tigere:1.41,tiger2:1.41,m4a1:1.19,m4a2:1.19,m4a376:1.19,maus:1.49,m18:1.19,btr80a:1.19,bmpt:1.35};
+const TRACK_TOPS={tigerh1:1.41,tigere:1.41,tiger2:1.41,m4a1:1.19,m4a2:1.19,m4a376:1.19,maus:1.49,m18:1.19,btr80a:1.19,bmpt:1.35,puma:1.05,panther:1.22,m24:.94,m36:1.1,pt76:.94};
 const trackTop=type=>TRACK_TOPS[type]??1.29,HULL_BELLY=.45;
 const SWAP_TIME=5,SWAP_ORDER=['radio','loader','commander'],SWAP_TASK={driver:'řízení',gunner:'kanón',loader:'nabíjení'};
 const REINFORCE_TIME=10,REINFORCE_ORDER=['gunner','driver','loader','commander','radio'];
@@ -4425,8 +4477,10 @@ function seatFactor(t,seat){
 function loadRate(t){
   if(!t.crew)return 1;
   if(!t.crew.some(c=>c.hp>0))return 0;
-  if(getTank(t.type).weapon==='autocannon')return 1;
-  return seatOccupant(t,'loader') ? 1 : .5;
+  const spec=getTank(t.type);
+  if(spec.weapon==='autocannon')return 1;
+  // The Puma's commander is its loader.
+  return seatOccupant(t,'loader')||spec.commanderLoads&&seatOccupant(t,'commander') ? 1 : .5;
 }
 function damageCrew(t,amount,index=-1){
   let loss=0;
@@ -4441,10 +4495,17 @@ function damageCrew(t,amount,index=-1){
 // much wider than the plate overmatches it (slope counts for less and it no
 // longer ricochets). Thin plates do not arm an APHE fuse.
 const DEG=Math.PI/180;
-const BURST_POWER={pz4f2:1,pz4h:1,tigerh1:1.4,tigere:1.4,tiger2:1.45,m4a1:1.25,m4a2:1.25,m4a376:.95,m26:1.4,t341941:1.35,t341942:1.35,t3485:1.45,is1:1.45,is2:1.8};
+const BURST_POWER={pz4f2:1,pz4h:1,tigerh1:1.4,tigere:1.4,tiger2:1.45,m4a1:1.25,m4a2:1.25,m4a376:.95,m26:1.4,t341941:1.35,t341942:1.35,t3485:1.45,is1:1.45,is2:1.8,puma:.7,panther:1.05,m24:1.25,m36:1.4};
 // The ricochet chance climbs from 0 to 1 between these impact angles (degrees from the plate normal).
-const RICOCHET_ANGLES={cannon:[50,70],autocannon:[55,75],machinegun:[45,68],missile:[72,86]};
-const NORMALIZATION={cannon:5,autocannon:5,machinegun:0,missile:0};
+// HEAT (shaped charge: missiles and HEAT shells) counts every plate at its full
+// line-of-sight thickness, never overmatches, keeps its penetration at any range
+// and only fails to fuze when it strikes almost along the plate.
+const RICOCHET_ANGLES={cannon:[50,70],autocannon:[55,75],machinegun:[45,68],heat:[72,86]};
+const NORMALIZATION={cannon:5,autocannon:5,machinegun:0};
+const isHeat=shell=>!!shell.missile||shell.ammo==='heat';
+// Behind the plate a HEAT jet runs straight on: every item it crosses and every
+// metre of air uses up part of the penetration (mm) it has left.
+const JET_COST={crew:35,engine:140,transmission:120,fuel:50,ammo:60,breech:150,turretDrive:70,track:40},JET_AIR=20,JET_CONE=.3;
 // Effective thickness (mm) an APHE round must cross to arm its fuse.
 const FUSE_SENSITIVITY=10;
 const smoothStep=(a,b,x)=>{const k=clamp((x-a)/(b-a),0,1);return k*k*(3-2*k);};
@@ -4484,17 +4545,18 @@ function plateAt(t,hit){
 function armorCheck(shell,plate,v,caliber,rand=null,extra=0){
   const speed=Math.hypot(v.x,v.y,v.z)||1,n=plate.normal;
   const angle=Math.acos(clamp(-(v.x*n.x+v.y*n.y+v.z*n.z)/speed,0,1))/DEG;
-  const weapon=shell.missile?'missile':shell.weapon||'cannon',mm=Math.max(0,plate.mm||0),ratio=mm?caliber/mm:Infinity;
-  const turned=Math.max(0,angle-(NORMALIZATION[weapon]??0));
-  const k=weapon==='missile'?1:clamp(1.25-.25*ratio,.5,1);
+  const heat=isHeat(shell),weapon=shell.weapon||'cannon',mm=Math.max(0,plate.mm||0),ratio=mm?caliber/mm:Infinity;
+  const turned=Math.max(0,angle-(heat?0:NORMALIZATION[weapon]??0));
+  const k=heat?1:clamp(1.25-.25*ratio,.5,1);
   const eff=(mm?mm*Math.pow(1/Math.max(.12,Math.cos(turned*DEG)),k):0)+extra;
-  let [lo,hi]=RICOCHET_ANGLES[weapon]||RICOCHET_ANGLES.cannon;
-  if(weapon!=='missile'&&ratio>1){const shift=Math.min(2,ratio-1)*8;lo+=shift;hi+=shift;}
-  const chance=!mm||shell.overmatch||(weapon!=='missile'&&ratio>=3)?0:smoothStep(lo,hi,angle);
-  const falloff=shell.missile?1:Math.max(.70,1-(shell.distance||0)*.00062);
+  let [lo,hi]=heat?RICOCHET_ANGLES.heat:RICOCHET_ANGLES[weapon]||RICOCHET_ANGLES.cannon;
+  if(!heat&&ratio>1){const shift=Math.min(2,ratio-1)*8;lo+=shift;hi+=shift;}
+  const overmatch=!heat&&!!shell.overmatch;
+  const chance=!mm||overmatch||(!heat&&ratio>=3)?0:smoothStep(lo,hi,angle);
+  const falloff=heat?1:Math.max(.70,1-(shell.distance||0)*.00062);
   const pen=shell.penetration*falloff*(rand?.96+rand()*.08:1);
   const ricochet=chance>0&&(rand?rand()<chance:chance>=.5);
-  return {angle,eff,pen,chance,ricochet,penetrated:!ricochet&&(!!shell.overmatch||pen>=eff)};
+  return {angle,eff,pen,chance,ricochet,penetrated:!ricochet&&(overmatch||pen>=eff)};
 }
 // Tracks and road wheels are a thin outer layer, as on the models: they run
 // along the outer band of the hit box from the ground up to the top of the
@@ -4544,7 +4606,7 @@ function resolveHit(shell,t,hit,{rand=Math.random,shooterType=null,scale=1}={}){
   const geometry=weaponGeometry(t.type),ly=(t.turretAngle??t.angle??0)-(t.angle||0),cs=Math.cos(ly),sn=Math.sin(ly);
   const toHull=(q,offset=0)=>({x:q.x*cs+q.z*sn,y:q.y,z:-q.x*sn+q.z*cs+offset});
   const weapon=shell.missile?'missile':shell.weapon||'cannon',caliber=shellCaliber(shell,shooterType);
-  const trace={v:1,target:t.type,shooter:shooterType||null,weapon,caliber,yaw:r2(Math.atan2(sn,cs)),pitch:r2(t.gunPitch||0),before:internalsState(t)};
+  const heat=isHeat(shell),trace={v:1,target:t.type,shooter:shooterType||null,weapon,caliber,...(heat?{ammo:'heat'}:{}),yaw:r2(Math.atan2(sn,cs)),pitch:r2(t.gunPitch||0),before:internalsState(t)};
   let trackArmor=0,trackDamage=0;
   const track=trackPass(t,hit);
   if(track){
@@ -4573,9 +4635,9 @@ function resolveHit(shell,t,hit,{rand=Math.random,shooterType=null,scale=1}={}){
     trace.after=internalsState(t);trace.dmg=Math.round(trackDamage);
     return {kind:'bounce',check,plate,trackDamage,aspect,trace};
   }
-  const excess=clamp((check.pen-check.eff)/check.pen,0,1),aphe=weapon==='cannon'&&check.eff>=FUSE_SENSITIVITY;
+  const excess=clamp((check.pen-check.eff)/check.pen,0,1),aphe=!heat&&weapon==='cannon'&&check.eff>=FUSE_SENSITIVITY;
   const damageScale=(shell.damageScale??1)/(spec.durability||1);
-  const result=penetrate(rand,t,entry,dir,{excess,scale:damageScale*scale,aphe,burstPower:aphe?BURST_POWER[shooterType]||1:0,heat:weapon==='missile',weapon,trace});
+  const result=penetrate(rand,t,entry,dir,{excess,scale:damageScale*scale,aphe,burstPower:aphe?BURST_POWER[shooterType]||1:0,heat,residual:check.pen-check.eff,charge:clamp(caliber/76,1,2),weapon,trace});
   if(result.detonated)damageCrew(t,100);
   syncModules(t);
   const dealt=trackDamage+result.parts*.4+result.crew*.5;
@@ -4625,30 +4687,48 @@ function penetrate(rand,t,entry,dir,o) {
   // leaves through the far side.
   const exit=exitDistance(t,entry,dir);
   const path=along(entry,dir),burst=o.aphe?Math.min(1.4,(path[0]?.dist??.85)+.35,exit):Infinity;
-  let energy=(45+rand()*24+o.excess*22)*o.scale*(o.heat?1.35:1),travelled=0;
-  for(const step of path){
-    if(step.dist>burst||energy<.5)break;
-    hurt(step.item,energy*(step.item.part?1:1.1),true);
-    energy*=Math.min(.92,PASS_THROUGH[kindOf(step.item)]*(o.heat?1.3:1));
-    travelled=step.dist;
+  // A bigger warhead (charge 1 at 76 mm, up to 2) drives a heavier jet and more fragments.
+  const residual=Math.max(0,o.residual||0),jetShare=Math.min(1,residual/150),charge=o.charge||1;
+  if(o.heat){
+    // A shaped-charge jet: no blast, it pierces whatever lies on its line until
+    // the penetration it has left is used up or it reaches the far wall.
+    let left=residual,energy=(55+rand()*20+Math.min(1,residual/200)*25)*o.scale*Math.sqrt(charge),at=0,spent=false;
+    for(const step of path){
+      const gap=Math.max(0,Math.min(step.dist,exit)-at)*JET_AIR;
+      if(step.dist>exit||gap>=left)break;
+      left-=gap;at=step.dist;
+      hurt(step.item,energy,true);
+      left-=JET_COST[kindOf(step.item)]??60;energy*=.85;
+      if(left<=0){spent=true;break;}
+    }
+    if(rec)rec.stop=pt(ahead(entry,dir,spent?Math.min(exit,at+.15):Math.min(exit,at+left/JET_AIR)));
+  }else{
+    let energy=(45+rand()*24+o.excess*22)*o.scale,travelled=0;
+    for(const step of path){
+      if(step.dist>burst||energy<.5)break;
+      hurt(step.item,energy*(step.item.part?1:1.1),true);
+      energy*=Math.min(.92,PASS_THROUGH[kindOf(step.item)]);
+      travelled=step.dist;
+    }
+    if(rec)rec.stop=pt(ahead(entry,dir,o.aphe?burst:energy<.5?Math.min(exit,travelled+.25):exit));
   }
-  if(rec)rec.stop=pt(ahead(entry,dir,o.aphe?burst:energy<.5?Math.min(exit,travelled+.25):exit));
-  // 2. The APHE bursting charge, or a HEAT warhead's overpressure just behind the plate.
+  // 2. The APHE bursting charge.
   let origin=entry;
-  if(o.aphe||o.heat){
-    origin=ahead(entry,dir,o.aphe?burst:.6);
+  if(o.aphe){
+    origin=ahead(entry,dir,burst);
     if(rec)rec.burst=pt(origin);
-    const radius=o.aphe?1.6+.5*o.burstPower:1.5,blast=(62+o.excess*35)*o.scale*(o.aphe?o.burstPower*APHE_BOOST:.8);
+    const radius=1.6+.5*o.burstPower,blast=(62+o.excess*35)*o.scale*o.burstPower*APHE_BOOST;
     for(const item of items){
       const q=local(item,origin),d=Math.hypot(Math.max(item.min.x-q.x,0,q.x-item.max.x),Math.max(item.min.y-q.y,0,q.y-item.max.y),Math.max(item.min.z-q.z,0,q.z-item.max.z));
       if(d<radius)hurt(item,blast*Math.pow(1-d/radius,.8)*(item.part?item.part.kind==='ammo'?.4:.6:1.55));
     }
   }
-  // 3. Spall: fragments in a cone around the flight direction.
-  const rays=o.weapon==='machinegun'?0:o.aphe?10:o.heat?8:o.weapon==='autocannon'?3:6;
+  // 3. Spall: fragments in a cone around the flight direction. A HEAT jet
+  // throws a narrow cone of plate fragments from the back of the plate.
+  const rays=o.weapon==='machinegun'?0:o.aphe?10:o.heat?Math.round((4+4*jetShare)*charge):o.weapon==='autocannon'?3:6;
   if(rec){rec.spallFrom=pt(origin);rec.spall=[];}
   if(rays){
-    const cone=o.aphe?1:o.heat?.45:.55,spall=(15+o.excess*18+rand()*9)*o.scale*(o.aphe?.55*APHE_BOOST:o.heat?1.1:.9);
+    const cone=o.aphe?1:o.heat?JET_CONE:.55,spall=(o.heat?(10+jetShare*14+rand()*8)*Math.sqrt(charge):(15+o.excess*18+rand()*9)*(o.aphe?.55*APHE_BOOST:.9))*o.scale;
     const ref=Math.abs(dir.y)<.9?{x:0,y:1,z:0}:{x:1,y:0,z:0};
     let u={x:dir.y*ref.z-dir.z*ref.y,y:dir.z*ref.x-dir.x*ref.z,z:dir.x*ref.y-dir.y*ref.x};
     const ul=Math.hypot(u.x,u.y,u.z)||1;u={x:u.x/ul,y:u.y/ul,z:u.z/ul};
@@ -4693,7 +4773,7 @@ function sanitizeTrace(tr){
     {id:p.id,mm:p.mm,slope:p.slope,angle:p.angle,eff:p.eff,pen:p.pen,chance:p.chance}:null;
   return {v:1,target:tr.target,shooter:TANKS.some(t=>t.id===tr.shooter)?tr.shooter:null,
     weapon:['cannon','autocannon','machinegun','missile'].includes(tr.weapon)?tr.weapon:'cannon',caliber:num(tr.caliber,500)?tr.caliber:75,
-    yaw:num(tr.yaw,7)?tr.yaw:0,pitch:num(tr.pitch,2)?tr.pitch:0,entry,dir,before,after,result:tr.result,plate,
+    ...(tr.ammo==='heat'?{ammo:'heat'}:{}),yaw:num(tr.yaw,7)?tr.yaw:0,pitch:num(tr.pitch,2)?tr.pitch:0,entry,dir,before,after,result:tr.result,plate,
     track:P(tr.track),out:P(tr.out),stop:P(tr.stop),burst:P(tr.burst),spallFrom:P(tr.spallFrom),
     spall:Array.isArray(tr.spall)?tr.spall.slice(0,16).map(P).filter(Boolean):[],
     detonated:tr.detonated===true,fire:tr.fire===true,killed:tr.killed===true,
@@ -4728,17 +4808,17 @@ function sandboxHit(t,a,b){
 }
 // Rounds a vehicle can fire: the main gun, the Maus coaxial 75 mm, the BMPT missile.
 function sandboxAmmo(type){
-  const spec=getTank(type),list=[{id:'main',weapon:spec.weapon||'cannon',caliber:caliberOf(type),penetration:spec.penetration}];
+  const spec=getTank(type),list=[{id:'main',weapon:spec.weapon||'cannon',...(spec.ammo?{ammo:spec.ammo}:{}),caliber:caliberOf(type),penetration:spec.penetration}];
   const second=secondaryWeaponGeometry(type);
   if(second)list.push({id:'secondary',weapon:'cannon',caliber:second.caliber,penetration:second.penetration});
-  if(type==='bmpt')list.push({id:'missile',weapon:'missile',caliber:152,penetration:500});
+  if(type==='bmpt')list.push({id:'missile',weapon:'missile',ammo:'heat',caliber:152,penetration:500});
   return list;
 }
 function sandboxShell(shooterType,ammo='main',distance=100){
   const spec=getTank(shooterType),second=secondaryWeaponGeometry(shooterType),base={team:0,shooterId:'sandbox-shooter',missile:false,distance,age:0};
   if(ammo==='missile'&&shooterType==='bmpt')return {...base,penetration:500,damageScale:1.45,weapon:'missile',missile:true,distance:0};
   if(ammo==='secondary'&&second)return {...base,penetration:second.penetration,damageScale:second.damageScale,weapon:'cannon',secondary:true};
-  return {...base,penetration:spec.penetration,damageScale:spec.damageScale??1,weapon:spec.weapon||'cannon'};
+  return {...base,penetration:spec.penetration,damageScale:spec.damageScale??1,weapon:spec.weapon||'cannon',...(spec.ammo?{ammo:spec.ammo}:{})};
 }
 // What a shot along a ray would meet, without randomness or damage: the
 // plate, its effective thickness against this round and the ricochet chance.
@@ -4968,9 +5048,9 @@ class Game {
         }
       }
       if(t.drone)this.flyDrone(t,dt,t.isPlayer?input:this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else if(t.isPlayer)this._playerControl(t,dt,input);else if(t.isHuman)this._playerControl(t,dt,this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else this._botControl(t,dt);
-      t.y=surfaceHeight(this.map.id,t.x,t.z,t.y);t.health=t.modules.crew;
-      // Deep water: the Maus and the Tiger I wade through, every other tank drowns.
-      if(!t.flight&&!t.developer&&!WADERS.has(t.type)&&blockedAt(this.map.id,t.x,t.z,t.y)){
+      t.y=tankGround(this.map.id,t.type,t.x,t.z,t.y);t.health=t.modules.crew;
+      // Deep water: the Maus and the Tiger I wade through, the PT-76 swims, every other tank drowns.
+      if(!t.flight&&!t.developer&&!WADERS.has(t.type)&&!getTank(t.type).draft&&blockedAt(this.map.id,t.x,t.z,t.y)){
         t.drown=(t.drown||0)+dt;
         if(t.drown>=DROWN_TIME){damageCrew(t,100);syncModules(t);this._destroy(t,null,'Tank utonul');continue;}
       }else t.drown=0;
@@ -5034,18 +5114,19 @@ class Game {
   }
 
   _move(t,dt,throttle,steer) {
-    const spec=getTank(t.type),ground=terrainAt(this.map.id,t.x,t.z,t.y);
+    const spec=getTank(t.type),ground=terrainAt(this.map.id,t.x,t.z,t.y),swimming=afloat(this.map.id,t.type,t.x,t.z,t.y);
     // Nobody at the controls: the tank coasts to a stop and cannot steer.
     const engine=t.modules.engine<=0?0:(.25+.75*t.modules.engine/100)*seatFactor(t,'driver');
-    const tracks=t.modules.tracks<=0?0:.4+.6*t.modules.tracks/100;
-    const terrainBonus=spec.nation==='ussr'&&ground.speed<.9?1.1:1;
-    const ahead=surfaceHeight(this.map.id,t.x+Math.sin(t.angle)*4,t.z+Math.cos(t.angle)*4,t.y),
-      behind=surfaceHeight(this.map.id,t.x-Math.sin(t.angle)*4,t.z-Math.cos(t.angle)*4,t.y);
+    // Afloat, water-jets drive and steer the hull whatever state the tracks are in.
+    const tracks=swimming?1:t.modules.tracks<=0?0:.4+.6*t.modules.tracks/100;
+    const terrainBonus=spec.nation==='ussr'&&ground.speed<.9&&!swimming?1.1:1;
+    const ahead=tankGround(this.map.id,t.type,t.x+Math.sin(t.angle)*4,t.z+Math.cos(t.angle)*4,t.y),
+      behind=tankGround(this.map.id,t.type,t.x-Math.sin(t.angle)*4,t.z-Math.cos(t.angle)*4,t.y);
     const slope=(ahead-behind)/8,uphill=Math.max(0,slope*Math.sign(throttle));
     // The M18's extreme top speed is for real players only; bots get 75 km/h forward, 20 km/h reverse.
     const botM18=t.type==='m18'&&!t.developer&&!t.isPlayer&&!t.isHuman;
-    const top=t.developer?350:botM18?(throttle<0?20:75):spec.speed;
-    const max=(top/3.6)*(t.developer||t.type==='m18'?Math.min(1,ground.speed):ground.speed)*terrainBonus*engine*tracks*clamp(1-uphill*.85,.35,1);
+    const top=t.developer?350:swimming?spec.swimSpeed:botM18?(throttle<0?20:75):spec.speed;
+    const max=(top/3.6)*(swimming?1:t.developer||t.type==='m18'?Math.min(1,ground.speed):ground.speed)*terrainBonus*engine*tracks*clamp(1-uphill*.85,.35,1);
     if(!t.isPlayer&&!t.isHuman&&engine&&tracks)t._slopeStall=uphill>.76&&Math.abs(throttle)>.15?(t._slopeStall||0)+dt:Math.max(0,(t._slopeStall||0)-dt*.4);
     const desired=uphill>.8?0:max*throttle*(throttle<0&&!botM18?.42:1);
     const baseAccel=t.developer?23:spec.acceleration??(spec.role==='Těžký tank'?3.3:4.7);
@@ -5074,10 +5155,10 @@ class Game {
     const ox=t.x,oz=t.z,nx=clamp(ox+Math.sin(t.angle)*t.speed*dt,-bound,bound),
       nz=clamp(oz+Math.cos(t.angle)*t.speed*dt,-bound,bound);
     // Players and wading bots may enter deep water; other bots keep to the banks.
-    const wade=t.isPlayer||t.isHuman||t.developer||WADERS.has(t.type);
+    const wade=t.isPlayer||t.isHuman||t.developer||WADERS.has(t.type)||!!spec.draft;
     const geometry=weaponGeometry(t.type),body={width:t.width,length:t.length,angle:t.angle,height:geometry.turretBaseY+(geometry.turretHeight??1)};
     if(Math.abs(t.speed)>TREE_RAM_SPEED)this._ramTrees(t,nx,nz);
-    const free=(x,z)=>this._free(x,z,t.width*.52,wade,this._rammed)&&(surfaceHeight(this.map.id,x,z,t.y)-surfaceHeight(this.map.id,ox,oz,t.y)<=Math.hypot(x-ox,z-oz)*.85+.03)&&bridgeAllows(this.map.id,ox,oz,x,z,t.y,body)&&!this.tanks.some(other=>other!==t&&!other.fall&&!other.flight&&other.alive&&Math.hypot(other.x-x,other.z-z)<(other.width+t.width)*.61);
+    const free=(x,z)=>this._free(x,z,t.width*.52,wade,this._rammed)&&(tankGround(this.map.id,t.type,x,z,t.y)-tankGround(this.map.id,t.type,ox,oz,t.y)<=Math.hypot(x-ox,z-oz)*.85+.03)&&bridgeAllows(this.map.id,ox,oz,x,z,t.y,body)&&!this.tanks.some(other=>other!==t&&!other.fall&&!other.flight&&other.alive&&Math.hypot(other.x-x,other.z-z)<(other.width+t.width)*.61);
     if(free(nx,nz)){t.x=nx;t.z=nz;}
     else if(free(nx,oz)){t.x=nx;t.speed*=.8;}
     else if(free(ox,nz)){t.z=nz;t.speed*=.8;}
@@ -5456,6 +5537,7 @@ class Game {
     const frame=weaponFrame(t,this.map.id,{yaw:t.turretAngle+(this._rand()-.5)*spread*2,barrelIndex});
     const {x,y,z}=frame.muzzle,{direction,speed}=frame;
     const shell={id:`shell-${++this._serial}`,x,y,z,vx:direction.x*speed,vy:direction.y*speed,vz:direction.z*speed,team:t.team,shooterId:t.id,penetration:spec.penetration,damageScale:spec.damageScale??1,overmatch:t.type==='bmpt'&&this._rand()<.02,weapon:spec.weapon||'cannon',missile:false,age:0,distance:0};
+    if(spec.ammo)shell.ammo=spec.ammo;
     if(t.developer)shell.developer=true;
     if(t.type==='bmpt')t._barrelIndex=1-barrelIndex;
     t.reload=(t.developer?.45:spec.reload)*(1+(100-t.modules.breech)/160);
@@ -5535,7 +5617,7 @@ class Game {
     let closest=null;
     if(includeTanks)for(const t of this.tanks) {
       if(t.flight||!t.alive||t.id===ignoreTankId||pointSegmentDistance(t.x,t.z,a.x,a.z,b.x,b.z)>t.length*.7)continue;
-      const base=(t.fall?t.y:surfaceHeight(this.map.id,t.x,t.z,t.y))+.035,geometry=weaponGeometry(t.type),
+      const base=(t.fall?t.y:tankGround(this.map.id,t.type,t.x,t.z,t.y))+.035,geometry=weaponGeometry(t.type),
         frame=weaponFrame(t,this.map.id);
       const localYaw=t.turretAngle-t.angle,cs=Math.cos(localYaw),sn=Math.sin(localYaw);
       const turretPose={inverse:v=>{const q=frame.pose.inverse(v);return {x:q.x*cs-q.z*sn,y:q.y,z:q.x*sn+q.z*cs};}};
@@ -5675,7 +5757,7 @@ class Game {
     }
     t.lastHit={time:this.time,penetrated:true,module,knocked:result.knocked,aphe:r.aphe,armor,penetration,aspect:r.aspect,plate:r.plate.id};
     const what=result.detonated?'Výbuch munice':result.knocked.length?`Vyřazen: ${result.knocked.join(', ')}`:result.primary?`Zásah: ${result.primary}`:'Průstřel';
-    this._event({type:'hit',text:`${r.aphe?'APHE · výbuch uvnitř · ':''}${what} · ${Math.round(dealt)}`,...p,team:shell.team,module,knocked:result.knocked,targetId:t.id,sourceId:shell.shooterId,playerRelated,damage:Math.round(dealt),penetration,armor,missile:!!shell.missile,weapon:shell.weapon,...share});
+    this._event({type:'hit',text:`${r.aphe?'APHE · výbuch uvnitř · ':isHeat(shell)?'HEAT · kumulativní proud · ':''}${what} · ${Math.round(dealt)}`,...p,team:shell.team,module,knocked:result.knocked,targetId:t.id,sourceId:shell.shooterId,playerRelated,damage:Math.round(dealt),penetration,armor,missile:!!shell.missile,weapon:shell.weapon,...share});
     if(result.detonated||t.modules.crew<=0)this._destroy(t,shell.shooterId,result.detonated?'Výbuch munice':'Posádka vyřazena');
   }
 
@@ -6188,7 +6270,7 @@ return {cleanNick,escapeHTML};
 })();
 MODULES["multiplayer-game.js"]=(()=>{
 const {Game} = MODULES["simulation.js"];
-const {TANKS,MAPS,getTank,surfaceHeight,tankLayout,CREW_ROLES} = MODULES["data.js"];
+const {TANKS,MAPS,getTank,surfaceHeight,tankGround,tankLayout,CREW_ROLES} = MODULES["data.js"];
 const {normalizeAppearance} = MODULES["appearance.js"];
 const {cleanNick} = MODULES["leaderboard.js"];
 const finite=(v,min,max)=>Number.isFinite(v)&&v>=min&&v<=max;
@@ -6509,7 +6591,7 @@ class ReplicaBattle extends Game{
      p.angle=angle(p.angle,s.angle+s.yawVelocity*age,blend);
    }
    if(p.modules.turret<=0)p.turretAngle=angle(p.angle,p.angle+p.turretAngle-predictedAngle,1);
-   p.y=surfaceHeight(this.map.id,p.x,p.z,p.y);p._terrainPose=null;
+   p.y=tankGround(this.map.id,p.type,p.x,p.z,p.y);p._terrainPose=null;
   }
  }
  repairPlayer(){this.onCommand('repair');return true;}
@@ -7561,7 +7643,7 @@ return {MultiplayerUI};
 })();
 MODULES["accounts.js"]=(()=>{
 const {TANKS} = MODULES["data.js"];
-const STARTERS=['pz4f2','m4a1','t341941'];
+const STARTERS=['pz4f2','m4a1','t341941','puma','m24','pt76'];
 const errors={
  cloud_conflict:'Postup v účtu se změnil na jiném zařízení. Otevři Účet a vyber, který postup zachovat.',
  registered_account_required:'Přihlas se k hráčskému účtu.',
@@ -8733,7 +8815,7 @@ return {WorkshopEditor};
 })();
 MODULES["zombies.js"]=(()=>{
 const {Game} = MODULES["simulation.js"];
-const {surfaceHeight} = MODULES["data.js"];
+const {surfaceHeight,tankGround} = MODULES["data.js"];
 const ZOMBIE_UPGRADES=[
  {id:'damage',name:'Silnější munice',description:'+40 % poškození děla i kulometů za úroveň.',cost:220,max:4},
  {id:'reload',name:'Rychlejší nabíječ',description:'O 18 % kratší nabíjení hlavního děla za úroveň.',cost:260,max:3},
@@ -8820,7 +8902,7 @@ class ZombieGame extends Game{
   this.smokeClouds=this.smokeClouds.filter(c=>c.life>0);
   this.walkSahurs(dt);
   if(p.drone)this.flyDrone(p,dt,input);else this._playerControl(p,dt,input);
-  p.y=surfaceHeight(this.map.id,p.x,p.z,p.y);
+  p.y=tankGround(this.map.id,p.type,p.x,p.z,p.y);
   for(const z of this.zombies){
    if(!z.alive)continue;
    const dist=Math.hypot(z.x-p.x,z.z-p.z);
@@ -8911,7 +8993,7 @@ return {ZOMBIE_UPGRADES,ZombieGame};
 MODULES["renderer.js"]=(()=>{
 
 const {normalizeAppearance,SKINS,PAINT_SIDES,PAINT_SURFACES,PAINT_EXTENT,parseWorkshopOBJ} = MODULES["appearance.js"];
-const { getTank, getMap, terrainHeight, surfaceHeight, terrainAt, bareTerrainAt, waterLevel, TERRAIN, BRIDGE_FILL, tankLayout } = MODULES["data.js"];
+const { getTank, getMap, terrainHeight, surfaceHeight, tankGround, terrainAt, bareTerrainAt, waterLevel, TERRAIN, BRIDGE_FILL, tankLayout } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, hullPose, GRAVITY } = MODULES["ballistics.js"];
 // Loaded later than this module in tests that only build models.
 const internalsState = t => MODULES["simulation.js"].internalsState(t);
@@ -8958,7 +9040,7 @@ function terrainGeometry(map,segments=300){
 // KICK_CURVE so small guns barely move their tank and big ones heave it.
 // Autocannons fire too fast for a kick and get none.
 const TANK_TONNES={pz4f2:23,pz4h:25.7,tigerh1:57,tigere:57,tiger2:68.5,maus:188,m4a1:30.3,m4a2:31.6,m4a376:32.3,m18:17.7,m26:41.9,
-  t341941:26.5,t341942:28.5,t3485:32,is1:44,is2:46,btr80a:13.6,bmpt:47};
+  t341941:26.5,t341942:28.5,t3485:32,is1:44,is2:46,btr80a:13.6,bmpt:47,puma:11.7,panther:44.8,m24:18.4,m36:29,pt76:14.6};
 const KICK_TILT=.2,KICK_SHOVE=.8,KICK_CURVE=1.6,kickStrengths=new Map();
 function firingKick(type){
   if(!kickStrengths.has(type)){
@@ -9157,10 +9239,12 @@ function backdropTreeGeometry(pine, snowy) {
   });
 }
 
-function slopedHull(width, length, bottom, top, upperWidth = width * .9, upperLength = length * .82) {
+// upperShift moves the top face along z: a steep front plate and a shallow rear one.
+function slopedHull(width, length, bottom, top, upperWidth = width * .9, upperLength = length * .82, upperShift = 0) {
+  const zb = -upperLength / 2 + upperShift, zf = upperLength / 2 + upperShift;
   const vertices = [
     [-width / 2, bottom, -length / 2], [width / 2, bottom, -length / 2], [width / 2, bottom, length / 2], [-width / 2, bottom, length / 2],
-    [-upperWidth / 2, top, -upperLength / 2], [upperWidth / 2, top, -upperLength / 2], [upperWidth / 2, top, upperLength / 2], [-upperWidth / 2, top, upperLength / 2]
+    [-upperWidth / 2, top, zb], [upperWidth / 2, top, zb], [upperWidth / 2, top, zf], [-upperWidth / 2, top, zf]
   ];
   const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
   const p = [], uv = [];
@@ -9477,6 +9561,7 @@ function makeTank(id,appearance,enableBrush=false,brushTile=PAINT_TILE_BATTLE){
 function makeTankBase(id) {
   if (id === 'bmpt') return makeBmpt();
   if (['m18','btr80a','maus'].includes(id)) return makeSpecialTank(id);
+  if (BESPOKE_RUN[id]) return makeBespokeTank(id);
   const data = getTank(id), name = id.toLowerCase();
   const tiger2 = name === 'tiger2', is2 = name === 'is2', pershing = name === 'm26';
   const tiger = name.includes('tiger'), panzer = name.includes('pz') || name.includes('panzer'),
@@ -9798,6 +9883,171 @@ function makeSpecialTank(id) {
   for(const wheel of wheels)hull.add(wheel.root);
   internals.visible=false;
   return {group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),width:w,length:l,height:h+(maus?1.75:btr?.85:1.55),muzzleZ:geo.mantletZ+geo.barrelLength,gunY:geo.gunY,turretBaseY:h,turretOffsetZ:geo.turretOffsetZ,dead:false,xray:false,barrels:secondary?[gun,secondary]:[gun],barrelPivots:secondary?[gun,secondaryPivot]:[gun],barrelBaseZ:secondary?[geo.mantletZ,0]:[geo.mantletZ],recoil:secondary?[0,0]:[0],wheels};
+}
+
+// Running gear of the vehicles makeBespokeTank builds. Tracked: r is the idler
+// and sprocket radius (the track loop is 2r tall, see TRACK_TOPS), wheel the
+// road-wheel radius, links the track width. Wheeled: tyre radius, axle z.
+const BESPOKE_RUN={
+  puma:{wheel:.48,x:.98,axles:[-2.05,-.7,.7,2.05]},
+  panther:{r:.56,wheel:.43,links:.66,count:8,interleave:true},
+  m24:{r:.42,wheel:.33,links:.42,count:5,rollers:3},
+  m36:{r:.5,wheel:.3,links:.46,count:6,bogies:true},
+  pt76:{r:.42,wheel:.335,links:.36,count:6},
+};
+// Puma, Panther, Chaffee, Jackson and PT-76: each hull and turret is shaped by
+// hand around its spec's width and length and its weapon geometry.
+function makeBespokeTank(id){
+  const spec=getTank(id),geo=weaponGeometry(id),w=spec.width,l=spec.length,h=geo.turretBaseY,run=BESPOKE_RUN[id];
+  const ground=new THREE.Group(),hull=new THREE.Group(),turret=new THREE.Group(),internals=new THREE.Group();
+  ground.add(hull,turret,internals);
+  const paint=mat('#ffffff',{map:paintTexture(spec.nation,id),metalness:.35}),dark=mat(spec.nation==='de'?'#555745':'#3e4e3c',{roughness:.88}),
+    steel=mat('#383d37',{metalness:.75}),rubber=mat('#202522'),glass=mat('#477578',{metalness:.7,roughness:.25});
+  const skinMaterials=[paint,dark,steel,rubber,glass],wheels=[];
+  const shaped=(geometry,material,x,y,z,rx=0)=>{const m=addMesh(hull,geometry,material,x,y,z);m.rotation.x=rx;return m;};
+  if(spec.wheeled){
+    // Eight big tyres on four axles; the front pair steer.
+    for(const side of [-1,1])run.axles.forEach((z,i)=>{
+      const wheel=new THREE.Group(),spin=new THREE.Group();
+      wheel.position.set(side*run.x,run.wheel+.07,z);wheel.add(spin);hull.add(wheel);
+      cyl(spin,rubber,0,0,0,run.wheel,.3,'x');
+      cyl(spin,paint,side*.16,0,0,run.wheel*.6,.04,'x');
+      cyl(spin,steel,side*.19,0,0,.1,.06,'x');
+      for(let n=0;n<14;n++){const a=n/14*TAU;box(spin,steel,0,Math.cos(a)*run.wheel*.97,Math.sin(a)*run.wheel*.97,.31,.05,.1).rotation.x=a;}
+      mergeStatic(spin);wheels.push({root:wheel,spin,front:i>=run.axles.length/2,radius:run.wheel});
+    });
+  }else{
+    const trackX=w/2-run.links/2-.03,r=run.r,straight=l/2-r,path=straight*4+r*TAU,links=new THREE.InstancedMesh(BOX(),steel,128);let k=0;
+    for(const side of [-1,1]){
+      for(let i=0;i<64;i++){
+        let t=i/64*path,z,y,a;
+        if(t<straight*2){z=-straight+t;y=.1;a=0;}
+        else if((t-=straight*2)<Math.PI*r){a=t/r;z=straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
+        else if((t-=Math.PI*r)<straight*2){z=straight-t;y=.1+2*r;a=Math.PI;}
+        else{t-=straight*2;a=Math.PI+t/r;z=-straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
+        DUMMY.position.set(side*trackX,y,z);DUMMY.rotation.set(a,0,0);DUMMY.scale.set(run.links,.13,path/64*.93);DUMMY.updateMatrix();
+        links.setMatrixAt(k++,DUMMY.matrix);
+      }
+      const y=run.wheel+.12;
+      for(let i=0;i<run.count;i++){
+        let z=-l*.36+i*l*.68/(run.count-1);
+        // M10/M36 vertical-volute bogies carry their wheels in close pairs.
+        if(run.bogies)z=-l*.3+Math.floor(i/2)*l*.3+(i%2?.36:-.36);
+        const x=side*(trackX+(run.interleave?(i%2?.1:-.08):0));
+        cyl(hull,rubber,x,y,z,run.wheel,run.links*.8,'x');
+        cyl(hull,paint,x+side*run.links*.42,y,z,run.wheel*.78,.05,'x');
+        cyl(hull,steel,x+side*run.links*.47,y,z,run.wheel*.24,.07,'x');
+        if(run.bogies&&i%2===0){box(hull,dark,side*(trackX-.02),y+.12,z+.36,.3,.42,.95);cyl(hull,dark,side*(trackX-.02),y+.38,z+.36,.09,.3,'x');}
+      }
+      for(let i=0;i<(run.rollers||0);i++)cyl(hull,steel,side*trackX,.1+2*r-.12,-l*.25+i*l*.25,.1,run.links*.7,'x');
+      // Sprocket and idler.
+      for(const z of [l/2-r,-l/2+r]){cyl(hull,dark,side*trackX,.1+r,z,r*.82,run.links*.85,'x');cyl(hull,steel,side*(trackX+run.links*.45),.1+r,z,r*.3,.06,'x');}
+      box(hull,paint,side*trackX,.1+2*r+.1,0,run.links+.12,.06,l*.96);
+    }
+    links.castShadow=true;links.receiveShadow=true;hull.add(links);
+  }
+  // Hull, turret and gun mantlet of each vehicle.
+  let mantlet=null,brake=false,evacuator=false,barrelR=.08,roofY=.9,badgeX=1,badgeY=.45,cupola=null;
+  if(id==='puma'){
+    // Angular armoured-car body pointed at both ends, side stowage bins over the wheels.
+    shaped(slopedHull(w*.62,l*.84,.42,1.05,w*.9,l*.98),paint,0,0,0);
+    shaped(slopedHull(w*.9,l*.98,1.05,h-.04,w*.74,l*.66,-.25),paint,0,0,0);
+    for(const side of [-1,1]){
+      for(const z of [-1.4,1.4])shaped(slopedHull(.34,1.5,1.06,1.34,.22,1.3),dark,side*w*.4,0,z);
+      for(const z of [-2.05,-.7,.7,2.05])box(hull,paint,side*run.x,1.08,z,.36,.05,1.02);
+      cyl(hull,steel,side*.6,h-.02,l*.3,.18,.05);
+    }
+    box(hull,glass,0,1.42,l*.44,.5,.12,.05).rotation.x=-.6;
+    for(const x of [-.6,.6])cyl(hull,steel,x,1.2,-l*.48,.07,.4,'z');
+    addMesh(turret,slopedHull(1.74,2.05,-.02,.64,1.34,1.6,-.08),paint,0,0,0);
+    box(turret,dark,0,.67,-.35,.9,.06,.6);
+    mantlet=()=>{const m=addMesh(gunParts,BALL(),paint,0,0,.05,.3,.27,.42);return m;};
+    barrelR=.045;brake=true;roofY=.66;badgeX=.8;badgeY=.33;
+  }else if(id==='panther'){
+    // Steep 55° glacis, sloped side superstructure over the tracks, side skirts.
+    shaped(slopedHull(w*.58,l*.84,.45,1.02,w*.58,l*.98),paint,0,0,0);
+    shaped(slopedHull(w,l*.98,1.02,h-.04,w*.68,l*.72,-.4),paint,0,0,0);
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++)box(hull,paint,side*(w/2+.02),1.0,-l*.36+i*l*.18,.04,.62,l*.17);
+      cyl(hull,dark,side*.42,1.35,-l*.49,.09,.75);
+      box(hull,steel,side*w*.25,h+.02,-l*.25,.6,.04,1.1);
+    }
+    for(const x of [-.55,.55])cyl(hull,dark,x,h-.02,l*.14,.25,.06);
+    cyl(hull,steel,.6,1.45,l*.4,.07,.22,'z');
+    addMesh(turret,slopedHull(2.35,2.95,.02,.95,1.6,2.55,-.1),paint,0,0,0);
+    box(turret,paint,0,.5,-1.45,1.4,.7,.2).rotation.x=-.25;
+    for(const side of [-1,1])box(turret,steel,side*1.0,.55,-.5,.08,.5,1.3);
+    cupola=[-.55,-.85,.33];
+    mantlet=()=>{const m=cyl(gunParts,paint,0,0,.05,.42,1.25,'x');m.scale.z*=.9;return m;};
+    barrelR=.08;brake=true;roofY=.98;badgeX=1.1;badgeY=.48;
+  }else if(id==='m24'){
+    // Low welded hull with a 60° front plate, compact turret with a wide flat mantlet.
+    shaped(slopedHull(w*.62,l*.9,.38,.92,w*.62,l*.98),paint,0,0,0);
+    shaped(slopedHull(w*.96,l*.98,.92,h-.04,w*.92,l*.72,-.26),paint,0,0,0);
+    for(const side of [-1,1]){box(hull,dark,side*w*.37,h+.06,-l*.34,.5,.12,.9);cyl(hull,dark,side*.28,1.2,-l*.49,.08,.28,'z');}
+    for(const x of [-.45,.45])cyl(hull,dark,x,h-.02,l*.32,.22,.06);
+    addMesh(turret,slopedHull(1.66,2.0,.02,.72,1.46,1.74,-.05),paint,0,0,0);
+    box(turret,paint,0,.37,-1.07,1.26,.54,.42);
+    cupola=[-.4,-.42,.72];
+    cyl(turret,steel,.46,1.0,-.72,.035,.5);box(turret,steel,.46,1.25,-.6,.1,.1,.65);
+    mantlet=()=>box(gunParts,paint,0,0,.02,.8,.38,.28);
+    barrelR=.068;roofY=.74;badgeX=.83;badgeY=.37;
+  }else if(id==='m36'){
+    // M10 hull: rounded nose, sloped upper sides with appliqué bolts; open turret with a rear bustle.
+    shaped(slopedHull(w*.64,l*.9,.42,1.05,w*.64,l*.96),paint,0,0,0);
+    cyl(hull,paint,0,.78,l*.44,.42,w*.62,'x').scale.z=.8;
+    shaped(slopedHull(w*.98,l*.94,1.05,h-.04,w*.64,l*.62,-.2),paint,0,0,0);
+    for(const side of [-1,1])for(let i=0;i<6;i++)cyl(hull,steel,side*w*.39,1.45,-l*.3+i*l*.12,.05,.08,'x');
+    cyl(turret,dark,0,.05,0,1.02,.12);
+    for(const side of [-1,1]){box(turret,paint,side*1.02,.45,-.15,.13,.82,2.1).rotation.z=-side*.08;box(turret,dark,side*.55,.25,-.5,.35,.18,.45);}
+    box(turret,paint,0,.47,.92,1.9,.85,.32);
+    box(turret,paint,0,.38,-1.35,2.0,.72,.62);
+    box(turret,dark,0,.42,-1.72,1.85,.55,.14);
+    mantlet=()=>box(gunParts,paint,0,0,.02,1.05,.62,.32);
+    barrelR=.1;brake=true;roofY=.85;badgeX=1.1;badgeY=.42;
+  }else{
+    // PT-76 boat hull: tall flat sides, a long shallow bow with a folded trim vane, water-jet outlets at the stern.
+    shaped(slopedHull(w*.84,l*.9,.42,1.18,w*.92,l*.98),paint,0,0,0);
+    shaped(slopedHull(w*.92,l*.98,1.18,h-.04,w*.88,l*.62,-.55),paint,0,0,0);
+    box(hull,dark,0,1.32,l*.38,w*.7,.05,.5).rotation.x=-.18;
+    for(const side of [-1,1]){
+      cyl(hull,dark,side*.55,.82,-l*.49,.2,.2,'z');cyl(hull,steel,side*.55,.82,-l*.5+.06,.15,.03,'z');
+      box(hull,dark,side*w*.36,h+.06,-l*.3,.5,.12,1.2);
+    }
+    box(hull,glass,0,h-.01,l*.32,.45,.06,.15);
+    addMesh(turret,geometry('pt76-turret',()=>new THREE.CylinderGeometry(.82,1.08,.62,18)),paint,0,.31,0,1,1,1.08);
+    cyl(turret,dark,-.15,.66,-.3,.42,.08);box(turret,steel,.45,.66,-.25,.25,.06,.35);
+    mantlet=()=>{const m=box(gunParts,paint,0,0,.02,.42,.3,.3);return m;};
+    barrelR=.05;brake=true;evacuator=true;roofY=.64;badgeX=.98;badgeY=.3;
+  }
+  if(cupola){
+    const [cx,cz,cy]=cupola;
+    cyl(turret,dark,cx,cy+.08,cz,.36,.16);cyl(turret,paint,cx,cy+.2,cz,.3,.12);cyl(turret,dark,cx,cy+.29,cz,.31,.05);
+    for(let i=0;i<6;i++){const a=i/6*TAU;box(turret,glass,cx+Math.sin(a)*.3,cy+.2,cz+Math.cos(a)*.3,.12,.07,.08).rotation.y=a;}
+  }
+  // Deck hatches, lamps, antenna and national markings.
+  for(const side of [-1,1]){
+    cyl(hull,glass,side*w*.32,h*.78,l*.44,.11,.08,'z');
+    badge(turret,markTexture(spec.nation),side*badgeX,badgeY,-.25,.4,.4,side*Math.PI/2);
+  }
+  badge(hull,numberTexture(spec.nation),w/2+.01,h*.82,-l*.25,.7,.32,Math.PI/2);
+  cyl(hull,steel,-w*.3,h+.75,-l*.33,.012,1.5);
+  turret.position.set(0,h,geo.turretOffsetZ);
+  // The gun: mantlet, barrel, muzzle brake (double-baffle) and the PT-76B fume extractor.
+  const gun=new THREE.Group(),gunParts=gun;gun.position.set(0,geo.gunY,geo.mantletZ);
+  mantlet();
+  const len=geo.barrelLength;
+  cyl(gun,dark,0,0,.3,barrelR*1.7,.6,'z');
+  cyl(gun,paint,0,0,len/2,barrelR,len,'z',barrelR*.82);
+  if(evacuator)cyl(gun,dark,0,0,len*.62,barrelR*1.7,.42,'z');
+  if(brake){cyl(gun,dark,0,0,len-.12,barrelR*1.85,.26,'z');box(gun,steel,0,0,len-.12,barrelR*4.2,barrelR*2,.1);}
+  else cyl(gun,steel,0,0,len-.06,barrelR*1.4,.12,'z');
+  cyl(gun,rubber,0,0,len+.005,barrelR*.75,.01,'z');
+  for(const wheel of wheels)hull.remove(wheel.root);
+  mergeStatic(hull);mergeStatic(turret);mergeStatic(gun);turret.add(gun);
+  for(const wheel of wheels)hull.add(wheel.root);
+  internals.visible=false;
+  return {group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),width:w,length:l,height:h+roofY+.35,muzzleZ:geo.mantletZ+len,gunY:geo.gunY,turretBaseY:h,turretOffsetZ:geo.turretOffsetZ,dead:false,xray:false,barrels:[gun],barrelBaseZ:[geo.mantletZ],recoil:[0],wheels};
 }
 
 function makeBmpt() {
@@ -10973,7 +11223,7 @@ class Renderer {
 
   heightAt(x, z) { return surfaceHeight(this.map?.id, x, z) || 0; }
   // A tank stands on its own layer: a bridge deck or the ground beneath it.
-  tankY(tank) { return tank.fall ? tank.y : surfaceHeight(this.map?.id, tank.x, tank.z, tank.y) || 0; }
+  tankY(tank) { return tank.fall ? tank.y : tankGround(this.map?.id, tank.type, tank.x, tank.z, tank.y) || 0; }
   groundAt(x, z) { return terrainHeight(this.map?.id, x, z) || 0; }
 
   // Vertex colours from the surface types; steep faces turn to bare rock.
@@ -11799,7 +12049,7 @@ class Renderer {
       model.group.position.set(tank.x+shoveX,y+.035+lift,tank.z+shoveZ);model.group.rotation.set(0,0,0);
       model.hull.rotation.order='YXZ';model.hull.rotation.set(pose.pitch+kickPitch,a,pose.roll+kickRoll);
       for(const wheel of model.wheels||[]){
-        wheel.spin.rotation.x+=(tank.speed||0)*dt/.65;
+        wheel.spin.rotation.x+=(tank.speed||0)*dt/(wheel.radius||.65);
         wheel.root.rotation.y=wheel.front?clamp((tank.yawVelocity||0)*.65,-.45,.45):0;
       }
       model.internals.quaternion.copy(model.hull.quaternion);
@@ -13409,7 +13659,7 @@ const {AudioEngine} = MODULES["audio.js"];
 const {keyboardInput,bindMouseButtons,CruiseControl,MouseLock,edgeLookDelta} = MODULES["controls.js"];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const STORAGE='iron-front-progress-v1',
-  defaults={xp:0,unlocked:['pz4f2','m4a1','t341941'],selected:'pz4f2',nation:'de',map:'valley',battles:0,wins:0,kills:0,settings:{sound:true,quality:'auto',sensitivity:1,fps:false,recoil:true,shake:true}};
+  defaults={xp:0,unlocked:['pz4f2','m4a1','t341941','puma','m24','pt76'],selected:'pz4f2',nation:'de',map:'valley',battles:0,wins:0,kills:0,settings:{sound:true,quality:'auto',sensitivity:1,fps:false,recoil:true,shake:true}};
 let progress,lastSavedProgress=null;
 try{
   lastSavedProgress=localStorage.getItem(STORAGE);
@@ -13458,6 +13708,22 @@ function specialTankSVG(t){
  const wheels=Array.from({length:b?4:m?10:5},(_,i)=>'<circle cx="'+(b?38+i*38:28+i*(m?14:31))+'" cy="65" r="'+(b?12:m?8:10)+'" fill="#222920" stroke="'+c+'" stroke-width="4"/>').join('');
  return '<svg class="tank-mini" viewBox="0 0 200 88" aria-hidden="true"><ellipse cx="98" cy="78" rx="84" ry="5" fill="#111a13" opacity=".5"/>'+(b?'':'<rect x="15" y="51" width="157" height="26" rx="12" fill="#222920"/>')+'<path d="'+(b?'M14 58 30 37H141L173 58Z':m?'M15 55 24 34H160L173 55Z':'M20 55 43 40H139L164 55Z')+'" fill="'+c+'"/>'+wheels+'<path d="'+(b?'M78 37V25H103L112 37Z':m?'M42 34V11H104L115 34Z':'M60 40 62 24 71 27H102L112 23 118 40Z')+'" fill="'+c+'" stroke="#d3d2aa77"/><path d="M101 '+(m?23:b?29:32)+'H192" stroke="'+c+'" stroke-width="'+(m?7:b?3:4)+'"/>'+(m?'<path d="M104 29H147" stroke="#b6aa80" stroke-width="3"/>':b?'<path d="M37 41H55V47H37Z" fill="#445d5d"/>':'<path d="M71 27H103" stroke="#17251c" stroke-width="5"/>')+'</svg>';
 }
+// Side silhouettes facing right: running gear (track band or tyres), hull,
+// turret and gun, with a muzzle brake or fume extractor where the gun has one.
+const BESPOKE_SVG={
+ puma:{tyres:[40,70,120,150],r:11,hull:'M12 52 26 38H150L184 50 172 60H24Z',turret:'M78 38 82 26H112L121 38Z',gun:[118,31,190,3],brake:true},
+ panther:{band:[15,50,160,26],wheels:8,step:18,from:28,r:9,hull:'M18 52 24 34H126L178 52Z',turret:'M60 34 70 16H112L124 34Z',gun:[120,25,194,4],brake:true},
+ m24:{band:[22,54,140,22],wheels:5,step:27,from:38,r:10,hull:'M24 55 30 40H136L160 55Z',turret:'M62 40 68 26H106L115 40Z',gun:[112,32,178,3.5]},
+ m36:{band:[15,52,155,24],pairs:[42,90,138],r:8,hull:'M18 53 30 34H130L168 53Z',turret:'M58 34 62 20H112L119 34Z',bustle:'M42 34 46 23H60V34Z',gun:[116,26,194,5],brake:true},
+ pt76:{band:[16,54,160,22],wheels:6,step:26,from:32,r:10,hull:'M14 56 18 36H118L188 50 176 58Z',turret:'M70 36 80 24H112L123 36Z',gun:[118,30,190,3],brake:true,evacuator:150},
+};
+function bespokeTankSVG(t){
+ const d=BESPOKE_SVG[t.id],c=t.color;
+ const centres=d.tyres||(d.pairs?d.pairs.flatMap(x=>[x-8,x+8]):Array.from({length:d.wheels},(_,i)=>d.from+i*d.step));
+ const wheels=centres.map(x=>`<circle cx="${x}" cy="${d.tyres?64:65}" r="${d.r}" fill="#222920" stroke="${c}" stroke-width="${d.tyres?4:3}"/>`).join('');
+ const [gx,gy,ge,gw]=d.gun;
+ return `<svg class="tank-mini" viewBox="0 0 200 88" aria-hidden="true"><ellipse cx="98" cy="78" rx="84" ry="5" fill="#111a13" opacity=".5"/>${d.band?`<rect x="${d.band[0]}" y="${d.band[1]}" width="${d.band[2]}" height="${d.band[3]}" rx="${d.band[3]/2}" fill="#222920"/>`:''}<path d="${d.hull}" fill="${c}" stroke="#d3d2aa55"/>${wheels}${d.bustle?`<path d="${d.bustle}" fill="${c}" stroke="#d3d2aa77"/>`:''}<path d="${d.turret}" fill="${c}" stroke="#d3d2aa77"/><path d="M${gx} ${gy}H${ge}" stroke="${c}" stroke-width="${gw}"/>${d.brake?`<rect x="${ge-7}" y="${gy-gw}" width="8" height="${gw*2}" fill="${c}"/>`:''}${d.evacuator?`<rect x="${d.evacuator}" y="${gy-gw}" width="12" height="${gw*2}" rx="2" fill="${c}"/>`:''}</svg>`;
+}
 function lateTankSVG(t){
  const king=t.id==='tiger2',is=t.id==='is2',
    wheels=Array.from({length:king?9:6},(_,i)=>`<circle cx="${31+i*(king?15.6:24)}" cy="65" r="${king?8.5:9}" fill="${t.color}" stroke="#253021" stroke-width="2"/>`).join('');
@@ -13492,6 +13758,7 @@ function toast(s){
 function flag(n){return `<span class="flag ${n}" aria-hidden="true"></span>`}
 function tankSVG(t){
   if(['m18','btr80a','maus'].includes(t.id))return specialTankSVG(t);
+  if(BESPOKE_SVG[t.id])return bespokeTankSVG(t);
   if(['is2','tiger2','m26'].includes(t.id))return lateTankSVG(t);
   if(t.id==='bmpt')return bmptSVG(t);
   const tiger=t.id.startsWith('tiger'),sov=t.nation==='ussr',us=t.nation==='us',color=t.color;
@@ -14158,11 +14425,11 @@ function simTankOptions(selected){
 function renderSimAmmo(){
   const list=sandboxAmmo(sim.shooter);
   if(!list.some(a=>a.id===sim.ammo))sim.ammo='main';
-  $('#sim-ammo').innerHTML=list.map(a=>`<option value="${a.id}"${a.id===sim.ammo?' selected':''}>${SIM_AMMO[a.id]} · ${a.caliber} mm ${SIM_ROUND[a.weapon]||''} · ${a.penetration} mm</option>`).join('');
+  $('#sim-ammo').innerHTML=list.map(a=>`<option value="${a.id}"${a.id===sim.ammo?' selected':''}>${SIM_AMMO[a.id]} · ${a.caliber} mm ${a.ammo==='heat'?'HEAT':SIM_ROUND[a.weapon]||''} · ${a.penetration} mm</option>`).join('');
 }
 function simPenetration(){
   const a=sandboxAmmo(sim.shooter).find(a=>a.id===sim.ammo)||sandboxAmmo(sim.shooter)[0];
-  return Math.round(a.penetration*(a.weapon==='missile'?1:Math.max(.7,1-sim.distance*.00062)));
+  return Math.round(a.penetration*(a.ammo==='heat'?1:Math.max(.7,1-sim.distance*.00062)));
 }
 function updateSimLabels(){
   $('#sim-distance-value').textContent=`${sim.distance} m · průbojnost ${simPenetration()} mm`;
@@ -14517,7 +14784,7 @@ function updateHUD(){
   const remain=Math.max(0,Math.ceil(game.remaining));
   $('#battle-time').textContent=`${String(Math.floor(remain/60)).padStart(2,'0')}:${String(remain%60).padStart(2,'0')}`;
   renderZoneHud();
-  $('#ammo-name').textContent=t.weapon==='autocannon'?'30 mm AP':'APHE';
+  $('#ammo-name').textContent=t.weapon==='autocannon'?'30 mm AP':t.ammo==='heat'?'HEAT':'APHE';
   const missileButton=$('#missile-button');
   missileButton.hidden=p.type!=='bmpt';
   missileButton.disabled=!p.alive||p.missiles<=0||p.missileReload>0||p.modules.breech<=0||p.modules.turret<=0;

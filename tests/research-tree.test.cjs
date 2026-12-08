@@ -28,6 +28,21 @@ test('every tank sits in a research line and requires an earlier tank of its nat
   assert.equal(byId.get('m18').line,'td');
   assert.equal(byId.get('bmpt').line,'td');
   assert.equal(byId.get('btr80a').line,'light');
+  assert.equal(byId.get('btr80a').requires,'pt76','the BTR-80A is researched straight from the PT-76');
+});
+
+test('the Puma, M24 and PT-76 are free rank I light starters; Panther and M36 sit behind the Pz IV H and M18',()=>{
+  const {TANKS}=loadData(),byId=new Map(TANKS.map(t=>[t.id,t]));
+  for(const [id,nation] of [['puma','de'],['m24','us'],['pt76','ussr']]){
+    const t=byId.get(id);
+    assert.ok(t,id+' exists');
+    assert.deepEqual([t.nation,t.rank,t.line,t.cost,t.requires],[nation,1,'light',0,null],id+' is a free rank I light starter');
+  }
+  assert.deepEqual(['nation','rank','line','requires'].map(k=>byId.get('panther')[k]),['de',3,'medium','pz4h']);
+  assert.deepEqual(['nation','rank','line','requires'].map(k=>byId.get('m36')[k]),['us',4,'td','m18']);
+  assert.equal(byId.get('pt76').ammo,'heat');
+  for(const id of ['puma','m24','pt76'])assert.match(html,new RegExp(String.raw`defaults=\{[^}]*unlocked:\[[^\]]*'${id}'`),id+' is unlocked in a new save');
+  assert.match(html,/const STARTERS=\[[^\]]*'puma'[^\]]*'m24'[^\]]*'pt76'/,'cloud saves unlock the new starters too');
 });
 
 test('research tree renders one nation with rank bands and line columns',()=>{

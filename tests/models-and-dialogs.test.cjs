@@ -29,7 +29,14 @@ test('tank models build with finite geometry and distinct variant shapes',()=>{
     });
     signatures.set(id,JSON.stringify(shapes));
   }
-  for(const [a,b] of [['pz4f2','pz4h'],['tigerh1','tigere'],['m4a1','m4a2'],['m4a2','m4a376'],['t341941','t341942'],['t341942','t3485'],['is1','is2']]){
+  const byId=new Map(models),spec=id=>vm.runInContext(`MODULES['data.js'].getTank('${id}')`,ctx);
+  for(const id of ['puma','panther','m24','m36','pt76']){
+    const m=byId.get(id);
+    assert.deepEqual([m.width,m.length],[spec(id).width,spec(id).length],id+' model matches its hit box');
+    assert.equal(m.wheels?.length||0,id==='puma'?8:0,id==='puma'?'the Puma rolls on eight wheels':id+' runs on tracks');
+  }
+  for(const [a,b] of [['pz4f2','pz4h'],['tigerh1','tigere'],['m4a1','m4a2'],['m4a2','m4a376'],['t341941','t341942'],['t341942','t3485'],['is1','is2'],
+    ['m24','m36'],['m36','m18'],['puma','btr80a'],['panther','pz4h'],['pt76','m24']]){
     assert.notEqual(signatures.get(a),signatures.get(b),a+' differs from '+b);
   }
   const lineup=vm.runInContext(`(()=>{
