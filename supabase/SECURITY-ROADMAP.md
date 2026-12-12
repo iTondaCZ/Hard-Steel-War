@@ -14,7 +14,7 @@ Seventeen passing adversarial scenarios cover guest access, metadata impersonati
 
 The permission checks use confirmed email addresses from Auth's private users table, never client-supplied profile metadata. Browser roles have no table write grants. Public text is escaped on rendering. Fixed statuses prevent custom injected column names; a supplemental server text guard blocks the tested prohibited phrases but is not a comprehensive profanity or language classifier. A compromised authorized admin account remains capable of ordinary edits. Private audit history records editor IDs and before/after values for investigation.
 
-Before public release, apply the migrations in order and verify the actual hosted project with both editor accounts, a normal registered account and a guest. Local tests do not establish that unapplied production migrations are active.
+Live deployment on 2026-12-12: all four News migrations were committed together to project `qbgneskwttgxmcktqkfr` and recorded in its migration history. Both designated users were confirmed active player accounts. SQL checks verified RLS, denied guest edit/vote execution, denied the retired rating API and denied direct authenticated task writes. Public roadmap, proposal feed and comments endpoints returned HTTP 200. No demo tasks or test votes were inserted. Interactive login/save/vote flows with real user passwords remain to be checked by the account holders; no passwords were requested or used during deployment.
 
 ## Local visual demonstration
 

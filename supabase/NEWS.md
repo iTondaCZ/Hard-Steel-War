@@ -18,7 +18,7 @@ The public `hsw_roadmap` RPC exposes tasks, aggregate upvote/downvote counts, sc
 
 Done tasks disappear from the public feed seven days after completion, including via direct RPC. Text edits do not restart the clock; reopening a task clears completion time. Records remain privately stored for history. No scheduled deletion job is necessary.
 
-See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks and their limits. These migrations have not been applied to the live project by editing these files.
+See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks and their limits. All four News migrations were applied to the live Hard Steel War EU project (`qbgneskwttgxmcktqkfr`) on 2026-12-12 in one transaction and recorded in `supabase_migrations.schema_migrations`. Both designated editor accounts were confirmed and active. Guest edit/vote access and direct task writes were verified disabled, and the public roadmap, proposal feed and comments RPCs returned HTTP 200.
 
 ## Instagram and TikTok videos
 
@@ -42,7 +42,7 @@ All three tables have RLS enabled and no direct browser access. Only the RPCs ex
 
 Vote counts exclude accounts waiting for deletion. Deleting a game account removes its linked votes and legacy account-linked proposals. New email-only proposals and comments are independent of game accounts; administrators manage them separately by their private contact email. Public user text is escaped when rendered.
 
-Before the migration is applied, the news archive works and the community displays an explicit unavailable/preparation message with a retry button. It does not invent vote totals or pretend to save locally. The migration has not been applied by editing these files.
+On a new project before migrations are applied, the news archive works and the community displays an explicit unavailable/preparation message with a retry button. It does not invent vote totals or pretend to save locally. The live project listed above already has these migrations applied; do not rerun them there.
 
 ## Moderate and review
 
