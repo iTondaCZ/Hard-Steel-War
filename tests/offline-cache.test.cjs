@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
-function request(saved) {
-  const url = 'https://example.test/game/';
+function request(saved, page = '') {
+  const url = 'https://example.test/game/' + page;
   const network = Promise.withResolvers();
   const handlers = new Map();
   const writes = [];
@@ -17,7 +17,7 @@ function request(saved) {
   };
   vm.runInNewContext(source, {
     URL, fetch: () => network.promise, caches: { open: async () => cache },
-    self: { location: new URL(url), addEventListener: (name, fn) => handlers.set(name, fn) },
+    self: { location: new URL('https://example.test/game/sw.js'), addEventListener: (name, fn) => handlers.set(name, fn) },
     setTimeout: fn => { timeout = fn; return 1; }, clearTimeout: () => { timeout = null; }
   });
   handlers.get('fetch')({
@@ -56,4 +56,15 @@ test('cache misses wait for the network and offline requests use the saved page'
   offline.network.reject(new Error('offline'));
   assert.equal(await offline.response, 'saved page');
   assert.equal(offline.reads, 1);
+});
+
+test('News navigation uses its own offline copy instead of the game page', async () => {
+  const offline = request('saved news', 'news.html');
+  offline.network.reject(new Error('offline'));
+  assert.equal(await offline.response, 'saved news');
+  const online = request('saved news', 'news.html');
+  online.network.resolve(fresh);
+  assert.equal(await online.response, fresh);
+  await online.saving;
+  assert.deepEqual(online.writes, [[online.url, 'fresh copy']]);
 });

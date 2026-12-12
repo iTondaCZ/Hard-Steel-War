@@ -22,7 +22,7 @@ function setup(hash=''){
  }},$:id=>id==='#online-table'?table:node(id),$$:()=>[],
  game:null,customDraft:null,modalView:'',renderer:{resize(){}},
  closeModal(){ctx.modalView='';},closeCustomization(){ctx.customDraft=null;},
- account:{list:()=>new Promise(resolve=>pending.push(resolve))},
+  account:{list:()=>new Promise(resolve=>pending.push(resolve))},accountUI:{open(){ctx.modalView='account';}},
  esc:s=>s,num:n=>n});
  const start=html.indexOf('function leaveScoresPage(');
  vm.runInContext(html.slice(start,html.indexOf('\nfunction showScoreEntry',start)),ctx);
@@ -62,4 +62,10 @@ test('opening TOP 5 closes an overlay but does not interrupt a battle',async()=>
  s.ctx.leaveScoresPage();s.ctx.game={};await s.ctx.showScores();
  assert.equal(s.node('#scores-page').hidden,true);
  assert.equal(s.location.hash,'');
+});
+
+test('the News sign-in link opens the existing account screen',()=>{
+ const s=setup('#account');s.ctx.syncPageRoute();
+ assert.equal(s.ctx.modalView,'account');
+ assert.equal(s.history.length,0);
 });

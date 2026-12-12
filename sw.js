@@ -11,12 +11,22 @@
 // You don't need to edit this file when you update index.html. Change CACHE only
 // if you change the FILES list below.
 
-const CACHE = 'hsw-app-v3';
+const CACHE = 'hsw-app-v8';
 const NETWORK_TIMEOUT_MS = 4000;
 const FILES = [
   './',
   './vendor/three.js',
   './visit-tracker.js',
+  './news.html',
+  './news.css',
+  './news-data.js',
+  './news-i18n.js',
+  './news.js',
+  './news-auth.js',
+  './news-roadmap.js',
+  './news-videos.js',
+  './news-media/battlefield.svg',
+  './news-media/workshop.svg',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -58,6 +68,7 @@ self.addEventListener('fetch', event => {
   let key = null;
   if (request.mode === 'navigate') {
     if (GAME_PAGE_URLS.has(url.href)) key = GAME_PAGE;
+    else if (ASSET_URLS.has(url.href)) key = url.href;
   } else if (ASSET_URLS.has(url.href)) {
     key = url.href;
   }

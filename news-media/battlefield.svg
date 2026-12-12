@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b5c3c5"/><stop offset="1" stop-color="#e1dfc7"/></linearGradient><linearGradient id="land" x2="0.6" y2="1"><stop stop-color="#858975"/><stop offset="1" stop-color="#474f3e"/></linearGradient><linearGradient id="steel" x2="0.5" y2="1"><stop stop-color="#9ba17c"/><stop offset="1" stop-color="#5e6a48"/></linearGradient><radialGradient id="light"><stop stop-color="#fff5d5" stop-opacity=".6"/><stop offset="1" stop-color="#fff5d5" stop-opacity="0"/></radialGradient><filter id="haze"><feGaussianBlur stdDeviation="17"/></filter><filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter></defs>
+<path fill="url(#sky)" d="M0 0h1200v650H0z"/><circle cx="1000" cy="100" r="330" fill="url(#light)"/>
+<g opacity=".3" fill="#fff" filter="url(#haze)"><ellipse cx="340" cy="100" rx="260" ry="25"/><ellipse cx="970" cy="195" rx="210" ry="18"/></g>
+<path fill="#a4ada3" d="M0 310 160 204 330 294 500 166 680 280 850 190 1040 270 1200 214V650H0Z"/><path fill="#8c9786" d="m0 350 220-96 150 100 200-126 180 89 190-78 260 107V650H0Z"/>
+<g fill="#52634d" opacity=".6"><path d="m50 345 25-92 24 92h-12v30H61v-30m65-6 28-110 29 110h-15v33h-28v-33m781-25 23-92 24 92h-13v38h-23v-38m83 38 31-123 31 123h-15v37h-31v-37m100-16 20-91 22 91h-10v29h-23v-29m59 23 30-117 32 117h-18v30h-28v-30"/></g>
+<path fill="url(#land)" d="M0 389q230-70 460-13t740-13v287H0Z"/><path fill="#a4a082" opacity=".5" d="m0 600 470-192 226-9L336 650H0Z"/>
+<g stroke="#656d53" opacity=".45" fill="none"><path d="m0 555 410-112m-324 207 369-167m408-19 337 71m-289-31 289 84" stroke-width="6"/><path d="m0 573 410-112m-287 189 357-150m400-17 320 70" stroke-width="2"/></g>
+<ellipse cx="650" cy="542" rx="353" ry="48" fill="#20281f" opacity=".4" filter="url(#shadow)"/>
+<g transform="translate(0 10)"><path fill="#30382d" d="m293 443 104-53 456 10 151 80-31 71-432 22-217-76Z"/><path fill="#2a3028" d="m345 470 132 34 473-21-5 72-459 28-148-40Z"/>
+<path fill="#222920" stroke="#8e9471" stroke-width="7" d="m457 490 465-21q63 2 65 43t-54 57l-460 17q-62-4-70-47t54-49Z"/>
+<g fill="#596147" stroke="#252e23" stroke-width="6"><circle cx="468" cy="540" r="30"/><circle cx="534" cy="537" r="32"/><circle cx="605" cy="534" r="33"/><circle cx="679" cy="531" r="33"/><circle cx="752" cy="528" r="33"/><circle cx="825" cy="525" r="32"/><circle cx="896" cy="521" r="30"/><circle cx="945" cy="513" r="24"/></g>
+<g fill="#929976"><circle cx="468" cy="540" r="9"/><circle cx="534" cy="537" r="9"/><circle cx="605" cy="534" r="9"/><circle cx="679" cy="531" r="9"/><circle cx="752" cy="528" r="9"/><circle cx="825" cy="525" r="9"/><circle cx="896" cy="521" r="9"/><circle cx="945" cy="513" r="7"/></g>
+<path fill="#7f8a60" d="m300 426 173 51 480-19-113-75-409-2Z"/><path fill="url(#steel)" d="m300 426 27 61 147 45-1-55Z"/><path fill="#65734c" d="m473 477 1 55 501-30-22-44Z"/><path fill="#a3aa83" d="m334 421 126 36 440-19-84-41-382-2Z"/>
+<path fill="#414e35" d="m521 352-47 69 227 24 102-66-52-43Z"/><path fill="url(#steel)" d="m525 331-19 78 198 24 25-83-57-33Z"/><path fill="#a2aa7e" d="m525 331 147-14 69 20-18 17-201-7Z"/><path fill="#4c5c3b" d="m704 433 92-47-55-49-18 17Z"/>
+<path fill="#54623e" stroke="#3d4b31" stroke-width="3" d="m716 363 303-71 7 19-308 77Z"/><path fill="#7e8d5d" d="m720 361 300-71 3 8-301 73Z"/><path fill="#475436" d="m1017 287 38-9 10 24-40 11Z"/>
+<path fill="#9ba77a" stroke="#65734e" stroke-width="4" d="m559 319 6-16 62-4 12 19Z"/><path stroke="#35452c" stroke-width="3" d="m588 304 15-91"/><path fill="#405031" d="m359 435 46 12 11 15-51-13Zm422-22 44 5 10 11-45-2Z"/><path stroke="#c2c8a4" opacity=".4" d="m497 478 447-23M526 354l161 14"/>
+<path fill="#c3c9b0" opacity=".8" d="m579 369 5-16 6 18 18 2-14 9 2 17-13-11-16 5 7-15-9-13Z"/></g>
+<g opacity=".45" fill="#d7ceac" filter="url(#haze)"><ellipse cx="275" cy="530" rx="160" ry="22"/><ellipse cx="320" cy="555" rx="220" ry="17"/></g>
+<path fill="#243120" opacity=".35" d="M0 633q130-35 260-11t370 7 570-4v25H0Z"/>
+</svg>
