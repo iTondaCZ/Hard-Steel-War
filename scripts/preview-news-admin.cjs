@@ -25,6 +25,10 @@ http.createServer(async(req,res)=>{
    if(!item){item={id:'demo-'+Date.now(),revision:0,upvotes:0,downvotes:0,score:0,my_vote:0};items.push(item);}
    Object.assign(item,{title:body.p_title,description:body.p_description,status:body.p_status,position:body.p_position,revision:item.revision+1,completed_at:body.p_status==='done'?item.completed_at||new Date().toISOString():null});return send(item);
   }
+  if(url.pathname==='/rest/v1/rpc/hsw_roadmap_delete'&&isAdmin){
+   const item=items.find(i=>i.id===body.p_id);if(!item)return send({message:'roadmap_task_missing'},400);if(item.revision!==body.p_revision)return send({message:'roadmap_conflict'},409);
+   items=items.filter(i=>i!==item);return send(null);
+  }
   if(url.pathname==='/rest/v1/rpc/hsw_roadmap_vote'&&isAdmin){const item=items.find(i=>i.id===body.p_task);if(!item||![-1,0,1].includes(body.p_value))return send({},400);if(item.my_vote===1)item.upvotes--;if(item.my_vote===-1)item.downvotes--;item.my_vote=body.p_value;if(item.my_vote===1)item.upvotes++;if(item.my_vote===-1)item.downvotes++;item.score=item.upvotes-item.downvotes;return send({});}
   return send({message:'Demo: tato operace není dostupná.'},403);
  }

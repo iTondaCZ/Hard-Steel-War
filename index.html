@@ -672,7 +672,7 @@ body.in-battle #scene{cursor:none;touch-action:none;outline:none}
 /* Short and narrow: the nuke button holds the top-right corner, cameras go under it. */
 @media(max-height:560px) and (max-width:960px){#battle{--cam-top:112px}}
 /* Shell simulator */
-#hangar .sim-button{bottom:143px}
+#hangar .customize-button.sim-button{bottom:143px}
 #shell-sim{position:fixed;inset:0;background:var(--backdrop);backdrop-filter:blur(9px);z-index:50;display:flex;align-items:center;justify-content:center;padding:30px}
 .sim-dialog{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 360px;width:min(1500px,100%);height:min(900px,92dvh);background:var(--modal);border:1px solid var(--modal-line);box-shadow:0 30px 100px #0008;overflow:hidden}
 #sim-close{position:absolute;right:12px;top:12px;margin:0;float:none;z-index:4}
@@ -990,7 +990,7 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #efd
   #hangar .vehicle-label h2{font-size:26px}
   #hangar .vehicle-label small{font-size:8px}
   #hangar .customize-button{bottom:86px}
-  #hangar .sim-button{bottom:126px}
+  #hangar .customize-button.sim-button{bottom:126px}
   #hangar .deploy-panel{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:17px}
   #hangar .difficulty-label select{padding:10px}
   #hangar .mode-label{grid-column:1/-1;padding-top:10px}

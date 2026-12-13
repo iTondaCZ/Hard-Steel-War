@@ -11,8 +11,12 @@
   if(!Number.isInteger(value)||![-1,0,1].includes(value))throw Error(t('Hlas musí být upvote nebo downvote.'));
   return {p_task:task,p_value:value};
  }
+ function deleteRequest(current){
+  if(!current?.id||!Number.isInteger(current.revision))throw Error(t('Úkol už není dostupný. Obnov plán.'));
+  return {p_id:current.id,p_revision:current.revision};
+ }
  function visibleTasks(rows,now=Date.now()){return rows.filter(i=>Object.hasOwn(statuses,i.status)&&(i.status!=='done'||Number.isFinite(Date.parse(i.completed_at))&&Date.parse(i.completed_at)>now-7*86400000));}
- globalThis.HSWRoadmap={taskRequest,voteRequest,visibleTasks};
+ globalThis.HSWRoadmap={taskRequest,voteRequest,deleteRequest,visibleTasks};
  if(typeof document==='undefined')return;
  const $=s=>document.querySelector(s);
  let storage;try{storage=localStorage;}catch{}
@@ -31,11 +35,18 @@
   finally{if(ticket===epoch){loading=false;$('#roadmap-refresh').disabled=false;}}
  }
  function route(){const visible=location.hash==='#roadmap';$('#roadmap-view').hidden=!visible;$('#roadmap-nav').setAttribute('aria-current',visible?'page':'false');if(visible)load();}
- function open(item=null){if(!canEdit)return;editing=item;const form=$('#roadmap-form');form.reset();for(const key of ['title','description','status','position'])form.elements[key].value=item?.[key]??(key==='status'?'todo':key==='position'?0:'');$('#roadmap-form-status').textContent='';$('#roadmap-dialog').showModal();}
+ function open(item=null){if(!canEdit)return;editing=item;const form=$('#roadmap-form');form.reset();for(const key of ['title','description','status','position'])form.elements[key].value=item?.[key]??(key==='status'?'todo':key==='position'?0:'');$('#roadmap-delete').hidden=!item;$('#roadmap-form-status').textContent='';$('#roadmap-dialog').showModal();}
  $('#roadmap-new').addEventListener('click',()=>open());$('#roadmap-close').addEventListener('click',()=>$('#roadmap-dialog').close());$('#roadmap-refresh').addEventListener('click',load);
  $('#roadmap-form').addEventListener('submit',async e=>{
   e.preventDefault();const button=$('#roadmap-save');if(button.disabled||!canEdit)return;button.disabled=true;
   try{const request=taskRequest(Object.fromEntries(new FormData(e.currentTarget)),editing);await client.rpc('hsw_roadmap_save',request,true);$('#roadmap-dialog').close();await load();}
+  catch(error){$('#roadmap-form-status').textContent=errorText(error);}finally{button.disabled=false;}
+ });
+ $('#roadmap-delete').addEventListener('click',async()=>{
+  const button=$('#roadmap-delete');if(button.disabled||!canEdit||!editing)return;
+  if(!confirm(`${t('Smazat úkol')}: ${editing.title}\n\n${t('Hlasy u úkolu se smažou taky. Nejde to vrátit.')}`))return;
+  button.disabled=true;
+  try{await client.rpc('hsw_roadmap_delete',deleteRequest(editing),true);$('#roadmap-dialog').close();await load();}
   catch(error){$('#roadmap-form-status').textContent=errorText(error);}finally{button.disabled=false;}
  });
  $('#roadmap-board').addEventListener('click',async e=>{

@@ -41,6 +41,7 @@ async function save(title='Nová mapa',status='todo',id=null,revision=null,descr
  // An already-completed item predating the new migration must also expire.
  const old=(await db.query("insert into public.hsw_roadmap_tasks(title,description,status,updated_at) values('Starý úkol','Dokončeno před osmi dny.','done',now()-interval '8 days') returning id")).rows[0].id;
  await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612120004_roadmap_votes_security.sql'),'utf8'));
+ await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/migrations/202612130001_roadmap_delete.sql'),'utf8'));
  let task;
  await check('guest feed is public but cannot edit, vote or read private tables',async()=>{
   await as('anon');assert.equal((await feed()).can_edit,false);
@@ -125,6 +126,20 @@ async function save(title='Nová mapa',status='todo',id=null,revision=null,descr
   item=(await feed()).items.find(i=>i.id===task);const completed=item.completed_at;
   await save('Upravený popis mapy','done',task,item.revision);item=(await feed()).items.find(i=>i.id===task);assert.equal(item.completed_at,completed);
   await save('Znovu otevřená mapa','doing',task,item.revision);assert.equal((await feed()).items.find(i=>i.id===task).completed_at,null);
+ });
+ await check('only editors can delete, a stale revision is refused, and votes go with the task',async()=>{
+  await as('authenticated',ids.admin);const doomed=await save('Smazaný úkol');
+  await as('authenticated',ids.player);await db.query('select public.hsw_roadmap_vote($1,1)',[doomed]);
+  await assert.rejects(db.query('select public.hsw_roadmap_delete($1,0)',[doomed]),/roadmap_editor_required/);
+  await as('anon');await assert.rejects(db.query('select public.hsw_roadmap_delete($1,0)',[doomed]),/permission denied/);
+  await as('authenticated',ids.second);await assert.rejects(db.query('select public.hsw_roadmap_delete($1,5)',[doomed]),/roadmap_conflict/);
+  await assert.rejects(db.query('select public.hsw_roadmap_delete($1,null)',[doomed]),/invalid_roadmap_task/);
+  await db.query('select public.hsw_roadmap_delete($1,0)',[doomed]);
+  assert.equal((await feed()).items.some(i=>i.id===doomed),false);
+  await assert.rejects(db.query('select public.hsw_roadmap_delete($1,0)',[doomed]),/roadmap_task_missing/);
+  assert.equal((await owner('select count(*) n from public.hsw_roadmap_votes where task_id=$1',[doomed])).rows[0].n,0);
+  const audit=(await owner('select before_data,after_data from public.hsw_roadmap_audit where task_id=$1 order by id desc limit 1',[doomed])).rows[0];
+  assert.equal(audit.after_data,null);assert.equal(audit.before_data.title,'Smazaný úkol');
  });
  await check('editor audit exists but is not exposed publicly',async()=>{
   const rows=await owner('select * from public.hsw_roadmap_audit');assert.ok(rows.rows.length>=5);

@@ -6,19 +6,19 @@ The portal has its original dark olive/gold appearance and complete CZ/EN transl
 
 ## Roadmap / to-do list
 
-Apply migrations 003 and 004 in order after the existing News migrations. The public route is `news.html#roadmap`. Empty columns are intentional until editors create real tasks. No sample tasks or votes are stored in the production migrations.
+Apply migrations 003, 004 and `202612130001_roadmap_delete.sql` in order after the existing News migrations. The public route is `news.html#roadmap`. Empty columns are intentional until editors create real tasks. No sample tasks or votes are stored in the production migrations.
 
 Only the two addresses explicitly supplied by the owner are registered in the private `hsw_roadmap_editors` table. Both users must sign into an existing game account with a confirmed email. The server resolves their email from `auth.users`; nicknames, client flags, user metadata and submitted addresses cannot confer editor access. Browser roles cannot read or modify the allowlist.
 
 News has a sign-in dialog using the same account and session format as the game. Passwords are sent only to Supabase Auth and never stored. Registration and password recovery open the game's existing account screen. Two article categories are displayed: News and Information.
 
-The public `hsw_roadmap` RPC exposes tasks, aggregate upvote/downvote counts, score, the current user's own vote and a server-calculated editor permission. `hsw_roadmap_save` requires an authorized editor, locks the row, checks revisions and writes a private audit entry. Status accepts only todo, doing or done. Text is escaped in the browser; the server also rejects HTML, control characters and selected prohibited-content patterns. This pattern guard is supplementary, not a general language moderation guarantee; authenticated editor authorization is the primary protection.
+The public `hsw_roadmap` RPC exposes tasks, aggregate upvote/downvote counts, score, the current user's own vote and a server-calculated editor permission. `hsw_roadmap_save` requires an authorized editor, locks the row, checks revisions and writes a private audit entry. `hsw_roadmap_delete` has the same editor and revision checks, removes the task with its votes, and keeps the deleted row in the audit (`after_data` null). Status accepts only todo, doing or done. Text is escaped in the browser; the server also rejects HTML, control characters and selected prohibited-content patterns. This pattern guard is supplementary, not a general language moderation guarantee; authenticated editor authorization is the primary protection.
 
 `hsw_roadmap_vote` accepts registered player accounts and one vote per task: +1, -1, or 0 to withdraw. Retries are idempotent. The former 1–5 rating API is revoked. Deleted accounts cannot write and do not contribute to counts. Private tables have RLS enabled and no direct browser access.
 
 Done tasks disappear from the public feed seven days after completion, including via direct RPC. Text edits do not restart the clock; reopening a task clears completion time. Records remain privately stored for history. No scheduled deletion job is necessary.
 
-See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks and their limits. All four News migrations were applied to the live Hard Steel War EU project (`qbgneskwttgxmcktqkfr`) on 2026-12-12 in one transaction and recorded in `supabase_migrations.schema_migrations`. Both designated editor accounts were confirmed and active. Guest edit/vote access and direct task writes were verified disabled, and the public roadmap, proposal feed and comments RPCs returned HTTP 200.
+See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks and their limits. All four News migrations were applied to the live Hard Steel War EU project (`qbgneskwttgxmcktqkfr`) on 2026-12-12 in one transaction and recorded in `supabase_migrations.schema_migrations`. Both designated editor accounts were confirmed and active. Guest edit/vote access and direct task writes were verified disabled, and the public roadmap, proposal feed and comments RPCs returned HTTP 200. `202612130001_roadmap_delete.sql` was applied to the same project on 2026-12-13 (recorded as version `20261213205500`); `hsw_roadmap_delete` is executable only by `authenticated`, refuses non-editors with `roadmap_editor_required`, and no existing tasks were changed.
 
 ## Instagram and TikTok videos
 

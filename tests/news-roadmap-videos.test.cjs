@@ -20,6 +20,11 @@ test('editing tasks retains the server revision to prevent lost updates',()=>{
  assert.throws(()=>api.taskRequest({...input,position:'-1'}));
  assert.throws(()=>api.taskRequest({...input,title:' '}));
 });
+test('deleting a task sends its id and the revision the editor saw',()=>{
+ const api=helpers().HSWRoadmap;
+ assert.deepEqual(JSON.parse(JSON.stringify(api.deleteRequest({id:'task-id',revision:4,title:'x'}))),{p_id:'task-id',p_revision:4});
+ for(const item of [null,{id:'task-id'},{revision:1},{id:'task-id',revision:'1'}])assert.throws(()=>api.deleteRequest(item));
+});
 test('one upvote or downvote can be switched or withdrawn',()=>{
  const api=helpers().HSWRoadmap;
  for(const value of [-1,0,1])assert.deepEqual(JSON.parse(JSON.stringify(api.voteRequest('task',value))),{p_task:'task',p_value:value});
@@ -30,6 +35,7 @@ test('guests cannot send roadmap writes through authenticated client operations'
  const client=new ctx.HSWNews.CommunityClient({getItem:()=>null},async()=>{requests++;});
  await assert.rejects(client.rpc('hsw_roadmap_save',{},true),/Přihlas se/);
  await assert.rejects(client.rpc('hsw_roadmap_vote',{},true),/Přihlas se/);
+ await assert.rejects(client.rpc('hsw_roadmap_delete',{},true),/Přihlas se/);
  assert.equal(requests,0);
 });
 test('public roadmap is readable while editor controls stay hidden without server permission',async()=>{
