@@ -6,34 +6,84 @@ const vm=require('node:vm');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8').replace(/\r\n/g,'\n');
 
-test('tank models build with finite geometry and distinct variant shapes',()=>{
+test('tank models have valid low-poly geometry and distinct variant shapes',()=>{
   const ctx=vm.createContext({MODULES:{},console});
   vm.runInContext(fs.readFileSync(path.join(root,'vendor/three.js'),'utf8'),ctx);
   for(const name of ['data.js','appearance.js','ballistics.js','renderer.js']){
     const start=html.indexOf(`MODULES["${name}"]=`,0);
     let source=html.slice(start,html.indexOf('\nMODULES[',start+1));
     if(name==='renderer.js')source=source.replace('return {terrainGeometry,muzzleEffectProfile,Renderer};',
-      'localTexture=()=>null; return {makeTankBase,Renderer};');
+      'localTexture=()=>null; return {makeTankBase,Renderer,VEHICLE_PROFILES};');
     vm.runInContext(source,ctx);
   }
   const models=vm.runInContext(`MODULES['data.js'].TANKS.map(t=>[t.id,MODULES['renderer.js'].makeTankBase(t.id)])`,ctx);
   const signatures=new Map();
   for(const [id,model] of models){
     const shapes=[];
+    let triangles=0,batches=0;
     model.group.updateMatrixWorld(true);
     model.group.traverse(mesh=>{
       if(!mesh.isMesh)return;
-      const positions=Array.from(mesh.geometry.attributes.position.array);
-      assert.ok(positions.every(Number.isFinite),id+' has finite vertices');
-      shapes.push([positions,Array.from(mesh.matrixWorld.elements)]);
+      const {attributes,index,groups}=mesh.geometry;
+      const {position}=attributes;
+      const required=['position','normal','uv'];
+      if(mesh.material.vertexColors)required.push('color');
+      for(const name of required){
+        const attr=attributes[name];
+        assert.equal(attr?.count,position.count,id+' has '+name+' for each vertex');
+        assert.ok(attr.array.every(Number.isFinite),id+' has finite '+name+' values');
+      }
+      const normals=attributes.normal.array;
+      for(let i=0;i<normals.length;i+=3){
+        const length=normals[i]**2+normals[i+1]**2+normals[i+2]**2;
+        if(Math.abs(length-1)>.001)assert.fail(id+' has an invalid normal at vertex '+i/3);
+      }
+      assert.ok(mesh.matrixWorld.elements.every(Number.isFinite),id+' has a finite transform');
+      if(mesh.isInstancedMesh){
+        const matrix=mesh.matrix.clone();
+        assert.ok(mesh.count>0 && mesh.count<=mesh.instanceMatrix.count,id+' has a valid instance count');
+        for(let i=0;i<mesh.count;i++){
+          mesh.getMatrixAt(i,matrix);
+          assert.ok(matrix.elements.every(Number.isFinite) && matrix.determinant()>0,id+' has a valid instance '+i);
+        }
+      }
+      // Instancing repeats the triangles but keeps one draw per material group.
+      triangles+=(index?.count??position.count)/3*(mesh.isInstancedMesh?mesh.count:1);
+      batches+=Array.isArray(mesh.material)?groups.length:1;
+      shapes.push([Array.from(position.array),mesh.matrixWorld.elements]);
     });
+    // The twin-barrel BMPT and independently animated wheels need extra headroom.
+    const maxTriangles=id==='bmpt'?21000:16000;
+    const maxBatches=model.wheels?.length?42:26;
+    assert.ok(triangles>0 && triangles<=maxTriangles,id+' uses '+triangles+' triangles, budget '+maxTriangles);
+    assert.ok(batches<=maxBatches,id+' uses '+batches+' batches, budget '+maxBatches);
     signatures.set(id,JSON.stringify(shapes));
   }
   const byId=new Map(models),spec=id=>vm.runInContext(`MODULES['data.js'].getTank('${id}')`,ctx);
+  const {Box3,Vector3}=vm.runInContext('THREE',ctx);
+  const profiles=ctx.MODULES['renderer.js'].VEHICLE_PROFILES;
+  for(const [id,m] of models){
+    const wheeled=spec(id).wheeled;
+    assert.equal(m.wheels?.length||0,wheeled?8:0,id+' has the right number of animated wheels');
+    // Measure rendered vertices at rest. The long-standing simulation boxes
+    // are intentionally separate (e.g. Puma 6.02 m body vs 6.80 m overall).
+    const [length,overall,width,height]=profiles[id];
+    const bounds=new Box3().setFromObject(m.hull,true);
+    const body=bounds.getSize(new Vector3());
+    for(const part of m.turret.children)if(part!==m.roofDetails)bounds.expandByObject(part,true);
+    const full=bounds.getSize(new Vector3());
+    const close=(actual,expected,dimension)=>assert.ok(Math.abs(actual-expected)<.005,
+      id+' '+dimension+' is '+actual+' m, expected '+expected+' m');
+    close(bounds.min.y,0,'ground level');
+    close(body.z,length,'body length');
+    close(full.x,width,'width');
+    close(full.z,overall,'overall length');
+    close(bounds.max.y,height,'fixed height');
+    assert.deepEqual([m.width,m.length,m.height],[width,length,height]);
+  }
   for(const id of ['puma','panther','m24','m36','pt76']){
-    const m=byId.get(id);
-    assert.deepEqual([m.width,m.length],[spec(id).width,spec(id).length],id+' model matches its hit box');
-    assert.equal(m.wheels?.length||0,id==='puma'?8:0,id==='puma'?'the Puma rolls on eight wheels':id+' runs on tracks');
+    const layout=ctx.MODULES['data.js'].tankLayout(id);
+    assert.deepEqual([layout.width,layout.length],[spec(id).width,spec(id).length],id+' keeps its simulation dimensions');
   }
   for(const [a,b] of [['pz4f2','pz4h'],['tigerh1','tigere'],['m4a1','m4a2'],['m4a2','m4a376'],['t341941','t341942'],['t341942','t3485'],['is1','is2'],
     ['m24','m36'],['m36','m18'],['puma','btr80a'],['panther','pz4h'],['pt76','m24']]){

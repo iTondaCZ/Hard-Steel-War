@@ -3927,7 +3927,7 @@ function releaseBattleMap(id) {
 const VISUAL_HULL={pz4f2:[3.25,5.9],pz4h:[3.25,5.9],tigerh1:[3.8,6.65],tigere:[3.8,6.65],tiger2:[3.95,7.4],m4a1:[3.3,5.8],m4a2:[3.3,5.8],
   m4a376:[3.3,5.8],m26:[3.5,6.5],t341941:[3.45,6.25],t341942:[3.45,6.25],t3485:[3.45,6.25],is1:[3.6,6.9],is2:[3.6,7.1]};
 const CREW_ROLES=['commander','gunner','loader','driver','radio'];
-// Height of each visible turret's roof above the traverse ring, in metres.
+// Reference heights for the unscaled simulation layout, in metres.
 const TURRET_ROOF={pz4f2:1.43,pz4h:1.43,tigerh1:1.43,tigere:1.34,tiger2:1.43,m4a1:1.48,m4a2:1.48,m4a376:1.7,m26:1.36,m18:.97,
   t341941:1.2,t341942:1.22,t3485:1.36,is1:1.48,is2:1.48,maus:1.66,puma:.7,panther:1.05,m24:.74,m36:.85,pt76:.7};
 // Armour plates: [thickness mm, slope in degrees from the vertical]; roof and
@@ -3983,7 +3983,7 @@ function tankLayout(type){
   const crew=[],parts=[],low=sy=>floor+sy/2;
   const hullSeat=(role,x,z)=>crew.push({role,seat:role,x,y:low(seated),z,sx:.5,sy:seated,sz:.56,turret:false});
   // Turret crew sit with their heads just under the roof of the visible turret
-  // (the commander's up in the cupola); TURRET_ROOF is measured off the models.
+  // (the commander's up in the cupola). TURRET_ROOF uses simulation coordinates.
   const roof=TURRET_ROOF[id]??1.4,headY=roof-.7,cupolaY=roof-.53;
   const turretSeat=(role,x,z,y=headY)=>crew.push({role,seat:role,x,y,z,sx:.48,sy:.95,sz:.54,turret:true});
   const part=(pid,kind,x,y,z,sx,sy,sz,extra)=>parts.push({id:pid,kind,x,y,z,sx,sy,sz,turret:false,...extra});
@@ -9099,30 +9099,34 @@ function localTexture(key, fn, size = 256) {
 }
 function paintTexture(nation, variant) {
   return localTexture(`paint-${nation}-${variant}`, (ctx, s) => {
-    const rng = random(241 + variant.length),
-      base = nation === 'de' ? '#8e8c6b' : nation === 'us' ? '#68705a' : '#60705b';
-    ctx.fillStyle = base; ctx.fillRect(0, 0, s, s);
-    if (nation === 'de' && /h|e/i.test(variant)) {
-      for (let i = 0; i < 9; i++) {
-        ctx.fillStyle = i % 2 ? '#606750' : '#80745c';
+    const rng=random(241+variant.length);
+    const base=({pz4f2:'#737a76',tigerh1:'#a19572',maus:'#92886a',m4a1:'#7a7f5a',m18:'#777f57',
+      t341941:'#647952',is2:'#6b7b52',bmpt:'#738157'})[variant]||
+      (nation==='de'?'#ad9d71':nation==='us'?'#707852':'#637950');
+    ctx.fillStyle=base;ctx.fillRect(0,0,s,s);
+    if(['pz4h','tigere','tiger2','panther','puma'].includes(variant)){
+      // Broad, irregular brush bands follow the body across the panel seams.
+      for(let i=-1;i<6;i++){
+        const x=i*s*.224;
+        ctx.fillStyle=i%2?'#646b4b':'#85664e';
         ctx.beginPath();
-        ctx.ellipse(rng() * s, rng() * s, 25 + rng() * 65, 10 + rng() * 25, rng() * 6, 0, TAU);
-        ctx.fill();
+        const edge=[];
+        for(let j=0;j<=7;j++){
+          const y=j*s/7,dx=x+s*(Math.sin(j*.93+i)*.047+rng()*.085-j*.019);
+          ctx.lineTo(dx,y);
+          edge.unshift([dx+s*(.033+rng()*.119),y]);
+        }
+        for(const [x,y] of edge)ctx.lineTo(x,y);
+        ctx.closePath();ctx.fill();
       }
     }
-    for (let i = 0; i < 5200; i++) {
-      const shade = rng() > .48 ? 255 : 15;
-      ctx.fillStyle = `rgba(${shade},${shade},${shade},${rng() * .08})`;
-      ctx.fillRect(rng() * s, rng() * s, 1 + rng() * 5, 1 + rng() * 2);
+    for(let i=0;i<4800;i++){
+      ctx.fillStyle=rng()>.48?'#fff5dc15':'#231f1723';
+      ctx.fillRect(rng()*s,rng()*s,.5+rng()*1.5,.4+rng()*.5);
     }
-    for (let i = 0; i < 80; i++) {
-      ctx.strokeStyle = `rgba(33,29,21,${rng() * .25})`;
-      ctx.lineWidth = .5 + rng();
-      ctx.beginPath();
-      const x = rng() * s, y = rng() * s;
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + rng() * 16, y + rng() * 2);
-      ctx.stroke();
+    for(let i=0;i<120;i++){
+      ctx.fillStyle=rng()>.5?'#dfd1a957':'#302a236c';
+      ctx.fillRect(rng()*s,rng()*s,.5+rng()*4,.5);
     }
   });
 }
@@ -9212,7 +9216,7 @@ function mergeStatic(group) {
     if(indices)geometry.setIndex(new THREE.BufferAttribute(indices,1));
     geometry.computeBoundingSphere();
     const mesh=new THREE.Mesh(geometry,material);
-    mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+    mesh.castShadow=meshes.some(m=>m.castShadow);mesh.receiveShadow=true;group.add(mesh);
   }
   for(const geometry of originals)if(!sharedGeometries.has(geometry))geometry.dispose();
 }
@@ -9248,57 +9252,94 @@ function backdropTreeGeometry(pine, snowy) {
   });
 }
 
-// upperShift moves the top face along z: a steep front plate and a shallow rear one.
-function slopedHull(width, length, bottom, top, upperWidth = width * .9, upperLength = length * .82, upperShift = 0) {
-  const zb = -upperLength / 2 + upperShift, zf = upperLength / 2 + upperShift;
-  const vertices = [
-    [-width / 2, bottom, -length / 2], [width / 2, bottom, -length / 2], [width / 2, bottom, length / 2], [-width / 2, bottom, length / 2],
-    [-upperWidth / 2, top, zb], [upperWidth / 2, top, zb], [upperWidth / 2, top, zf], [-upperWidth / 2, top, zf]
-  ];
-  const faces = [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]];
-  const p = [], uv = [];
-  for (const f of faces) for (const i of [0, 2, 1, 0, 3, 2]) {
-    p.push(...vertices[f[i]]);
-    uv.push(...[[0, 0], [1, 0], [1, 1], [0, 1]][i]);
+// A stack of horizontal outlines. Each outline runs from stern to bow on
+// the right and returns along the left side. Keep the faces split for crisp
+// lighting on angled plates, including the narrow bevel around a roof.
+function outline(y,...points){
+  const right=points.map(([z,x])=>[x,y,z]);
+  return right.concat(right.slice().reverse().map(([x,y,z])=>[-x,y,z]));
+}
+function plate(y,x,rear,front,backCut=.1,noseCut=backCut){
+  return outline(y,[rear,x-backCut],[rear+backCut,x],[front-noseCut,x],[front,x-noseCut]);
+}
+function tankShell(parent,material,rings,caps=true,openFront=false){
+  const positions=[],uvs=[];
+  const face=(a,b,c,top=false)=>{
+    for(const [x,y,z] of [a,b,c]){
+      positions.push(x,y,z);
+      uvs.push(.5+x*.1+z*.06,top?.5-z*.1:y*.4);
+    }
+  };
+  const n=rings[0].length;
+  for(let k=1;k<rings.length;k++){
+    const a=rings[k-1],b=rings[k];
+    for(let i=0;i<n;i++){
+      if(openFront&&i===n/2-1)continue;
+      const j=(i+1)%n;
+      face(a[i],b[i],b[j]);face(a[i],b[j],a[j]);
+    }
   }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  if(caps){
+    const base=rings[0],roof=rings[rings.length-1];
+    for(let i=1;i<n-1;i++){
+      face(base[0],base[i],base[i+1],true);face(roof[0],roof[i+1],roof[i],true);
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   geo.computeVertexNormals();
-  return geo;
+  return addMesh(parent,geo,material,0,0,0);
 }
 
-function addArmorDetails(hull,turret,paint,steel,dirt,width,length,h,nation){
-  // Static details merge into the existing material batches, keeping draw calls low.
-  for(const side of [-1,1]){
-    const x=side*width*.39;
-    const points=[new THREE.Vector3(x,h+.14,length*.3),new THREE.Vector3(x*1.05,h+.18,0),new THREE.Vector3(x,h+.12,-length*.35)];
-    const cable=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),18,.032,5,false);
-    addMesh(hull,cable,steel,0,0,0);
-    for(let i=0;i<6;i++){
-      const z=-length*.34+i*length*.135;
-      box(hull,steel,side*width*.37,1.12,z,.12,.12,.5).rotation.x=.25;
-      for(let j=0;j<5;j++){
-        const a=j/5*TAU;
-        cyl(hull,steel,side*width*.55,.61+Math.sin(a)*.19,z+Math.cos(a)*.19,.035,.035,'x');
-      }
-      box(hull,dirt,side*width*.48,.3,z,.62,.09,.14);
-    }
-    for(let i=0;i<8;i++)cyl(hull,steel,side*width*.34,h+.08,-length*.32+i*.35,.035,.025);
-    for(const z of [-.7,.5]){
-      cyl(turret,steel,side*.86,1.16,z,.02,.28,'z');
-      cyl(turret,steel,side*.86,1.11,z-.14,.02,.1);
-      cyl(turret,steel,side*.86,1.11,z+.14,.02,.1);
+// Copy the actual side facets under the insignia. Texture borders are clear,
+// so the mark wraps around corners without a floating rectangular card.
+function tankMark(shell,texture,z,y,width,height){
+  const {position,normal}=shell.geometry.attributes,points=[],uvs=[];
+  for(let i=0;i<position.count;i+=3){
+    const nx=normal.getX(i);
+    if(Math.abs(nx)<.38||nx*position.getX(i)<=0)continue;
+    const zs=[position.getZ(i),position.getZ(i+1),position.getZ(i+2)];
+    const ys=[position.getY(i),position.getY(i+1),position.getY(i+2)];
+    if(Math.max(...zs)<z-width/2||Math.min(...zs)>z+width/2||Math.max(...ys)<y-height/2||Math.min(...ys)>y+height/2)continue;
+    for(let j=0;j<3;j++){
+      points.push(position.getX(i+j),ys[j],zs[j]);
+      uvs.push(.5-Math.sign(nx)*(zs[j]-z)/width,.5+(ys[j]-y)/height);
     }
   }
-  if(nation==='ussr')for(const side of [-1,1]){
-    const x=side*width*.4;cyl(hull,paint,x,h+.22,-length*.31,.25,1.05,'z');
-    for(const z of [-length*.31-.35,-length*.31+.35])cyl(hull,steel,x,h+.22,z,.265,.05,'z');
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
+  geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  geo.computeVertexNormals();
+  const material=mat('#fff',{map:texture,metalness:0,transparent:true,alphaTest:.15,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+  addMesh(shell.parent,geo,material,0,0,0).castShadow=false;
+}
+
+function tankCylinder(group,material,x,y,z,r,length,axis='y',end=r,segments=10){
+  const taper=end/r;
+  const geo=geometry(`tank-cylinder-${segments}-${taper}`,()=>new THREE.CylinderGeometry(taper,1,1,segments));
+  const mesh=addMesh(group,geo,material,x,y,z,r,length,r);
+  if(axis==='x')mesh.rotation.z=Math.PI/2;
+  if(axis==='z')mesh.rotation.x=Math.PI/2;
+  return mesh;
+}
+
+// All adjacent plates sample one continuous coat of paint in part space.
+// Shade the wheel wells and the joint below the turret even without shadows.
+function finishTankPart(group,paint,extent,base,centerZ=0){
+  mergeStatic(group);
+  const surface=group.children.find(m=>m.material===paint);
+  if(!surface)return;
+  const geo=surface.geometry,{position,uv}=geo.attributes;
+  const colors=new Float32Array(position.count*3);
+  for(let i=0;i<position.count;i++){
+    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
+    uv.setXY(i,.5+(z-centerZ+.42*x)/extent,.5+(.7*x+.95*(y-base))/extent*1.6);
+    const shade=.61+.39*clamp((y-base+.58)/.65,0,1);
+    colors[3*i]=colors[3*i+1]=colors[3*i+2]=shade;
   }
-  else{
-    cyl(hull,dirt,0,h+.2,-length*.39,.24,width*.48,'x');
-    for(const x of [-.5,.5])box(hull,steel,x,h+.44,-length*.39,.045,.03,.4);
-  }
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
 }
 
 // Project each decal vertex onto the chosen armor surface so markings follow
@@ -9464,7 +9505,11 @@ function addWorkshopModel(model,attachment){
  geometry.computeVertexNormals();
  const material=mat(attachment.color,{side:THREE.DoubleSide,roughness:.78,metalness:.24});
  const turret=attachment.mount==='turret',part=turret?model.turret:model.hull;
- const mesh=addMesh(part,geometry,material,
+ // Cancel the body's unequal scales before rotating a user-supplied mesh.
+ const mount=new THREE.Group();
+ mount.scale.set(1,1,1).divide(part.scale);
+ part.add(mount);
+ const mesh=addMesh(mount,geometry,material,
   attachment.x*model.width*(turret?.25:.5),
   (turret?model.height-model.turretBaseY-.25:model.turretBaseY)+attachment.y,
   attachment.z*model.length*(turret?.25:.5));
@@ -9546,19 +9591,7 @@ function makeTank(id,appearance,enableBrush=false,brushTile=PAINT_TILE_BATTLE){
    }
  });
  if(!numberUsed)numberMap.dispose();
- const accessories=new THREE.Group(),cloth=mat('#817653',{roughness:1}),green=mat('#43583a',{roughness:1});
- model.hull.add(accessories);
- const h=model.turretBaseY,w=model.width,l=model.length;
- if(a.stowage)for(const side of [-1,1]){
-   box(accessories,cloth,side*w*.36,h+.25,-l*.34,.55,.45,.85);
-   for(const z of [-l*.34-.25,-l*.34+.25])box(accessories,model.skinMaterials[1],side*w*.36,h+.49,z,.57,.04,.055);
- }
- if(a.sandbags)for(let row=0;row<2;row++)for(let i=0;i<5;i++)addMesh(accessories,BALL(),cloth,(i-2)*w*.15,h*.75+row*.2,l*.4-row*.12,.32,.16,.21);
- if(a.foliage)for(const side of [-1,1])for(let i=0;i<6;i++)addMesh(accessories,ROCK(),green,side*w*.39,h*.84+Math.sin(i)*.2,l*(.32-i*.12),.32,.22,.42);
- mergeStatic(accessories);
- for(const m of [cloth,green]){model.skinMaterials.push(m);model.originalColors.set(m,m.color.clone());}
- if(!a.stowage&&!a.sandbags)cloth.dispose();
- if(!a.foliage)green.dispose();
+ if(a.stowage||a.sandbags||a.foliage)addTankAccessories(model,a);
  a.decals.forEach((decal,index)=>addCustomDecal(model,decal,index));
  for(const attachment of a.models)addWorkshopModel(model,attachment);
  if(enableBrush||a.brush.length){
@@ -9567,544 +9600,845 @@ function makeTank(id,appearance,enableBrush=false,brushTile=PAINT_TILE_BATTLE){
  }
  return model;
 }
-function makeTankBase(id) {
-  if (id === 'bmpt') return makeBmpt();
-  if (['m18','btr80a','maus'].includes(id)) return makeSpecialTank(id);
-  if (BESPOKE_RUN[id]) return makeBespokeTank(id);
-  const data = getTank(id), name = id.toLowerCase();
-  const tiger2 = name === 'tiger2', is2 = name === 'is2', pershing = name === 'm26';
-  const tiger = name.includes('tiger'), panzer = name.includes('pz') || name.includes('panzer'),
-    sherman = name.startsWith('m4') || name.includes('sherman'), is = name === 'is1' || is2,
-    t3485 = name.includes('t3485');
-  const gunGeometry = weaponGeometry(id);
-  const width = tiger2 ? 3.95 : tiger ? 3.8 : is ? 3.6 : pershing ? 3.5 : sherman ? 3.3 : panzer ? 3.25 : 3.45;
-  const length = tiger2 ? 7.4 : tiger ? 6.65 : is2 ? 7.1 : is ? 6.9 : pershing ? 6.5 : sherman ? 5.8 : panzer ? 5.9 : 6.25;
-  const ground = new THREE.Group(), hull = new THREE.Group(), turret = new THREE.Group(), internals = new THREE.Group();
-  ground.add(hull, turret, internals);
-  const paint = mat('#ffffff', { map: paintTexture(data.nation, id), bumpMap:paintTexture(data.nation,id),bumpScale:.025,metalness: .38, roughness: .77 });
-  const darkPaint = mat(data.nation === 'de' ? '#555745' : '#3e4e3c', { roughness: .88, metalness: .35 });
-  const steel = mat('#393c35', { metalness: .75, roughness: .77 }),
-    rubber = mat('#242925', { roughness: 1, metalness: .02 }), dirt = mat('#72664e', { roughness: 1 });
-  const light = mat('#d1cfaa', { emissive: '#a19c64', emissiveIntensity: .16 }),
-    glass = mat('#293b3c', { metalness: .8, roughness: .35 });
-  const skinMaterials = [paint, darkPaint, steel, rubber, dirt, light, glass];
-  const trackX = width * .47, trackW = .66, r = tiger ? .65 : sherman ? .54 : .59, straight = length / 2 - r;
-  const track = new THREE.InstancedMesh(BOX(), steel, 104); track.castShadow = true; track.receiveShadow = true;
-  let ti = 0;
-  const pathLength = straight * 4 + r * TAU;
-  for (const side of [-1, 1]) for (let i = 0; i < 52; i++) {
-    let t = i / 52 * pathLength, y, z, a;
-    if (t < straight * 2) { z = -straight + t; y = .11; a = 0; }
-    else if ((t -= straight * 2) < Math.PI * r) {
-      a = t / r;
-      z = straight + Math.sin(a) * r;
-      y = .11 + r * (1 - Math.cos(a));
-    }
-    else if ((t -= Math.PI * r) < straight * 2) { z = straight - t; y = .11 + 2 * r; a = Math.PI; }
-    else { t -= straight * 2; a = Math.PI + t / r; z = -straight + Math.sin(a) * r; y = .11 + r * (1 - Math.cos(a)); }
-    DUMMY.position.set(side * trackX, y, z);
-    DUMMY.rotation.set(a, 0, 0);
-    DUMMY.scale.set(trackW, .16, pathLength / 52 * .91);
-    DUMMY.updateMatrix();
-    track.setMatrixAt(ti++, DUMMY.matrix);
+
+function addTankAccessories(model,a){
+  const {hull,width,length,skinMaterials}=model,group=new THREE.Group();
+  const w=width/hull.scale.x,l=length/hull.scale.z;
+  const cloth=mat('#928161',{roughness:1,flatShading:true}),green=mat('#43583a',{roughness:1});
+  // Sample the painted hull before adding the optional equipment. The high
+  // Sherman deck, low mudguards and long PT-76 bow all need different mounts.
+  hull.updateMatrixWorld(true);
+  const plates=hull.children.filter(m=>m.isMesh&&skinMaterials.slice(0,2).includes(m.material));
+  const ray=new THREE.Raycaster();ray.ray.direction.set(0,-1,0);
+  function surface(x,z){
+    ray.ray.origin.set(x*hull.scale.x,5,z*hull.scale.z);
+    return (ray.intersectObjects(plates,false)[0]?.point.y??model.turretBaseY)/hull.scale.y;
   }
-  hull.add(track);
-  for (const side of [-1, 1]) {
-    box(hull, rubber, side * trackX, .68, 0, .48, .97, length - .8);
-    const count = panzer ? 8 : tiger2 ? 9 : tiger ? 8 : sherman || is || pershing ? 6 : 5;
-    for (let j = 0; j < count; j++) {
-      const z = mix(-length / 2 + .82, length / 2 - .82, j / (count - 1));
-      const wr = tiger ? .52 : panzer ? .34 : sherman ? .4 : .53;
-      const x = side * (trackX + .12 + (tiger ? (j % 2) * .095 : 0));
-      cyl(hull, rubber, x, .61, z, wr, .43, 'x'); cyl(hull, paint, x + side * .23, .61, z, wr * .78, .08, 'x');
-      cyl(hull, steel, x + side * .285, .61, z, wr * .25, .09, 'x');
-      if (sherman && j % 2 === 0) {
-        box(hull, darkPaint, x - side * .08, .94, z + .36, .2, .3, 1.05);
-        cyl(hull, darkPaint, x + side * .05, 1.08, z + .35, .13, .25, 'x');
+  if(a.stowage)for(const side of [-1,1]){
+    const x=side*w*.322,z=-l*.329,y=surface(x,z)-.028;
+    box(group,cloth,x,y+.193,z,.531,.39,.752);
+    box(group,skinMaterials[1],x,y+.354,z,.55,.05,.79);
+    for(const dz of [-.227,.227])box(group,skinMaterials[1],x,y+.207,z+dz,.55,.416,.058);
+  }
+  if(a.sandbags)for(let row=0;row<2;row++)for(let i=-2;i<=2;i++){
+    const x=i*w*.136,z=l*(.41-row*.053),y=surface(x,z);
+    const bag=tankShell(group,cloth,[plate(-.115,.212,-.12,.12,.059),plate(0,.27,-.191,.191,.081),
+      plate(.107,.22,-.137,.137,.072)]);
+    bag.position.set(x,y+.059,z);
+    bag.scale.x=w*.283;bag.rotation.y=Math.sin(i*8+row)*.11;
+  }
+  if(a.foliage)for(const side of [-1,1])for(let i=0;i<6;i++){
+    const x=side*w*.405,z=l*(.306-i*.116);
+    addMesh(group,ROCK(),green,x,surface(x,z)+.044,z,.324,.25,.448).rotation.y=i*.4;
+  }
+  mergeStatic(group);hull.add(group);
+  for(const material of [cloth,green]){
+    if(group.children.some(m=>m.material===material)){
+      skinMaterials.push(material);model.originalColors.set(material,material.color.clone());
+    }else material.dispose();
+  }
+}
+// Exterior reference metres: body length (with guards), overall length,
+// width, height to the fixed top. The last four values are art controls:
+// deck height, turret centre (+Z forward), turret width and depth factors.
+// See VEHICLE_DIMENSIONS.md for the measuring conventions and references.
+// Simulation boxes use their own coordinates and never read this table.
+const VEHICLE_PROFILES={
+  pz4f2:  [5.92, 6.63, 2.88,2.68,  1.57,-.09,.94,1.04],
+  pz4h:   [5.92, 7.02, 3.33,2.68,  1.57,-.09,.96,1.04],
+  puma:   [6.02, 6.80, 2.40,2.38,  1.61, .22,.97,1.02],
+  panther:[6.88, 8.88, 3.42,2.98,  1.78, .12,.91,1.05],
+  tigerh1:[6.316,8.45,3.705,3.00,  1.77, .12,.96,1.04],
+  tigere: [6.316,8.45,3.705,2.885, 1.78, .12,.96,1.04],
+  tiger2: [7.38,10.29, 3.76,3.09,  1.86,-.14,.95,1.12],
+  maus:   [9.034,10.085,3.67,3.63, 2.06,-1.29,.94,1.03],
+  m4a1:   [5.84, 5.84, 2.62,2.74,  1.74, .19,.89,.98],
+  m4a2:   [5.93, 5.93, 2.62,2.74,  1.74, .19,.89,.98],
+  m4a376: [6.29, 7.48, 2.68,2.97,  1.79, .19,.91,.98],
+  m24:    [5.03, 5.56, 3.00,2.46,  1.51, .05,1.07,1.02],
+  m18:    [5.28, 6.65, 2.87,2.36,  1.43, .13,1.01,1.08],
+  m36:    [5.97, 7.46, 3.05,2.72,  1.81,-.12,1.01,1.05],
+  m26:    [6.33, 8.65, 3.51,2.78,  1.63, .18,1.04,1.08],
+  t341941:[5.92, 6.68, 3.00,2.45,  1.51, .68,.89,.96],
+  t341942:[5.92, 6.68, 3.00,2.45,  1.51, .68,.87,.96],
+  t3485:  [6.10, 8.15, 3.00,2.72,  1.51, .71,.93,1.1],
+  is1:    [6.77, 8.56, 3.07,2.735, 1.5,  .31,.96,1.14],
+  is2:    [6.77, 9.83, 3.07,2.63,  1.5,  .31,.95,1.12],
+  pt76:   [6.91, 7.63, 3.14,2.26,  1.53, .78,1.01,1.03],
+  btr80a: [7.70, 7.70, 2.95,2.80,  1.96, .27,1,1],
+  bmpt:   [7.19, 7.20, 3.80,3.44,  1.77,-.15,.97,1]
+};
+
+// Width and top in sculpt coordinates, wheel count, road radius in metres,
+// end radius in sculpt coordinates, roller count and suspension layout.
+const TRACK_SHAPES={
+  pz4:[.48,1.29,8,.235,.36,4,'paired'], tiger:[.76,1.41,8,.4,.4,0,'staggered'],
+  tiger2:[.80,1.41,9,.4,.41,0,'staggered'], panther:[.66,1.22,8,.43,.36,0,'staggered'],
+  maus:[.88,1.49,12,.272,.44,6,'paired'], m4:[.50,1.19,6,.254,.35,3,'paired'],
+  m36:[.46,1.10,6,.254,.33,3,'paired'], m18:[.48,1.19,5,.324,.33,3],
+  m24:[.42,.94,5,.305,.28,3], m26:[.62,1.29,6,.33,.37,4],
+  pt76:[.38,.94,6,.335,.30,0], t34:[.61,1.29,5,.415,.36,0],
+  is:[.65,1.29,6,.32,.38,3], bmpt:[.72,1.35,6,.375,.39,3]
+};
+function addTankTracks(parent,family,w,scale,bodyLength,paint,dark,steel,rubber){
+  // Generate the running gear in real metres before the body is scaled.
+  // This keeps wheels round and the cleats tangent to them at any deck height.
+  const hull=new THREE.Group();
+  hull.scale.set(1/scale.x,1/scale.y,1/scale.z);parent.add(hull);
+  const [band,level,count,r,endRadius,rollers,layout]=TRACK_SHAPES[family];
+  const width=band*scale.x,top=level*scale.y,end=endRadius*scale.y;
+  const l=bodyLength-.035,x=((w-band)/2-.025)*scale.x,thick=.063+width*.049,pitch=thick*2.7;
+  w*=scale.x;
+  const y=thick+r,endY=top-thick-end,endZ=l/2-end-thick-.04;
+  // The straight footprint can be much shorter than the body, particularly
+  // on the long Sherman fenders. Leave enough space for the end wheels.
+  const contact=({tiger:3.605,tiger2:4.12,panther:3.92,m4:3.734,m36:3.734,m24:2.851,m18:2.959,m26:3.85})[family];
+  const dy=endY-y,minGap=r+end+.035;
+  const dz=Math.max(Math.sqrt(minGap*minGap-dy*dy),contact ? endZ-contact/2 : 0);
+  const span=endZ-dz,spacing=Math.hypot(dy,dz);
+
+  // Trace one half of the belt along the common tangents of the two outer
+  // wheels. Without return rollers the upper run rests on the large wheels.
+  const lower=Math.atan2(dy,dz)+Math.asin((r-end)/spacing);
+  const rise=y+r+thick/2-endY;
+  const upper=rollers?0:Math.asin((end+thick/2)/Math.hypot(dz,rise))-Math.atan2(rise,dz);
+  const path=[];
+  let z0=0,y0=thick/2;
+  function lineTo(z,y){
+    const length=Math.hypot(z-z0,y-y0),steps=Math.max(1,Math.round(length/pitch));
+    const angle=Math.atan2(y-y0,z-z0);
+    for(let i=0;i<steps;i++){
+      const t=(i+.5)/steps;
+      path.push([mix(z0,z,t),mix(y0,y,t),angle,length/steps]);
+    }
+    z0=z;y0=y;
+  }
+  function bend(z,y,radius,start,stop){
+    const rad=radius+thick/2;
+    lineTo(z+rad*Math.sin(start),y-rad*Math.cos(start));
+    const steps=Math.max(1,Math.round(rad*(stop-start)/pitch)),step=(stop-start)/steps;
+    for(let i=0;i<steps;i++){
+      const a=start+step*(i+.5);
+      path.push([z+rad*Math.sin(a),y-rad*Math.cos(a),a,2*rad*Math.tan(step/2)]);
+    }
+    z0=z+rad*Math.sin(stop);y0=y-rad*Math.cos(stop);
+  }
+  bend(span,y,r,0,lower);
+  bend(endZ,endY,end,lower,Math.PI+upper);
+  if(upper) lineTo(span,y+r+thick/2);
+  lineTo(0,y0);
+
+  // The dark shoe and raised cleat share one instanced draw across both tracks.
+  const links=new THREE.InstancedMesh(BOX(),steel,path.length*8);
+  const base=color('#bbb8ad'),edge=color('#ffffff');
+  let index=0;
+  for(const side of [-1,1])for(const dir of [-1,1])for(const [z,y,a,length] of path){
+    DUMMY.rotation.set(-dir*a,0,0);
+    for(const raised of [false,true]){
+      const d=(raised?.32:-.17)*thick;
+      DUMMY.position.set(side*x,y-d*Math.cos(a),dir*(z+d*Math.sin(a)));
+      DUMMY.scale.set(width*(raised?.93:1),thick*(raised?.36:.68),length*(raised?.36:1.005));
+      DUMMY.updateMatrix();
+      links.setMatrixAt(index,DUMMY.matrix);links.setColorAt(index++,raised?edge:base);
+    }
+  }
+  links.castShadow=links.receiveShadow=true;hull.add(links);
+
+  const tyre=geometry('track-tyre',()=>new THREE.CylinderGeometry(1,1,1,12));
+  const rim=geometry('track-rim',()=>{
+    const profile=[[.87,-.01],[.80,.075],[.68,.012],[.36,.012],[.19,.13]];
+    const g=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),12).toNonIndexed();
+    g.computeVertexNormals();return g;
+  });
+  const hub=geometry('track-hub',()=>new THREE.CylinderGeometry(1,1,1,8));
+  const hole=geometry('track-slot',()=>new THREE.CircleGeometry(1,6));
+  for(const side of [-1,1]){
+    const inner=w*.24,outer=x-width*.13;
+    function axle(y,z,size){
+      box(hull,dark,side*(inner+outer)/2,y,z,outer-inner,size,size);
+    }
+    function wheel(z,y,radius,shift=0,isEnd=false){
+      const depth=width*(shift?.32:.68),center=x+shift*width,face=center+depth/2;
+      axle(y+.085,z,.25);
+      if(family==='maus'&&!isEnd){
+        // Only the bottom of each wheel is visible under the long side skirt.
+        addMesh(hull,hub,rubber,side*center,y,z,radius,depth,radius).rotation.z=Math.PI/2;
+        addMesh(hull,hub,dark,side*face,y,z,radius*.79,.04,radius*.79).rotation.z=Math.PI/2;
+        return;
+      }
+      addMesh(hull,tyre,isEnd?steel:rubber,side*center,y,z,radius,depth,radius).rotation.z=Math.PI/2;
+      addMesh(hull,rim,isEnd?dark:paint,side*face,y,z,radius,radius,radius).rotation.z=-side*Math.PI/2;
+      addMesh(hull,hub,steel,side*(face+radius*.12),y,z,radius*.21,radius*.12,radius*.21).rotation.z=Math.PI/2;
+      if(isEnd||radius>.34)for(let i=0;i<6;i++){
+        const a=i*TAU/6;
+        addMesh(hull,hole,rubber,side*(face+.019*radius),y+Math.cos(a)*radius*.53,z+Math.sin(a)*radius*.53,
+          radius*.089,radius*.089,1).rotation.y=side*Math.PI/2;
       }
     }
-    for (const z of [-length / 2 + .45, length / 2 - .45]) {
-      cyl(hull, darkPaint, side * (trackX + .04), .71, z, .43, .48, 'x');
-      cyl(hull, steel, side * (trackX + .3), .71, z, .2, .1, 'x');
+    for(const z of [-endZ,endZ])wheel(z,endY,end,0,true);
+    const paired=layout==='paired',pairOffset=family==='m4'||family==='m36' ? .335 : r+.025;
+    for(let i=0;i<count;i++){
+      const mid=paired?mix(-span+pairOffset,span-pairOffset,Math.floor(i/2)/(count/2-1)):mix(-span,span,i/(count-1));
+      const z=paired?mid+(i%2?pairOffset:-pairOffset):mid;
+      wheel(z,y,r,layout==='staggered'?(i%2?.185:-.185):0);
+      if(paired&&i%2===0){
+        box(hull,dark,side*x,y+r,mid,width*.64,r*1.1,pairOffset*2.25);
+        for(const sign of [-1,1])box(hull,paint,side*(x+width*.37),y+r*.6,mid+sign*pairOffset*.65,
+          .055,r*1.4,r*.32).rotation.x=-sign*.62;
+      }
     }
-    box(hull, paint, side * trackX, 1.52, 0, trackW + .22, .1, length + .08);
-    box(hull, dirt, side * trackX, 1.43, -length / 2, trackW + .15, .36, .08);
+    for(let i=0;i<rollers;i++){
+      const z=mix(-span*.83,span*.83,i/(rollers-1)),radius=Math.min(top*.094,top/2-y);
+      axle(top-thick-radius,z,radius);
+      addMesh(hull,hub,dark,side*x,top-thick-radius,z,radius,width*.63,radius).rotation.z=Math.PI/2;
+    }
   }
-  const hullHeight = gunGeometry.turretBaseY - .02;
-  const upperW = sherman ? width * .65 : tiger2 ? width * .69 : tiger ? width * .82 : panzer ? width * .73 : width * .69;
-  addMesh(hull, slopedHull(width * .81, length * .94, .77, hullHeight, upperW, length * (tiger2 ? .73 : pershing ? .8 : sherman ? .69 : tiger ? .9 : .73)), paint, 0, 0, 0);
-  if (name === 'm4a1') addMesh(hull, BALL(), paint, 0, 1.26, length * .1, width * .365, .89, length * .36);
-  box(hull, darkPaint, 0, .82, 0, width * .63, .28, length * .78);
-  box(hull, paint, 0, hullHeight + .045, -length * .28, upperW * .89, .08, length * .25);
-  for (let i = 0; i < 8; i++) box(hull, steel, (i - 3.5) * upperW / 12, hullHeight + .095, -length * .32, .075, .03, length * .18);
-  for (const x of [-upperW * .31, upperW * .31]) {
-    cyl(hull, darkPaint, x, hullHeight + .04, length * .16, .32, .06);
-    cyl(hull, paint, x, hullHeight + .08, length * .16, .29, .04);
-    box(hull, glass, x, hullHeight + .12, length * .27, .24, .08, .12);
-    const lamp = cyl(hull, darkPaint, x * 1.28, hullHeight * .8, length * .43, .13, .12, 'z');
-    cyl(hull, light, lamp.position.x, lamp.position.y, lamp.position.z + .07, .105, .015, 'z');
-    const tow = addMesh(hull, geometry('tow', () => new THREE.TorusGeometry(.13, .035, 5, 9)), steel, x, .95, length * .47);
-    tow.rotation.x = .2;
+}
+// Wheel arches and tyres stay separate from the shell so the steering and
+// rolling transforms can still be animated independently in battle.
+function addTankWheels(hull,id,w,l,h,{paint,dark,steel,rubber,glass}){
+  const btr=id==='btr80a',r=btr?.62:.49,x=btr?1.22:.98,depth=btr?.41:.33,top=r*2+.09;
+  const axles=btr?[-2.65,-1.25,1.25,2.65]:[-2.05,-.7,.7,2.05],wheels=[];
+  tankShell(hull,dark,[plate(.43,x-depth*.67,-l*.4,l*.4,.26),plate(top,x-depth*.48,-l*.49,l*.49,.3)]);
+  tankShell(hull,paint,[plate(top-.08,w*.43,-l*.49,l*.49,.18,.32),
+    plate(top+.1,w*.49,-l*.475,l*.46,.2,.4),plate(h-.04,w*(btr?.38:.34),-l*.405,l*.3,.17,.25)]);
+  for(const s of [-1,1]){
+    for(const [i,z] of axles.entries()){
+      const root=new THREE.Group(),spin=new THREE.Group();
+      root.position.set(s*x,r+.0225,z);root.add(spin);
+      tankCylinder(spin,rubber,0,0,0,r,depth,'x',r,16);
+      for(let j=0;j<18;j++){
+        const a=j*TAU/18;
+        box(spin,rubber,0,Math.cos(a)*r,Math.sin(a)*r,depth+.025,.045,.095).rotation.x=a;
+      }
+      tankCylinder(spin,paint,s*depth*.51,0,0,r*.62,.07,'x',r*.62,12);
+      tankCylinder(spin,steel,s*(depth*.5+.04),0,0,r*.43,.02,'x');
+      tankCylinder(spin,paint,s*(depth*.5+.07),0,0,r*.24,.08,'x');
+      for(let j=0;j<6;j++){
+        const a=j*TAU/6;
+        box(spin,paint,s*(depth*.5+.055),Math.cos(a)*r*.35,Math.sin(a)*r*.35,.035,.045,.045);
+      }
+      finishTankPart(spin,paint,2,0);
+      wheels.push({root,spin,front:i>=2,radius:r+.0225});
+      tankCylinder(hull,steel,s*x*.79,r,z,.1,x*.5,'x');
+      box(hull,paint,s*x,top,z,depth+.1,.085,r*2.15);
+    }
+    if(btr){
+      box(hull,dark,s*1.35,1.24,0,.12,.87,.94);
+      box(hull,paint,s*1.405,1.25,0,.055,.78,.85);
+      box(hull,steel,s*1.45,1.44,.27,.055,.055,.21);
+      box(hull,glass,s*.48,1.69,2.97,.74,.075,.49).rotation.x=.409;
+      box(hull,paint,s*.48,1.813,2.72,.8,.07,.29).rotation.x=.37;
+      for(const z of [-2.16,-1.37,-.63,.65,1.37,2.12]){
+        tankCylinder(hull,dark,s*1.319,1.61,z,.1,.132,'x');
+        tankCylinder(hull,glass,s*1.397,1.61,z,.061,.031,'x');
+      }
+      tankCylinder(hull,steel,s*1.144,1.946,-2.14,.097,1.691,'z');
+      for(const z of [-2.75,-1.532])box(hull,dark,s*1.117,1.888,z,.234,.169,.081);
+    }else{
+      for(const z of [-1.4,1.4]){
+        box(hull,dark,s*1.1,1.17,z,.22,.28,1.37);
+        box(hull,paint,s*1.21,1.17,z,.04,.22,1.26);
+        box(hull,steel,s*1.235,1.2,z,.05,.08,.14);
+      }
+      box(hull,dark,s*.32,1.515,2.454,.49,.11,.271).rotation.x=.436;
+      box(hull,glass,s*.32,1.56,2.498,.398,.051,.157).rotation.x=.436;
+    }
+    tankCylinder(hull,steel,s*.729,top+.154,l*.424,.116,.131,'z');
+    tankCylinder(hull,glass,s*.729,top+.154,l*.435,.091,.022,'z');
   }
-  // Weld seams, towing cable, tools, rear stowage and spare links provide scale.
-  for (const side of [-1, 1]) {
-    cyl(hull, steel, side * upperW * .48, hullHeight + .055, -length * .1, .025, length * .36, 'z');
-    cyl(hull, dirt, side * upperW * .48, hullHeight + .14, -length * .27, .045, 1.1, 'z');
-    box(hull, steel, side * upperW * .48, hullHeight + .17, -length * .37, .17, .06, .31);
-    box(hull, darkPaint, side * upperW * .42, hullHeight + .2, -length * .38, .42, .37, .52);
-    cyl(hull, steel, side * upperW * .36, hullHeight * .7, -length * .47, .16, tiger ? .82 : .43);
-    for (let j = 0; j < 4; j++) box(hull, steel, side * .3, hullHeight * .74 + j * .14, length * .415 + j * .04, .43, .11, .17);
-  }
-  if (panzer && !name.includes('f2')) {
-    for (const side of [-1, 1]) for (let i = 0; i < 5; i++) box(hull, paint, side * (width / 2 + .16), 1.33, (i - 2) * 1.05, .055, 1.02, 1);
-  }
-  if (tiger) for (const side of [-1, 1]) for (let i = 0; i < 3; i++) box(hull, darkPaint, side * (width * .42), 1.65, (i - 1) * 1.8, .22, .22, 1.7);
+  if(!btr)box(hull,dark,0,1.245,l*.454,1.487,.067,.175).rotation.x=.552;
+  return wheels;
+}
 
-  turret.position.set(0, gunGeometry.turretBaseY, gunGeometry.turretOffsetZ);
-  cyl(turret, steel, 0, .07, 0, upperW * .46, .15);
-  if (tiger2) {
-    addMesh(turret, slopedHull(2.85, 3.35, .08, 1.25, 2.2, 2.65), paint, 0, 0, -.12);
-    box(turret, paint, 0, .57, -1.45, 2.12, .87, .54);
-    for (const side of [-1, 1]) for (let i = 0; i < 5; i++) box(turret, steel, side * 1.26, .67, -.75 + i * .3, .14, .48, .25);
-  } else if (name === 'm4a376') {
-    // Larger T23 turret with a long rear bustle for the 76 mm Sherman.
-    addMesh(turret,slopedHull(2.45,3.15,.08,1.3,2.05,2.8),paint,0,0,-.22);
-    const shoulder=cyl(turret,paint,0,.62,.65,.61,2.15,'x');shoulder.scale.z=.75;
-    box(turret,darkPaint,0,.65,-1.85,1.65,.5,.22);
-  } else if (sherman || is || t3485 || pershing) {
-    // Cast armor has a broad vertical shoulder and a flattened roof, not a sphere.
-    const profile=[[.72,.08],[.96,.23],[1,.55],[.91,.94],[.68,1.22],[.45,1.29],[0,1.29]];
-    const castGeo=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),24);
-    addMesh(turret,castGeo,paint,0,0,-.05,pershing?1.3:sherman?1.12:t3485?1.16:1.24,is?1.08:1,pershing?1.52:sherman?1.29:1.48);
-    const bustle=addMesh(turret,slopedHull(sherman?1.55:1.6,1.12,.25,1.1,sherman?1.25:1.3,.9),paint,0,0,-.92);
-    bustle.rotation.y=0;
-    if(is||t3485){for(const side of [-1,1]){
-      // Cast turret lifting eyes and handrails follow its rounded shoulders.
-      cyl(turret,steel,side*1.08,.72,-.25,.026,1.12,'z');
-      for(const z of [-.78,.28])cyl(turret,steel,side*1.04,.65,z,.028,.18);
-    }}
-  } else if (tiger) {
-    cyl(turret, paint, 0, .61, -.08, 1.29, 1.08);
-    box(turret, paint, 0, .58, -1.1, 1.82, .81, .74);
-    box(turret, paint, 0, .58, 1.02, 1.8, .76, .47);
-  } else if (name === 't341942') {
-    // Hexagonal turret and twin roof hatches distinguish the later T-34/76.
-    const hex=new THREE.CylinderGeometry(1.02,1.24,1.06,6);
-    const shell=addMesh(turret,hex,paint,0,.61,-.1,1,1,1.25);
-    shell.rotation.y=Math.PI/6;
-  } else {
-    const tw = panzer ? 2.05 : name.includes('1942') ? 2.16 : 1.96;
-    addMesh(turret, slopedHull(tw, panzer ? 2.4 : 2.75, .08, 1.08, tw * .74, panzer ? 1.89 : 2.05), paint, 0, 0, -.05);
-    box(turret, paint, 0, .47, -1.13, tw * .64, .55, .4);
+// Half-width of the upper hull at the track line and deck, followed by
+// the rear and front edges of the deck, all as fractions of the envelope.
+const HULL_SHAPES={
+  pz4:[.427,.408,-.423,.291], tiger:[.478,.466,-.445,.315],
+  tiger2:[.482,.361,-.423,.292], panther:[.48,.348,-.431,.246],
+  m4:[.436,.407,-.407,.259], m18:[.446,.35,-.405,.271],
+  m24:[.462,.407,-.39,.277], m26:[.444,.386,-.414,.265], m36:[.475,.326,-.407,.26],
+  t34:[.47,.323,-.371,.232], is:[.454,.364,-.403,.27],
+  maus:[.481,.468,-.448,.347], pt76:[.473,.427,-.405,.225]
+};
+
+function buildTrackedHull(hull,id,family,w,l,h,materials){
+  const {paint,dark,steel,rubber,glass,light,cloth}=materials;
+  const [width,top]=TRACK_SHAPES[family],x=(w-width)/2-.025;
+  const [hip,shoulder,back,bow]=HULL_SHAPES[family];
+  const half=w*shoulder,rear=l*back,front=l*bow,deck=h-.035,inside=x-width*.44;
+  const stepped=family==='pz4'||family==='tiger',sherman=family==='m4',cast=id==='m4a1',maus=id==='maus';
+  const nation=getTank(id).nation;
+  const soviet=family==='t34'||family==='is',prow=l*.478,waist=top+.045;
+  const nose=stepped?top-.21:sherman?top-.25:top-.11;
+  // The tub sits between the belts. The nose projects in front of the
+  // superstructure, particularly on the stepped German hulls.
+  tankShell(hull,dark,[plate(.4,inside-.09,-l*.385,l*.37,.09),
+    plate(nose,inside,-l*.458,prow,.09),plate(waist,inside,-l*.45,stepped?front+.12:prow-.09,.07)]);
+  if(sherman||id==='m36'){
+    const cover=tankCylinder(hull,paint,0,.845,l*.416,.397,inside*2,'x',.397,12);
+    cover.scale.z=.43;
+    for(const s of [-1,1])tankCylinder(hull,dark,s*inside*.67,.845,l*.416,.427,.054,'x').scale.z=.456;
   }
-  const gunY = gunGeometry.gunY, mantletZ = gunGeometry.mantletZ;
-  const gun = new THREE.Group();
-  if (sherman || is || pershing) {
-    const mantlet = cyl(gun, paint, 0, gunY, mantletZ, is2 ? .46 : .39, pershing ? 1.14 : .92, 'x');
-    mantlet.scale.z *= 1.1;
-  }
-  else box(gun, paint, 0, gunY, mantletZ, tiger ? 1.15 : .87, .65, .46);
-  cyl(gun,steel,.35,gunY,mantletZ+.4,.038,.8,'z');
-  cyl(gun,rubber,.35,gunY,mantletZ+.805,.023,.012,'z');
-  const gunLength = gunGeometry.barrelLength;
-  cyl(gun, darkPaint, 0, gunY, mantletZ + .25, .23, .75, 'z');
-  cyl(gun, paint, 0, gunY, mantletZ + gunLength / 2, is2 ? .18 : .135, gunLength, 'z', is2 ? .135 : .10);
-  const muzzleZ = mantletZ + gunLength;
-  if (tiger || panzer || is2 || pershing) {
-    cyl(gun, darkPaint, 0, gunY, muzzleZ, .19, .4, 'z');
-    box(gun, steel, 0, gunY, muzzleZ + .04, .4, .2, .1);
-    cyl(gun, rubber, 0, gunY, muzzleZ + .207, .097, .008, 'z');
-  } else {
-    cyl(gun, steel, 0, gunY, muzzleZ, .12, .15, 'z');
-    cyl(gun, rubber, 0, gunY, muzzleZ + .081, .085, .006, 'z');
-  }
-  const cupolaX = tiger || panzer ? -.53 : sherman ? -.45 : .45, roofY = sherman || is ? 1.2 : 1.08;
-  if(name==='t341941'||name==='t341942'){
-    if(name==='t341941')box(turret,paint,0,roofY+.06,-.25,1.18,.12,.85);
-    else for(const side of [-1,1])cyl(turret,paint,side*.48,roofY+.08,-.25,.36,.12);
+  if(stepped){
+    tankShell(hull,paint,[plate(nose-.13,inside,-l*.45,prow,.06),plate(waist+.04,inside,-l*.45,front+.16,.06)]);
+    tankShell(hull,paint,[plate(waist,w*hip,-l*.45,front+.075,.065),
+      plate(deck-.045,half+.03,rear,front,.07),plate(deck,half,rear+.035,front-.035,.06)]);
+    box(hull,dark,-.51,deck-.22,front+.062,.48,.19,.085);
+    box(hull,glass,-.51,deck-.21,front+.11,.36,.065,.028);
+    tankCylinder(hull,dark,.66,deck-.245,front+.043,.175,.1,'z',.128);
+    tankCylinder(hull,rubber,.66,deck-.245,front+.107,.067,.04,'z');
+  }else if(cast){
+    // Rounded M4A1 shoulders transition into a narrow flat roof.
+    tankShell(hull,paint,[plate(1.05,inside,-l*.45,prow-.02,.13),
+      plate(waist+.02,w*hip,-l*.452,prow-.19,.18,.3),
+      plate(deck-.32,w*hip,-l*.438,front+.38,.24,.46),
+      plate(deck-.11,half-.075,rear-.07,front+.16,.3,.43),
+      plate(deck,half-.21,rear,front,.31,.405)]);
   }else{
-  cyl(turret, darkPaint, cupolaX, roofY + .06, -.42, .4, .16);
-  cyl(turret, paint, cupolaX, roofY + .2, -.42, .34, tiger || panzer ? .3 : .15);
-  cyl(turret, darkPaint, cupolaX, roofY + .37, -.42, .35, .06);
-  for (let i = 0; i < 6; i++) {
-    const a = i / 6 * TAU;
-    box(turret, glass, cupolaX + Math.sin(a) * .34, roofY + .22, -.42 + Math.cos(a) * .34, .15, .09, .1).rotation.y = a;
+    const cut=family==='is'?.425:soviet?.23:.1;
+    tankShell(hull,paint,[plate(nose,inside,-l*.458,prow,.07),
+      plate(waist,w*hip,-l*.46,prow-(prow-front)*(waist-nose)/(deck-nose),.1,cut),
+      plate(deck-.05,half+.038,rear-.04,front+.065,.1,cut),
+      plate(deck,half,rear,front,.095,cut)]);
   }
-  cyl(turret, paint, -.6 * Math.sign(cupolaX), roofY + .02, -.15, .32, .07);
-  box(turret, steel, -.6 * Math.sign(cupolaX), roofY + .1, -.15, .16, .05, .035);
+  for(const s of [-1,1]){
+    const fender=top+.077;
+    box(hull,paint,s*x,fender,0,width+.14,.072,l*.892);
+    for(const end of [-1,1]){
+      box(hull,paint,s*x,fender-.065,end*l*.468,width+.135,.07,l*.055).rotation.x=end*.43;
+      box(hull,rubber,s*x,fender-.21,end*l*.491,width+.04,.19,.047).rotation.x=-end*.15;
+    }
+    // Rolled outer lip and separate panels where the sides are skirted.
+    box(hull,dark,s*(w/2+.033),fender-.02,0,.045,.085,l*.893);
+    if(id==='pz4h'||id==='panther'||id==='tiger2'||maus){
+      const high=id==='pz4h'||maus,n=maus?4:6,step=l*.882/n;
+      for(let i=0;i<n;i++){
+        const z=step*(i-(n-1)/2),sy=maus?1.42:high?1.04:.46;
+        const y=maus?1.385:high?1.19:top-.09;
+        // The H has the same body as the F2, with extra width at the skirts.
+        const out=id==='pz4h'?.193:0;
+        box(hull,paint,s*(w*.5+.068+out),y,z,.065,sy,step-.024).rotation.z=s*(high?0:.095);
+        for(const offset of [-.32,.32])box(hull,steel,s*(w*.5+.105+out),y+sy*.38,z+step*offset,.04,.066,.059);
+        if(high)box(hull,dark,s*(w*.46+out/2),y+sy*.36,z,w*.115+out,.065,.097);
+      }
+    }else{
+      for(let j=-2;j<=2;j++)box(hull,dark,s*x,fender+.04,j*l*.156,width+.13,.015,.029);
+    }
+    // Small lamps in metal housings on the front mudguards.
+    if(id!=='tigere'||s<0){
+      const lx=s*(x+.035),lz=l*.396;
+      box(hull,dark,lx,fender+.103,lz,.103,.155,.112);
+      tankCylinder(hull,dark,lx,fender+.189,lz,.118,.165,'z',.132);
+      tankCylinder(hull,light,lx,fender+.189,lz+.086,.097,.016,'z');
+      box(hull,steel,lx,fender+.242,lz+.1,.213,.052,.045);
+    }
+    const tow=addMesh(hull,geometry('tank-eye',()=>new THREE.TorusGeometry(.098,.031,4,8)),steel,s*inside*.77,nose-.114,prow-.035);
+    tow.rotation.x=.25;
+    box(hull,dark,s*inside*.77,nose-.06,prow-.092,.097,.141,.182);
+    if(id==='m4a2')box(hull,paint,s*(half+.085),deck-.434,.12,.081,.48,1.21);
+    if(nation==='de'&&!maus){
+      // Cable and tool mounts along the outer edges of the engine deck.
+      const toolX=s*(half-.125),z=-l*.121;
+      tankCylinder(hull,steel,toolX,deck+.057,z,.029,l*.459,'z',.029,6);
+      tankCylinder(hull,cloth,toolX-s*.124,deck+.068,z+.048,.044,1.337,'z',.044,8);
+      box(hull,steel,toolX-s*.124,deck+.066,z-.669,.167,.063,.272);
+      for(const dz of [-.403,.496])box(hull,dark,toolX-s*.072,deck+.078,z+dz,.286,.106,.056);
+    }
+    if(id==='pt76'){
+      tankCylinder(hull,dark,s*.64,.82,-l*.45,.208,.31,'z');
+      tankCylinder(hull,rubber,s*.64,.82,-l*.477,.149,.036,'z');
+    }
+    if(soviet){
+      const tx=s*(x+.025);
+      // Strapped cans on low cradles, clear of the rotating turret.
+      for(const z of (id==='t341941'?[-1.88]:[-1.93,-.9])){
+        box(hull,dark,tx,fender+.108,z,.31,.16,.78);
+        tankCylinder(hull,paint,tx,fender+.349,z,.235,.935,'z',.235,12);
+        for(const dz of [-.314,.314])tankCylinder(hull,steel,tx,fender+.349,z+dz,.247,.043,'z',.247,12);
+        tankCylinder(hull,dark,tx,fender+.585,z-.18,.055,.037);
+      }
+    }else if(!maus&&id!=='pz4h'){
+      // Long tool box on one sill, a strapped wooden jack block on the other.
+      const z=-l*.27,sz=s>0?1.17:.66;
+      box(hull,dark,s*x,fender+.168,z,.37,.277,sz);
+      box(hull,s>0?paint:cloth,s*x,fender+.286,z,.4,.092,sz+.031);
+      for(const dz of [-.29,.29])box(hull,steel,s*(x+.19),fender+.193,z+sz*dz,.033,.24,.052);
+    }
   }
-  if(name==='tigere'){
-    // Late low-profile commander's cupola, spare track links and single lamp.
-    for(const part of turret.children)if(part.position.x===cupolaX&&part.position.y>roofY)part.position.y=roofY+(part.position.y-roofY)*.55;
-    for(const side of [-1,1])for(let i=0;i<5;i++)box(turret,steel,side*1.32,.65,-.7+i*.28,.12,.5,.23);
-    cyl(hull,light,0,hullHeight*.8,length*.46,.14,.12,'z');
+  // Lay equipment along the slope between the nose and the forward roof edge.
+  const lower=stepped?[nose-.13,prow]:cast?[waist+.02,prow-.19]:[nose,prow];
+  const upper=stepped?[waist+.04,front+.16]:cast?[deck-.32,front+.38]:[deck,front];
+  const angle=Math.atan2(upper[0]-lower[0],lower[1]-upper[1]);
+  function onSlope(x,t){
+    const panel=new THREE.Group();
+    panel.position.set(x,mix(lower[0],upper[0],t),mix(lower[1],upper[1],t));
+    panel.rotation.x=angle;hull.add(panel);return panel;
   }
-  if(name==='tigerh1')for(const side of [-1,1]){
-    cyl(hull,darkPaint,side*.95,hullHeight+.12,-length*.47,.24,.9);
-    cyl(hull,steel,side*.95,hullHeight+.5,-length*.38,.08,.75,'z');
+  if(id==='pt76')box(onSlope(0,.54),dark,0,.026,0,w*.69,.059,.67);
+  if(nation==='de'||soviet){
+    const rack=onSlope(0,stepped?.508:.227),count=maus?10:8;
+    for(let i=0;i<count;i++){
+      const x=(i-(count-1)*.5)*.177;
+      box(rack,steel,x,.056,0,.159,.087,.359);
+      box(rack,dark,x,.114,0,.074,.039,.334);
+    }
+    for(const z of [-.142,.142])box(rack,rubber,0,.137,z,count*.18,.042,.04);
+    for(const s of [-1,1])box(rack,dark,s*(count*.09+.023),.063,0,.067,.162,.443);
   }
-  if(name==='pz4h'){
-    for(const side of [-1,1])box(turret,paint,side*1.24,.65,-.3,.07,1.05,2.35);
-    box(turret,paint,0,.65,-1.5,2.55,1.05,.07);
-    box(hull,paint,0,1.28,length*.44,upperW,.55,.15);
+  if(nation==='us'){
+    const board=onSlope(0,.499);
+    const star=badge(board,markTexture('us'),0,.036,0,cast?.48:.625,cast?.48:.625);
+    star.rotation.x=-Math.PI/2;
+    for(const s of [-1,1]){
+      box(board,dark,s*.767,.057,0,.046,.069,.334);
+      for(const z of [-.133,.133])box(board,steel,s*.767,.079,z,.104,.148,.047);
+    }
   }
-  if(name==='m4a2')for(const side of [-1,1]){
-    box(hull,paint,side*width*.405,1.58,.25,.08,.65,1.4);
-    box(turret,paint,side*1.08,.58,.45,.12,.6,.7);
+  if(!stepped&&!maus&&id!=='pt76'){
+    const socket=onSlope(.63,.775);
+    tankCylinder(socket,dark,0,.046,0,.156,.13,'y',.109);
+    tankCylinder(socket,rubber,0,.116,0,.058,.021);
   }
-  if(name==='t3485'||is)for(const side of [-1,1])for(let i=0;i<2;i++){
-    cyl(hull,paint,side*width*.4,hullHeight+.12,-length*.25+i*.95,.25,.82,'z');
+  if(soviet){
+    const hatch=onSlope(family==='is'?0:-.51,.695);
+    box(hatch,dark,0,0,0,.69,.072,.63);box(hatch,paint,0,.053,0,.62,.062,.56);
+    for(const dx of [-.16,.16])box(hatch,glass,dx,.115,.15,.166,.07,.107);
   }
-  cyl(turret, steel, -.81, roofY + .9, -.78, .012, 1.8);
-  cyl(turret, darkPaint, -.81, roofY + .09, -.78, .065, .18);
-  if (sherman || pershing || is2) {
-    cyl(turret, steel, .55, roofY + .25, -.42, .055, .5);
-    box(turret, steel, .55, roofY + .5, -.17, .13, .15, .56);
-    cyl(turret, steel, .55, roofY + .5, .31, .035, .68, 'z');
-    box(turret, darkPaint, .69, roofY + .46, -.1, .2, .2, .24);
+  addTankDeck(hull,id,w,l,deck,half,rear,front,materials);
+}
+
+function addTankDeck(hull,id,w,l,deck,half,rear,front,{paint,dark,steel,rubber,glass,cloth}){
+  const maus=id==='maus',german=getTank(id).nation==='de',tiger=id==='tigerh1'||id==='tigere';
+  const us=getTank(id).nation==='us',soviet=id.startsWith('t34')||id.startsWith('is');
+  const deckZ=maus?1.713:rear+.637,span=half*(id==='m4a1'?.69:.79);
+  box(hull,dark,0,deck+.018,deckZ,span*2,.056,1.017);
+  for(const s of [-1,1]){
+    const x=s*span*.541;
+    box(hull,rubber,x,deck+.056,deckZ,span*.827,.036,.87);
+    for(let i=-3;i<=3;i++)box(hull,dark,x,deck+.078,deckZ+i*.12,span*.772,.044,.069).rotation.x=.17;
+    if(tiger||id==='panther'||id==='tiger2'){
+      tankCylinder(hull,steel,x,deck+.096,deckZ,.314,.055,'y',.314,12);
+      for(let i=0;i<5;i++)box(hull,dark,x,deck+.136,deckZ,.05,.034,.56).rotation.y=i*Math.PI/5;
+      tankCylinder(hull,paint,x,deck+.152,deckZ,.088,.035);
+    }
+    if(!id.startsWith('t34')&&!id.startsWith('is')&&id!=='pt76'){
+      const x=s*half*.54,z=front-.284;
+      tankCylinder(hull,dark,x,deck+.022,z,.263,.066);
+      tankCylinder(hull,paint,x,deck+.066,z,.234,.046);
+      box(hull,dark,x,deck+.139,z+.108,.213,.097,.115);
+      box(hull,glass,x,deck+.145,z+.173,.173,.066,.027);
+    }
+    const ex=s*(tiger?.57:span*.72),ez=-l*.463;
+    if(!maus&&id!=='pt76'){
+      box(hull,dark,ex,deck-.489,ez+.236,.347,.348,.572);
+      box(hull,steel,ex,deck-.439,ez-.022,.311,.277,.073);
+    }
+    if(german&&!id.startsWith('pz')&&!maus){
+      box(hull,dark,ex,deck-.58,ez,.368,.414,.261);
+      tankCylinder(hull,steel,ex,deck-.238,ez,.097,.746);
+      tankCylinder(hull,rubber,ex,deck+.141,ez,.072,.013);
+      tankCylinder(hull,dark,ex,deck-.31,ez,.174,.519);
+      if(id==='tigerh1'){
+        tankCylinder(hull,dark,s*1.168,deck-.098,ez,.213,.937);
+        tankCylinder(hull,steel,s*1.168,deck+.25,rear+.167,.078,.782,'z');
+      }
+    }else if(!maus&&id!=='pt76'){
+      tankCylinder(hull,steel,ex,deck-.483,ez,.112,.419,'z');
+      tankCylinder(hull,rubber,ex,deck-.483,ez-.213,.08,.02,'z');
+    }
+    // Rear reflectors are deliberately muted in daylight.
+    box(hull,steel,s*half*.85,deck-.19,rear-.041,.187,.142,.381);
+    box(hull,cloth,s*half*.85,deck-.19,rear-.24,.122,.075,.026);
   }
-  for (const side of [-1, 1]) {
-    badge(turret, markTexture(data.nation), side * (tiger ? 1.3 : sherman ? 1.115 : 1.06), .56, .05, .5, .5, side * Math.PI / 2);
-    badge(turret, numberTexture(data.nation), side * (tiger ? 1.3 : sherman ? 1.12 : 1.06), .57, -.55, .68, .4, side * Math.PI / 2);
+  if(us||soviet){
+    const z=-l*.471,y=deck-(soviet?.692:.708);
+    tankCylinder(hull,cloth,0,y,z,.127,w*.698,'x');
+    for(const s of [-1,1]){
+      tankCylinder(hull,dark,s*w*.207,y,z,.141,.073,'x');
+      box(hull,steel,s*w*.207,y-.024,z+.109,.076,.139,.331);
+    }
   }
-  // X-ray internals are built from tankLayout on first use (see setXray).
-  internals.visible = false;
-  addArmorDetails(hull,turret,paint,steel,dirt,width,length,hullHeight,data.nation);
-  mergeStatic(hull); mergeStatic(turret); mergeStatic(gun);
-  for (const mesh of gun.children) mesh.geometry.translate(0, -gunY, -mantletZ);
-  gun.position.set(0, gunY, mantletZ); turret.add(gun);
-  const originalColors = new Map(skinMaterials.map(m => [m, m.color.clone()]));
-  const model = { group: ground, hull, turret, internals, skinMaterials, originalColors, width, length, height: hullHeight + roofY + .4, muzzleZ, gunY, turretBaseY: gunGeometry.turretBaseY, turretOffsetZ: gunGeometry.turretOffsetZ, dead: false, xray: false, barrels: [gun], barrelBaseZ: [mantletZ], recoil: [0] };
+  if(maus){
+    for(const s of [-1,1])for(let i=0;i<5;i++)
+      box(hull,dark,s*1.193,deck+.022,-3.381+i*.091,.789,.043,.044);
+  }
+  if(id.startsWith('pz')||maus){
+    const y=maus?deck-.623:.983,z=-l*.477;
+    tankCylinder(hull,maus?paint:steel,0,y,z,maus?.375:.192,w*.515,'x',maus?.375:.192,12);
+    for(const s of [-1,1])tankCylinder(hull,dark,s*w*.184,y,z,maus?.391:.211,.059,'x',maus?.391:.211,12);
+  }
+}
+
+function turretHatch(turret,x,y,z,r,raised,{paint,dark,steel,glass}){
+  tankCylinder(turret,dark,x,y+.015,z,r*1.09,.072,'y',r,12);
+  if(raised){
+    tankCylinder(turret,paint,x,y+raised*.51,z,r,raised,'y',r*.93,12);
+    for(let i=0;i<8;i++){
+      const a=i*TAU/8;
+      box(turret,glass,x+Math.sin(a)*r*.957,y+raised*.643,z+Math.cos(a)*r*.957,r*.476,.078,.044).rotation.y=a;
+    }
+  }
+  const cap=y+raised;
+  tankCylinder(turret,dark,x,cap+.044,z,r*1.007,.043,'y',r,12);
+  tankCylinder(turret,paint,x,cap+.079,z,r*.978,.047,'y',r*.892,12);
+  box(turret,steel,x,cap+.138,z+.041,.166,.037,.04);
+  box(turret,dark,x,cap+.073,z-r*.877,.19,.083,.086);
+}
+
+// Plan views for the cast shapes. The rear bustle stays full-width on
+// the later American turrets, while the IS tapers to a rounded tail.
+function castTurret(turret,paint,id,roof,front){
+  const [radius,rear,tail,chin]={
+    m4a1:[1.133,1.42,.51,.55],m4a2:[1.133,1.42,.51,.55],m4a376:[1.21,1.785,.68,.59],
+    m26:[1.292,1.695,.62,.65],m24:[.91,1.213,.59,.56],
+    t3485:[1.218,1.665,.49,.426],is1:[1.27,1.37,.32,.49],is2:[1.306,1.54,.35,.517]
+  }[id];
+  const ring=(y,scale,back,nose)=>{
+    const x=radius*scale,z=-rear*back,f=front*nose;
+    return outline(y,[z,x*tail],[z*.908,x*(tail+.176)],[z*.582,x*.937],[z*.15,x],
+      [f*.382,x*.965],[f*.81,x*.754],[f,x*chin]);
+  };
+  return tankShell(turret,paint,[
+    ring(.061,.825,.779,.848),ring(roof*.286,.99,.946,.997),
+    ring(roof*.566,1,1,1.026),ring(roof*.813,.936,.975,.945),
+    ring(roof*.956,.816,.869,.824),ring(roof,.722,.798,.729)
+  ]);
+}
+
+// Ring heights exclude the cupola. Each family has its own outline and
+// roof treatment, while all animation anchors come from the game model.
+function buildTankTurret(turret,id,family,geo,materials){
+  const {paint,dark,steel,rubber,glass,cloth}=materials;
+  const {nation}=getTank(id),soviet=nation==='ussr',american=nation==='us';
+  const open=id==='m18'||id==='m36',tiger=family==='tiger',panzer=family==='pz4';
+  const roof=({pz4:1.04,tiger:1.093,tiger2:1.177,panther:.969,puma:.668,maus:1.612,
+    m4:1.135,m18:.957,m24:.731,m26:1.084,m36:.878,t34:.992,pt76:.621,is:1.151,btr80a:.673})[family]
+    +(id==='m4a376'?.131:id==='t3485'?.139:0);
+  const front=geo.mantletZ,baseRadius=id==='maus'?1.42:id==='btr80a'?.57:id==='puma'?.704:id==='m24'?.795:panzer?.899:tiger?1.224:1.026;
+  tankCylinder(turret,steel,0,.033,0,baseRadius,.148,'y',baseRadius,16);
+  tankCylinder(turret,dark,0,.101,0,baseRadius*.961,.085,'y',baseRadius,16);
+  let shell;
+  if(panzer||id==='puma'){
+    const puma=id==='puma',x=puma?.84:1.072,rear=puma?-.99:-1.177;
+    shell=tankShell(turret,paint,[plate(.091,x*.937,rear+.135,front-.069,.229,.325),
+      plate(.214,x,rear,front,.291,.394),plate(roof-.047,x*.807,rear+.135,front-.076,.229,.27),
+      plate(roof,x*.763,rear+.182,front-.117,.205,.251)]);
+    if(panzer){
+      box(turret,dark,0,.596,-1.198,1.31,.602,.43);
+      box(turret,paint,0,.897,-1.21,1.385,.081,.498);
+      for(const s of [-1,1])box(turret,steel,s*.422,.794,-1.421,.079,.157,.066);
+      if(id==='pz4h'){
+        // Three-sided screen around the turret, with a visible gap at the roof.
+        const skirt=(y,x)=>outline(y,[-x-.3,x-.399],[-1.191,x],[.496,x],[.927,x-.392]);
+        const bottom=skirt(.16,1.294),top=skirt(1.054,1.254);
+        const inside=skirt(1.054,1.206),foot=skirt(.16,1.238);
+        shell=tankShell(turret,paint,[bottom,top,inside,foot,bottom],false,true);
+        for(const s of [-1,1])for(const z of [-1.017,.409]){
+          box(turret,dark,s*1.05,.857,z,.391,.055,.064);
+          box(turret,dark,s*1.287,.598,z,.03,.87,.027).rotation.z=s*.045;
+        }
+      }
+    }
+  }else if(tiger){
+    const ring=(y,x,z)=>outline(y,[-1.28+z,x*.275],[-1.115+z,x*.596],[-.784+z,x*.84],
+      [-.326,x*.982],[.109,x],[.686,x*.905],[1.128-z,x*.724]);
+    shell=tankShell(turret,paint,[ring(.092,1.223,.049),ring(.169,1.296,0),
+      ring(roof-.063,1.296,0),ring(roof,1.227,.061)]);
+    tankShell(turret,paint,[plate(.296,1.013,-1.67,-.882,.209),plate(.91,1.074,-1.659,-.908,.175)]);
+    box(turret,dark,0,.926,-1.39,1.872,.068,.546);
+    for(const s of [-1,1]){
+      box(turret,steel,s*.516,.787,-1.674,.097,.238,.067);
+      if(id==='tigere')for(let j=0;j<3;j++){
+        box(turret,steel,s*(1.134-j*.097),.566,-.741-j*.161,.134,.457,.159).rotation.y=-s*.56;
+      }
+    }
+  }else if(id==='panther'||id==='tiger2'){
+    const king=id==='tiger2',x=king?1.419:1.162,rear=king?-1.875:-1.496;
+    shell=tankShell(turret,paint,[plate(.079,x*.945,rear+.124,front-.04,.218,.299),
+      plate(.199,x,rear,front,.247,.304),plate(roof-.066,x*.776,rear+.095,front-.127,.154,.206),
+      plate(roof,x*.706,rear+.166,front-.182,.129,.168)]);
+    tankCylinder(turret,dark,0,.583,rear+.011,.328,.14,'z');
+    tankCylinder(turret,paint,0,.583,rear-.056,.272,.072,'z');
+    for(const s of [-1,1])for(let i=0;i<(king?4:2);i++){
+      const z=rear+.265+i*.169;
+      box(turret,steel,s*(x*.917+.047),roof*.513,z,.126,.495,.14).rotation.z=s*.297;
+      box(turret,dark,s*(x*.917+.117),roof*.513,z,.055,.303,.064).rotation.z=s*.297;
+    }
+  }else if(id==='maus'){
+    shell=tankShell(turret,paint,[plate(.071,1.676,-1.965,1.478,.136),
+      plate(.436,1.724,-1.906,1.83,.148),plate(.869,1.685,-1.861,1.925,.146),
+      plate(1.301,1.649,-1.808,1.837,.128),plate(roof,1.575,-1.755,1.521,.105)]);
+    for(const s of [-1,1]){
+      tankCylinder(turret,dark,s*.707,roof+.017,-.516,.347,.081);
+      tankCylinder(turret,paint,s*.707,roof+.053,-.516,.309,.047);
+      for(let j=0;j<3;j++)box(turret,steel,s*1.684,.757,-1.418+j*.191,.119,.496,.158);
+    }
+  }else if(open){
+    const jackson=id==='m36',x=jackson?1.166:1.063,rear=jackson?-1.324:-1.121;
+    const ring=(y,x,rear,front)=>outline(y,[rear,x*.684],[rear+.287,x],[-.077,x],[front-.355,x*.858],[front,x*.538]);
+    const a=ring(.075,x*.829,rear+.19,front-.07),b=ring(.28,x,rear,front);
+    const c=ring(roof,x*.917,rear+.042,front-.08),d=ring(roof,x*.836,rear+.135,front-.174);
+    shell=tankShell(turret,paint,[a,b,c,d],false);
+    tankShell(turret,dark,[d,ring(.181,x*.758,rear+.29,front-.182)],false);
+    tankCylinder(turret,rubber,0,.164,0,.948,.038,'y',.948,12);
+    for(const s of [-1,1]){
+      box(turret,cloth,s*.556,.298,-.315,.338,.15,.415);
+      box(turret,dark,s*.548,.43,-.547,.362,.309,.093).rotation.x=-.19;
+      box(turret,steel,s*.368,.4,.48,.052,.39,.66);
+    }
+    box(turret,steel,0,.479,.445,.49,.451,.934);
+    box(turret,dark,0,.566,-.021,.336,.229,.184);
+    if(jackson){
+      tankShell(turret,paint,[plate(.154,.934,-1.831,-1.06,.185),plate(.802,.973,-1.712,-1.149,.139)]);
+      box(turret,dark,0,.674,-1.797,1.462,.063,.098);
+    }
+  }else if(id==='pt76'||id==='btr80a'){
+    const x=id==='pt76'?1.078:.587;
+    const ring=(y,r)=>Array.from({length:14},(_,i)=>{
+      const a=i*TAU/14;
+      return [Math.sin(a)*r,y,-Math.cos(a)*r*1.047];
+    });
+    shell=tankShell(turret,paint,[ring(.068,x),ring(roof-.041,x*.764),ring(roof,x*.707)]);
+    turretHatch(turret,-x*.181,roof,-.102,x*.366,0,materials);
+    box(turret,dark,x*.469,roof+.076,.101,x*.233,.171,.312);
+    box(turret,glass,x*.469,roof+.082,.262,x*.189,.105,.034);
+  }else if(id==='t341941'||id==='t341942'){
+    const hex=id==='t341942';
+    const ring=(y,x,back,bow)=>outline(y,[back,x*(hex?.735:.513)],[hex?-.461:-.662,x],[.29,x*(hex?.955:.958)],[bow,x*.568]);
+    shell=tankShell(turret,paint,[ring(.074,.92,-1.126,front-.06),ring(.336,hex?1.181:1.032,-1.33,front),
+      ring(roof-.067,hex?.978:.839,-1.205,front-.146),ring(roof,hex?.919:.773,-1.147,front-.199)]);
+    if(hex){
+      for(const s of [-1,1])turretHatch(turret,s*.429,roof,-.234,.349,0,materials);
+    }else{
+      box(turret,dark,0,roof+.033,-.316,1.205,.071,.901);
+      box(turret,paint,0,roof+.088,-.316,1.14,.069,.839);
+      box(turret,steel,0,roof+.152,-.128,.33,.079,.089);
+    }
+  }else{
+    shell=castTurret(turret,paint,id,roof,front);
+  }
+  if(american){
+    const back=({m4a1:-1.417,m4a2:-1.417,m4a376:-1.771,m26:-1.68,m24:-1.213,m36:-1.808,m18:-1.096})[id];
+    const y=roof*.55;
+    // A folded canvas roll lashed to the rear bustle.
+    tankCylinder(turret,cloth,0,y,back-.08,.147,1.29,'x',.147,8);
+    for(const s of [-1,1]){
+      box(turret,steel,s*.395,y-.028,back+.023,.068,.168,.323);
+      tankCylinder(turret,dark,s*.395,y,back-.08,.159,.059,'x',.159,8);
+    }
+  }
+  if(soviet&&!['pt76','btr80a'].includes(id)){
+    const z=id==='t3485'?-1.697:id==='is2'?-1.571:id==='is1'?-1.404:-1.317;
+    tankCylinder(turret,steel,0,roof*.639,z,.029,.849,'x',.029,6);
+    for(const s of [-1,1])box(turret,steel,s*.394,roof*.639,z+.079,.053,.063,.21);
+    for(const s of [-1,1])tankCylinder(turret,dark,s*.229,roof+.05,-.865,.133,.135,'y',.098);
+  }
+  if(id==='maus'){
+    tankCylinder(turret,dark,0,.817,-1.902,.467,.112,'z');
+    tankCylinder(turret,paint,0,.817,-1.962,.388,.058,'z');
+    box(turret,steel,0,.919,-2.015,.248,.055,.076);
+  }
+  if(!open&&!['t341941','t341942','pt76','btr80a','maus'].includes(id)){
+    const compact=id==='m24'||id==='puma',cx=(soviet?1:-1)*(tiger?.57:compact?.289:panzer?.346:.46);
+    const cz=tiger?-.638:id==='panther'||id==='tiger2'?-.795:compact?-.285:-.426;
+    const rise=id==='tigerh1' ? .326 : panzer ? .294 : compact ? .063 : id==='tigere' ? .128 : .187;
+    turretHatch(turret,cx,roof,cz,compact?.218:panzer?.285:.338,rise,materials);
+    turretHatch(turret,-cx,roof,-.132,compact?.21:.259,0,materials);
+    if(!compact){
+      // Low roof vent, viewing block and antenna socket on the rear shoulder.
+      tankCylinder(turret,dark,0,roof+.044,.439,.163,.077);
+      tankCylinder(turret,paint,0,roof+.099,.439,.191,.056,'y',.136);
+      box(turret,dark,cx,roof+.091,.188,.169,.145,.193);
+      box(turret,glass,cx,roof+.105,.291,.134,.075,.025);
+    }
+  }
+  // Markings are projected before adding rooftop equipment.
+  const size=Math.min(.57,roof*.615),y=roof*.536;
+  tankMark(shell,markTexture(nation),size*.358,y,size,size);
+  tankMark(shell,numberTexture(nation),-size*.89,y,size*1.397,size*1.074);
+  return roof;
+}
+
+// Removable roof fittings and aerials lie above the reference height.
+function tankRoofDetails(id,roof,steel,dark){
+  const fittings=new THREE.Group(),open=id==='m18'||id==='m36',american=getTank(id).nation==='us';
+  if(id==='bmpt'){
+    for(const s of [-1,1])tankCylinder(fittings,steel,s*.77,1.45,-.8,.014,1.75);
+  }else{
+    if(american||id==='is2'){
+      const mx=open?-.742:id==='m24'?.334:.52,mz=open?-.918:id==='m24'?-.546:-.706,rise=({m18:.154,m24:.452,m36:.48})[id]??.36,my=roof+rise;
+      tankCylinder(fittings,steel,mx,roof+rise*.5-.06,mz,.042,rise+.12);
+      box(fittings,steel,mx,my,mz+.125,.118,.123,.516);
+      tankCylinder(fittings,steel,mx,my,mz+.678,.032,.665,'z',.024,8);
+      box(fittings,dark,mx+.113,my-.04,mz+.062,.171,.177,.234);
+    }
+    const antennaX=open?.766:id==='btr80a'?.219:id.startsWith('pz4')?.418:american?-.495:.533;
+    const antennaZ=open?-.922:id==='btr80a'?-.2:id==='puma'||id==='m24'?-.432:american?-.924:-.728;
+    tankCylinder(fittings,dark,antennaX,roof-.034,antennaZ,.065,.331);
+    tankCylinder(fittings,steel,antennaX,roof+.79,antennaZ,.017,1.52,'y',.008,6);
+  }
+  mergeStatic(fittings);
+  return fittings;
+}
+
+function buildTankBarrel(turret,id,family,geo,{paint,dark,steel,rubber}){
+  const gun=new THREE.Group(),len=geo.barrelLength;
+  gun.position.set(0,geo.gunY,geo.mantletZ);
+  const r=({puma:.061,btr80a:.046,maus:.161,is2:.148,pt76:.077,m24:.078,m26:.112,m36:.11,
+    tigerh1:.109,tigere:.109,tiger2:.112,panther:.093})[id]||.095;
+  const wide=family==='tiger'||id==='panther'||id==='maus',low=id==='puma'||id==='pt76'||id==='btr80a';
+  if(family==='tiger'||family==='pz4'||id==='btr80a'||id==='tiger2'){
+    const w=wide?1.871:id==='tiger2'?1.284:low?.414:1.027;
+    box(gun,dark,0,0,.026,w,low?.339:.741,.324);
+    box(gun,paint,0,0,.158,w*.954,low?.305:.669,.205);
+    if(!low)for(const s of [-1,1])for(const dy of [-.21,.21])
+      tankCylinder(gun,dark,s*w*.407,dy,.269,.044,.035,'z',.044,6);
+  }else{
+    const rad=low?.226:wide?.463:.354;
+    tankCylinder(gun,paint,0,0,.028,rad,low?.56:wide?1.369:1.033,'x',rad,12).scale.z=rad*.775;
+  }
+  tankCylinder(gun,dark,0,0,.246,r*2.236,.378,'z',r*1.72);
+  tankCylinder(gun,paint,0,0,.439,r*1.706,.156,'z',r*1.439);
+  tankCylinder(gun,paint,0,0,len*.5,r,len,'z',r*.776,12);
+  tankCylinder(gun,steel,0,0,.543,r*1.151,.054,'z');
+  if(id==='pt76')tankCylinder(gun,dark,0,0,len*.62,r*1.584,.411,'z');
+  const brake=['tiger','tiger2','pz4','panther','puma','m26','m36','pt76','m18'].includes(family)||id==='is2';
+  if(brake){
+    const size=r*1.533;
+    tankCylinder(gun,dark,0,0,len-r*1.613,r*1.181,r*3.167,'z',r*1.37);
+    for(const z of [len-r*3,len-r*1.39,len-r*.213])
+      tankCylinder(gun,paint,0,0,z,size,r*.482,'z',size,10);
+    for(const s of [-1,1])for(const dz of [2.26,.782])
+      box(gun,rubber,s*r*1.213,0,len-r*dz,r*.176,r*.984,r*.733);
+  }else tankCylinder(gun,steel,0,0,len-r*.41,r*.923,r*.821,'z');
+  tankCylinder(gun,rubber,0,0,len+.006,r*.687,.015,'z');
+  finishTankPart(gun,paint,len+1.4,0,len*.405);
+  turret.add(gun);
+  return gun;
+}
+
+// The original sculpt has its own local space, also used by saved paint and
+// decals. Anchor its belly at ground level and fit the rigid parts separately.
+function finishTankBody(id,family,hull,w,l,h,wheels,{paint,dark,steel,rubber}){
+  const [length,,width,,deck]=VEHICLE_PROFILES[id];
+  const bounds=new THREE.Box3().setFromObject(hull,true);
+  for(const wheel of wheels)bounds.expandByObject(wheel.root,true);
+  const size=bounds.getSize(new THREE.Vector3());
+  const scale=new THREE.Vector3(width/size.x,deck/h,length/size.z);
+  const trackSpan=2*Math.min(-bounds.min.z,bounds.max.z)*scale.z;
+  if(!wheels.length)addTankTracks(hull,family,w,scale,trackSpan,paint,dark,steel,rubber);
+  finishTankPart(hull,paint,l+2,h*.781);
+  hull.scale.copy(scale);
+  for(const wheel of wheels){
+    // Undo the unequal axes above both steering and spin.
+    const mount=new THREE.Group();
+    mount.scale.set(1,1,1).divide(scale);hull.add(mount);
+    wheel.root.position.multiply(scale);
+    wheel.root.scale.set(scale.x,scale.y,scale.y);
+    wheel.radius*=scale.y;
+    mount.add(wheel.root);
+  }
+  return bounds.min.z*scale.z;
+}
+
+// Keep rotation axes orthogonal. Only the straight middle of the projecting
+// mesh changes length, so its end caps and collar keep their proportions.
+function fitTankSilhouette(id,model,roof,rear,steel,dark){
+  const [length,overall,width,height,deck,offset,sx,sz]=VEHICLE_PROFILES[id];
+  const {hull,turret,internals,barrels}=model;
+  const fixedTop=new THREE.Box3();
+  for(const mesh of turret.children)if(mesh.isMesh)fixedTop.expandByObject(mesh,true);
+  const sy=(height-deck)/fixedTop.max.y;
+  turret.scale.set(sx,sy,sz);
+  turret.position.set(0,deck,offset);
+  internals.scale.copy(hull.scale);
+  model.roofDetails=tankRoofDetails(id,roof,steel,dark);
+  turret.add(model.roofDetails);
+  const mount=new THREE.Group();
+  mount.scale.set(1,1,1).divide(turret.scale);
+  turret.add(mount);
+  const pivots=model.barrelPivots||barrels;
+  model.barrelBaseZ=[];model.tipDistances=[];
+  for(const [i,barrel] of barrels.entries()){
+    const pivot=pivots[i];
+    mount.add(pivot);pivot.position.multiply(turret.scale);
+    if(barrel!==pivot)barrel.position.multiply(turret.scale);
+    model.barrelBaseZ.push(barrel.position.z);
+    const original=Math.max(...barrel.children.map(m=>{
+      m.geometry.computeBoundingBox();return m.geometry.boundingBox.max.z;
+    }));
+    const radiusScale=Math.min(sx,sy);
+    const end=id==='btr80a'||barrel!==pivot ? original*sz : overall+rear-offset-pivot.position.z;
+    const start=id==='bmpt'?1.5:.65,stop=original-.55;
+    for(const mesh of barrel.children){
+      const geo=mesh.geometry,p=geo.attributes.position;
+      geo.scale(radiusScale,radiusScale,radiusScale);
+      for(let j=0;j<p.count;j++){
+        const z=p.getZ(j),t=clamp((z/radiusScale-start)/(stop-start),0,1);
+        p.setZ(j,z+t*(end-original*radiusScale));
+      }
+      geo.computeBoundingBox();geo.computeBoundingSphere();
+    }
+    model.tipDistances.push(end);
+  }
+  Object.assign(model,{width,length,height,turretBaseY:deck,turretOffsetZ:offset,
+    gunY:pivots[0].position.y,muzzleZ:pivots[0].position.z+model.tipDistances[0]});
   return model;
 }
 
-function makeSpecialTank(id) {
-  const spec=getTank(id),geo=weaponGeometry(id),w=spec.width,l=spec.length,h=geo.turretBaseY;
-  const btr=id==='btr80a',maus=id==='maus';
+function makeTankBase(id){
+  const spec=getTank(id);
+  id=spec.id;
+  if(id==='bmpt')return makeBmpt();
+  const geo=weaponGeometry(id),{width:w,length:l}=tankLayout(id),h=geo.turretBaseY;
+  const family=id.match(/^(pz4|tiger2|tiger|m4|is|t34)/)?.[0]||id;
   const ground=new THREE.Group(),hull=new THREE.Group(),turret=new THREE.Group(),internals=new THREE.Group();
   ground.add(hull,turret,internals);
-  const paint=mat('#ffffff',{map:paintTexture(spec.nation,id),metalness:.35}),dark=mat('#414c37'),
-    steel=mat('#383d37',{metalness:.75}),rubber=mat('#202522'),glass=mat('#477578',{metalness:.7,roughness:.25});
-  const skinMaterials=[paint,dark,steel,rubber,glass],wheels=[];
-  if(btr){
-    // Four axles, exposed tyres and tapered amphibious hull: no tank tracks.
-    for(const side of [-1,1])for(let i=0;i<4;i++){
-      const wheel=new THREE.Group(),spin=new THREE.Group();
-      wheel.position.set(side*w*.43,.64,[-2.65,-1.25,1.25,2.65][i]);
-      wheel.add(spin);
-      hull.add(wheel);
-      cyl(spin,rubber,0,0,0,.65,.44,'x');
-      cyl(spin,paint,side*.245,0,0,.37,.055,'x');
-      cyl(spin,steel,side*.29,0,0,.14,.08,'x');
-      for(let n=0;n<16;n++){
-        const a=n/16*TAU;
-        box(spin,steel,0,Math.cos(a)*.63,Math.sin(a)*.63,.46,.07,.12).rotation.x=a;
-      }
-      mergeStatic(spin);wheels.push({root:wheel,spin,front:i>=2});
-      box(hull,paint,side*w*.43,1.36,[-2.65,-1.25,1.25,2.65][i],.64,.12,1.35);
-    }
-    addMesh(hull,slopedHull(2.45,7.4,.75,1.98,2.1,5.8),paint,0,0,0);
-    box(hull,dark,0,1.35,3.3,1.95,.08,.85).rotation.x=-.2;
-    for(const side of [-1,1]){
-      box(hull,glass,side*.53,1.91,2.48,.72,.32,.06).rotation.x=-.45;
-      box(hull,paint,side*.54,2.02,2.35,.77,.075,.48).rotation.x=-.4;
-      box(hull,dark,side*1.18,1.45,0,.06,.66,.75);
-      for(let i=0;i<4;i++)cyl(hull,steel,side*1.18,1.7,-2+i*.85,.055,.07,'x');
-      cyl(hull,steel,side*.96,1.7,-3,.12,.9,'z');
-    }
-    box(turret,paint,0,.25,0,.85,.5,.9);cyl(turret,dark,0,.08,0,.65,.16);
-    box(turret,glass,-.3,.58,.28,.25,.2,.2);
-  }else{
-    const trackX=w*.43,r=maus?.69:.54,straight=l/2-r;
-    const path=straight*4+r*TAU,links=new THREE.InstancedMesh(BOX(),steel,128);let k=0;
-    for(const side of [-1,1]){
-      for(let i=0;i<64;i++){
-        let t=i/64*path,z,y,a;
-        if(t<straight*2){z=-straight+t;y=.1;a=0;}
-        else if((t-=straight*2)<Math.PI*r){a=t/r;z=straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
-        else if((t-=Math.PI*r)<straight*2){z=straight-t;y=.1+2*r;a=Math.PI;}
-        else{t-=straight*2;a=Math.PI+t/r;z=-straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
-        DUMMY.position.set(side*trackX,y,z);
-        DUMMY.rotation.set(a,0,0);
-        DUMMY.scale.set(maus?.85:.48,.14,path/64*.93);
-        DUMMY.updateMatrix();
-        links.setMatrixAt(k++,DUMMY.matrix);
-      }
-      const count=maus?12:5;
-      for(let i=0;i<count;i++){
-        const z=-l*.4+i*l*.8/(count-1);
-        cyl(hull,rubber,side*trackX,.62,z,maus?.44:.5,.44,'x');
-        cyl(hull,paint,side*(trackX+.24),.62,z,maus?.34:.39,.06,'x');
-        cyl(hull,steel,side*(trackX+.28),.62,z,.12,.08,'x');
-      }
-      box(hull,paint,side*trackX,maus?1.54:1.28,0,maus?1:.62,.12,l);
-      if(maus)box(hull,paint,side*w*.5,1.37,0,.16,1.25,l*.95);
-    }
-    links.castShadow=true;links.receiveShadow=true;hull.add(links);
-    addMesh(hull,slopedHull(w*.86,l*.96,.65,h-.04,w*(maus?.8:.69),l*(maus?.87:.78)),paint,0,0,0);
-    if(maus){
-      addMesh(turret,slopedHull(3.45,3.8,.06,1.65,3.15,3.35),paint,0,0,0);
-      const face=cyl(turret,paint,0,.86,1.56,.8,3.28,'x');face.scale.z=.63;
-      for(const side of [-1,1])for(let i=0;i<4;i++)box(turret,steel,side*1.7,.8,-.75+i*.4,.09,.45,.26);
-      for(const x of [-.7,.7])cyl(turret,dark,x,1.68,-.6,.36,.08);
-    }else{
-      // Hellcat: thin, sloped walls around an open fighting compartment.
-      cyl(turret,dark,0,.05,0,1.03,.12);
-      box(turret,rubber,0,.2,-.1,1.5,.06,1.9);
-      for(const side of [-1,1]){
-        box(turret,paint,side*.99,.51,-.1,.12,.89,2.05).rotation.z=-side*.18;
-        box(turret,dark,side*.53,.25,-.4,.36,.15,.4);
-      }
-      box(turret,paint,0,.53,-1.12,1.92,.87,.12).rotation.x=.18;
-      box(turret,paint,0,.5,.96,1.8,.8,.15);box(turret,steel,0,.46,.3,.38,.3,.68);
-      cyl(turret,steel,-.7,1.13,-.6,.045,.8);
-      box(turret,steel,-.7,1.5,-.28,.14,.15,.6);
-      cyl(turret,steel,-.7,1.5,.26,.035,.5,'z');
-    }
-  }
-  const deck=maus?l*.26:-l*.3;
-  for(let i=0;i<9;i++)box(hull,steel,(i-4)*w*.065,h+.015,deck,.08,.035,l*.18);
-  for(const side of [-1,1]){
-    cyl(hull,paint,side*w*.24,h+.03,l*.23,.27,.07);
-    cyl(hull,glass,side*w*.34,h*.73,l*.45,.13,.08,'z');
-    box(hull,dark,side*w*.3,h+.12,-l*.32,.4,.24,.65);
-    cyl(hull,steel,side*w*.35,h+.08,-l*.15,.024,l*.3,'z');
-    badge(turret,markTexture(spec.nation),side*(btr?.44:maus?1.74:1.06),btr?.24:.65,-.25,.4,.4,side*Math.PI/2);
-  }
-  cyl(hull,steel,-w*.3,h+.75,-l*.31,.012,1.5);
-  turret.position.set(0,h,geo.turretOffsetZ);
-  const gun=new THREE.Group();gun.position.set(0,geo.gunY,geo.mantletZ);
-  box(gun,paint,0,0,0,maus?1.1:btr?.32:.8,maus?.8:.4,.35);
-  cyl(gun,dark,0,0,.3,btr?.075:maus?.26:.18,.8,'z');
-  cyl(gun,paint,0,0,geo.barrelLength/2,btr?.055:maus?.17:.105,geo.barrelLength,'z');
-  cyl(gun,steel,0,0,geo.barrelLength-.06,btr?.08:maus?.21:.16,.12,'z');
-  cyl(gun,rubber,0,0,geo.barrelLength+.005,btr?.04:maus?.13:.075,.01,'z');
-  let secondary=null,secondaryPivot=null;
-  if(maus){
-    secondaryPivot=new THREE.Group();secondaryPivot.position.set(0,geo.gunY,geo.mantletZ);
-    secondary=new THREE.Group();secondary.position.set(.65,-.03,0);
-    cyl(secondary,paint,0,0,1.35,.085,2.7,'z');cyl(secondary,rubber,0,0,2.71,.055,.01,'z');
-    mergeStatic(secondary);secondaryPivot.add(secondary);
-  }
-  for(const wheel of wheels)hull.remove(wheel.root);
-  mergeStatic(hull);mergeStatic(turret);mergeStatic(gun);turret.add(gun);
-  if(secondaryPivot)turret.add(secondaryPivot);
-  for(const wheel of wheels)hull.add(wheel.root);
   internals.visible=false;
-  return {group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),width:w,length:l,height:h+(maus?1.75:btr?.85:1.55),muzzleZ:geo.mantletZ+geo.barrelLength,gunY:geo.gunY,turretBaseY:h,turretOffsetZ:geo.turretOffsetZ,dead:false,xray:false,barrels:secondary?[gun,secondary]:[gun],barrelPivots:secondary?[gun,secondaryPivot]:[gun],barrelBaseZ:secondary?[geo.mantletZ,0]:[geo.mantletZ],recoil:secondary?[0,0]:[0],wheels};
-}
-
-// Running gear of the vehicles makeBespokeTank builds. Tracked: r is the idler
-// and sprocket radius (the track loop is 2r tall, see TRACK_TOPS), wheel the
-// road-wheel radius, links the track width. Wheeled: tyre radius, axle z.
-const BESPOKE_RUN={
-  puma:{wheel:.48,x:.98,axles:[-2.05,-.7,.7,2.05]},
-  panther:{r:.56,wheel:.43,links:.66,count:8,interleave:true},
-  m24:{r:.42,wheel:.33,links:.42,count:5,rollers:3},
-  m36:{r:.5,wheel:.3,links:.46,count:6,bogies:true},
-  pt76:{r:.42,wheel:.335,links:.36,count:6},
-};
-// Puma, Panther, Chaffee, Jackson and PT-76: each hull and turret is shaped by
-// hand around its spec's width and length and its weapon geometry.
-function makeBespokeTank(id){
-  const spec=getTank(id),geo=weaponGeometry(id),w=spec.width,l=spec.length,h=geo.turretBaseY,run=BESPOKE_RUN[id];
-  const ground=new THREE.Group(),hull=new THREE.Group(),turret=new THREE.Group(),internals=new THREE.Group();
-  ground.add(hull,turret,internals);
-  const paint=mat('#ffffff',{map:paintTexture(spec.nation,id),metalness:.35}),dark=mat(spec.nation==='de'?'#555745':'#3e4e3c',{roughness:.88}),
-    steel=mat('#383d37',{metalness:.75}),rubber=mat('#202522'),glass=mat('#477578',{metalness:.7,roughness:.25});
-  const skinMaterials=[paint,dark,steel,rubber,glass],wheels=[];
-  const shaped=(geometry,material,x,y,z,rx=0)=>{const m=addMesh(hull,geometry,material,x,y,z);m.rotation.x=rx;return m;};
+  const paint=mat('#fff',{map:paintTexture(spec.nation,id),vertexColors:true,flatShading:true,metalness:.18,roughness:.806});
+  const dark=mat(spec.nation==='de'?'#64634f':spec.nation==='us'?'#475037':'#425441',{flatShading:true});
+  const steel=mat('#52504a',{metalness:.395,roughness:.742,flatShading:true});
+  const rubber=mat('#242625',{roughness:1,metalness:.02,flatShading:true});
+  const glass=mat('#395c62',{emissive:'#0e2024',metalness:.41,roughness:.25});
+  const light=mat('#e1d5b5',{emissive:'#b29864',emissiveIntensity:.32}),cloth=mat('#897450',{roughness:1});
+  const materials={paint,dark,steel,rubber,glass,light,cloth},skinMaterials=Object.values(materials);
+  const wheels=[];
   if(spec.wheeled){
-    // Eight big tyres on four axles; the front pair steer.
-    for(const side of [-1,1])run.axles.forEach((z,i)=>{
-      const wheel=new THREE.Group(),spin=new THREE.Group();
-      wheel.position.set(side*run.x,run.wheel+.07,z);wheel.add(spin);hull.add(wheel);
-      cyl(spin,rubber,0,0,0,run.wheel,.3,'x');
-      cyl(spin,paint,side*.16,0,0,run.wheel*.6,.04,'x');
-      cyl(spin,steel,side*.19,0,0,.1,.06,'x');
-      for(let n=0;n<14;n++){const a=n/14*TAU;box(spin,steel,0,Math.cos(a)*run.wheel*.97,Math.sin(a)*run.wheel*.97,.31,.05,.1).rotation.x=a;}
-      mergeStatic(spin);wheels.push({root:wheel,spin,front:i>=run.axles.length/2,radius:run.wheel});
-    });
-  }else{
-    const trackX=w/2-run.links/2-.03,r=run.r,straight=l/2-r,path=straight*4+r*TAU,links=new THREE.InstancedMesh(BOX(),steel,128);let k=0;
-    for(const side of [-1,1]){
-      for(let i=0;i<64;i++){
-        let t=i/64*path,z,y,a;
-        if(t<straight*2){z=-straight+t;y=.1;a=0;}
-        else if((t-=straight*2)<Math.PI*r){a=t/r;z=straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
-        else if((t-=Math.PI*r)<straight*2){z=straight-t;y=.1+2*r;a=Math.PI;}
-        else{t-=straight*2;a=Math.PI+t/r;z=-straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
-        DUMMY.position.set(side*trackX,y,z);DUMMY.rotation.set(a,0,0);DUMMY.scale.set(run.links,.13,path/64*.93);DUMMY.updateMatrix();
-        links.setMatrixAt(k++,DUMMY.matrix);
-      }
-      const y=run.wheel+.12;
-      for(let i=0;i<run.count;i++){
-        let z=-l*.36+i*l*.68/(run.count-1);
-        // M10/M36 vertical-volute bogies carry their wheels in close pairs.
-        if(run.bogies)z=-l*.3+Math.floor(i/2)*l*.3+(i%2?.36:-.36);
-        const x=side*(trackX+(run.interleave?(i%2?.1:-.08):0));
-        cyl(hull,rubber,x,y,z,run.wheel,run.links*.8,'x');
-        cyl(hull,paint,x+side*run.links*.42,y,z,run.wheel*.78,.05,'x');
-        cyl(hull,steel,x+side*run.links*.47,y,z,run.wheel*.24,.07,'x');
-        if(run.bogies&&i%2===0){box(hull,dark,side*(trackX-.02),y+.12,z+.36,.3,.42,.95);cyl(hull,dark,side*(trackX-.02),y+.38,z+.36,.09,.3,'x');}
-      }
-      for(let i=0;i<(run.rollers||0);i++)cyl(hull,steel,side*trackX,.1+2*r-.12,-l*.25+i*l*.25,.1,run.links*.7,'x');
-      // Sprocket and idler.
-      for(const z of [l/2-r,-l/2+r]){cyl(hull,dark,side*trackX,.1+r,z,r*.82,run.links*.85,'x');cyl(hull,steel,side*(trackX+run.links*.45),.1+r,z,r*.3,.06,'x');}
-      box(hull,paint,side*trackX,.1+2*r+.1,0,run.links+.12,.06,l*.96);
-    }
-    links.castShadow=true;links.receiveShadow=true;hull.add(links);
+    wheels.push(...addTankWheels(hull,id,w,l,h,materials));
+    addTankDeck(hull,id,w,l,h-.04,w*.34,-l*.405,l*.3,materials);
+  }else buildTrackedHull(hull,id,family,w,l,h,materials);
+  const roof=buildTankTurret(turret,id,family,geo,materials);
+  const rear=finishTankBody(id,family,hull,w,l,h,wheels,materials);
+  finishTankPart(turret,paint,id==='maus'?6.4:4.942,roof*.479);
+  const gun=buildTankBarrel(turret,id,family,geo,materials);
+  const barrels=[gun],barrelPivots=[gun];
+  if(id==='maus'){
+    const pivot=new THREE.Group(),secondary=new THREE.Group();
+    pivot.position.copy(gun.position);secondary.position.set(.65,-.03,0);
+    tankCylinder(secondary,paint,0,0,1.35,.094,2.7,'z',.072);
+    tankCylinder(secondary,rubber,0,0,2.708,.054,.017,'z');
+    finishTankPart(secondary,paint,3,0,1.35);
+    pivot.add(secondary);turret.add(pivot);
+    barrels.push(secondary);barrelPivots.push(pivot);
   }
-  // Hull, turret and gun mantlet of each vehicle.
-  let mantlet=null,brake=false,evacuator=false,barrelR=.08,roofY=.9,badgeX=1,badgeY=.45,cupola=null;
-  if(id==='puma'){
-    // Angular armoured-car body pointed at both ends, side stowage bins over the wheels.
-    shaped(slopedHull(w*.62,l*.84,.42,1.05,w*.9,l*.98),paint,0,0,0);
-    shaped(slopedHull(w*.9,l*.98,1.05,h-.04,w*.74,l*.66,-.25),paint,0,0,0);
-    for(const side of [-1,1]){
-      for(const z of [-1.4,1.4])shaped(slopedHull(.34,1.5,1.06,1.34,.22,1.3),dark,side*w*.4,0,z);
-      for(const z of [-2.05,-.7,.7,2.05])box(hull,paint,side*run.x,1.08,z,.36,.05,1.02);
-      cyl(hull,steel,side*.6,h-.02,l*.3,.18,.05);
-    }
-    box(hull,glass,0,1.42,l*.44,.5,.12,.05).rotation.x=-.6;
-    for(const x of [-.6,.6])cyl(hull,steel,x,1.2,-l*.48,.07,.4,'z');
-    addMesh(turret,slopedHull(1.74,2.05,-.02,.64,1.34,1.6,-.08),paint,0,0,0);
-    box(turret,dark,0,.67,-.35,.9,.06,.6);
-    mantlet=()=>{const m=addMesh(gunParts,BALL(),paint,0,0,.05,.3,.27,.42);return m;};
-    barrelR=.045;brake=true;roofY=.66;badgeX=.8;badgeY=.33;
-  }else if(id==='panther'){
-    // Steep 55° glacis, sloped side superstructure over the tracks, side skirts.
-    shaped(slopedHull(w*.58,l*.84,.45,1.02,w*.58,l*.98),paint,0,0,0);
-    shaped(slopedHull(w,l*.98,1.02,h-.04,w*.68,l*.72,-.4),paint,0,0,0);
-    for(const side of [-1,1]){
-      for(let i=0;i<5;i++)box(hull,paint,side*(w/2+.02),1.0,-l*.36+i*l*.18,.04,.62,l*.17);
-      cyl(hull,dark,side*.42,1.35,-l*.49,.09,.75);
-      box(hull,steel,side*w*.25,h+.02,-l*.25,.6,.04,1.1);
-    }
-    for(const x of [-.55,.55])cyl(hull,dark,x,h-.02,l*.14,.25,.06);
-    cyl(hull,steel,.6,1.45,l*.4,.07,.22,'z');
-    addMesh(turret,slopedHull(2.35,2.95,.02,.95,1.6,2.55,-.1),paint,0,0,0);
-    box(turret,paint,0,.5,-1.45,1.4,.7,.2).rotation.x=-.25;
-    for(const side of [-1,1])box(turret,steel,side*1.0,.55,-.5,.08,.5,1.3);
-    cupola=[-.55,-.85,.33];
-    mantlet=()=>{const m=cyl(gunParts,paint,0,0,.05,.42,1.25,'x');m.scale.z*=.9;return m;};
-    barrelR=.08;brake=true;roofY=.98;badgeX=1.1;badgeY=.48;
-  }else if(id==='m24'){
-    // Low welded hull with a 60° front plate, compact turret with a wide flat mantlet.
-    shaped(slopedHull(w*.62,l*.9,.38,.92,w*.62,l*.98),paint,0,0,0);
-    shaped(slopedHull(w*.96,l*.98,.92,h-.04,w*.92,l*.72,-.26),paint,0,0,0);
-    for(const side of [-1,1]){box(hull,dark,side*w*.37,h+.06,-l*.34,.5,.12,.9);cyl(hull,dark,side*.28,1.2,-l*.49,.08,.28,'z');}
-    for(const x of [-.45,.45])cyl(hull,dark,x,h-.02,l*.32,.22,.06);
-    addMesh(turret,slopedHull(1.66,2.0,.02,.72,1.46,1.74,-.05),paint,0,0,0);
-    box(turret,paint,0,.37,-1.07,1.26,.54,.42);
-    cupola=[-.4,-.42,.72];
-    cyl(turret,steel,.46,1.0,-.72,.035,.5);box(turret,steel,.46,1.25,-.6,.1,.1,.65);
-    mantlet=()=>box(gunParts,paint,0,0,.02,.8,.38,.28);
-    barrelR=.068;roofY=.74;badgeX=.83;badgeY=.37;
-  }else if(id==='m36'){
-    // M10 hull: rounded nose, sloped upper sides with appliqué bolts; open turret with a rear bustle.
-    shaped(slopedHull(w*.64,l*.9,.42,1.05,w*.64,l*.96),paint,0,0,0);
-    cyl(hull,paint,0,.78,l*.44,.42,w*.62,'x').scale.z=.8;
-    shaped(slopedHull(w*.98,l*.94,1.05,h-.04,w*.64,l*.62,-.2),paint,0,0,0);
-    for(const side of [-1,1])for(let i=0;i<6;i++)cyl(hull,steel,side*w*.39,1.45,-l*.3+i*l*.12,.05,.08,'x');
-    cyl(turret,dark,0,.05,0,1.02,.12);
-    for(const side of [-1,1]){box(turret,paint,side*1.02,.45,-.15,.13,.82,2.1).rotation.z=-side*.08;box(turret,dark,side*.55,.25,-.5,.35,.18,.45);}
-    box(turret,paint,0,.47,.92,1.9,.85,.32);
-    box(turret,paint,0,.38,-1.35,2.0,.72,.62);
-    box(turret,dark,0,.42,-1.72,1.85,.55,.14);
-    mantlet=()=>box(gunParts,paint,0,0,.02,1.05,.62,.32);
-    barrelR=.1;brake=true;roofY=.85;badgeX=1.1;badgeY=.42;
-  }else{
-    // PT-76 boat hull: tall flat sides, a long shallow bow with a folded trim vane, water-jet outlets at the stern.
-    shaped(slopedHull(w*.84,l*.9,.42,1.18,w*.92,l*.98),paint,0,0,0);
-    shaped(slopedHull(w*.92,l*.98,1.18,h-.04,w*.88,l*.62,-.55),paint,0,0,0);
-    box(hull,dark,0,1.32,l*.38,w*.7,.05,.5).rotation.x=-.18;
-    for(const side of [-1,1]){
-      cyl(hull,dark,side*.55,.82,-l*.49,.2,.2,'z');cyl(hull,steel,side*.55,.82,-l*.5+.06,.15,.03,'z');
-      box(hull,dark,side*w*.36,h+.06,-l*.3,.5,.12,1.2);
-    }
-    box(hull,glass,0,h-.01,l*.32,.45,.06,.15);
-    addMesh(turret,geometry('pt76-turret',()=>new THREE.CylinderGeometry(.82,1.08,.62,18)),paint,0,.31,0,1,1,1.08);
-    cyl(turret,dark,-.15,.66,-.3,.42,.08);box(turret,steel,.45,.66,-.25,.25,.06,.35);
-    mantlet=()=>{const m=box(gunParts,paint,0,0,.02,.42,.3,.3);return m;};
-    barrelR=.05;brake=true;evacuator=true;roofY=.64;badgeX=.98;badgeY=.3;
-  }
-  if(cupola){
-    const [cx,cz,cy]=cupola;
-    cyl(turret,dark,cx,cy+.08,cz,.36,.16);cyl(turret,paint,cx,cy+.2,cz,.3,.12);cyl(turret,dark,cx,cy+.29,cz,.31,.05);
-    for(let i=0;i<6;i++){const a=i/6*TAU;box(turret,glass,cx+Math.sin(a)*.3,cy+.2,cz+Math.cos(a)*.3,.12,.07,.08).rotation.y=a;}
-  }
-  // Deck hatches, lamps, antenna and national markings.
-  for(const side of [-1,1]){
-    cyl(hull,glass,side*w*.32,h*.78,l*.44,.11,.08,'z');
-    badge(turret,markTexture(spec.nation),side*badgeX,badgeY,-.25,.4,.4,side*Math.PI/2);
-  }
-  badge(hull,numberTexture(spec.nation),w/2+.01,h*.82,-l*.25,.7,.32,Math.PI/2);
-  cyl(hull,steel,-w*.3,h+.75,-l*.33,.012,1.5);
-  turret.position.set(0,h,geo.turretOffsetZ);
-  // The gun: mantlet, barrel, muzzle brake (double-baffle) and the PT-76B fume extractor.
-  const gun=new THREE.Group(),gunParts=gun;gun.position.set(0,geo.gunY,geo.mantletZ);
-  mantlet();
-  const len=geo.barrelLength;
-  cyl(gun,dark,0,0,.3,barrelR*1.7,.6,'z');
-  cyl(gun,paint,0,0,len/2,barrelR,len,'z',barrelR*.82);
-  if(evacuator)cyl(gun,dark,0,0,len*.62,barrelR*1.7,.42,'z');
-  if(brake){cyl(gun,dark,0,0,len-.12,barrelR*1.85,.26,'z');box(gun,steel,0,0,len-.12,barrelR*4.2,barrelR*2,.1);}
-  else cyl(gun,steel,0,0,len-.06,barrelR*1.4,.12,'z');
-  cyl(gun,rubber,0,0,len+.005,barrelR*.75,.01,'z');
-  for(const wheel of wheels)hull.remove(wheel.root);
-  mergeStatic(hull);mergeStatic(turret);mergeStatic(gun);turret.add(gun);
-  for(const wheel of wheels)hull.add(wheel.root);
-  internals.visible=false;
-  return {group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),width:w,length:l,height:h+roofY+.35,muzzleZ:geo.mantletZ+len,gunY:geo.gunY,turretBaseY:h,turretOffsetZ:geo.turretOffsetZ,dead:false,xray:false,barrels:[gun],barrelBaseZ:[geo.mantletZ],recoil:[0],wheels};
+  return fitTankSilhouette(id,{group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),
+    dead:false,xray:false,barrels,barrelPivots,recoil:barrels.map(()=>0),wheels},roof,rear,steel,dark);
 }
 
 function makeBmpt() {
   const ground = new THREE.Group(), hull = new THREE.Group(), turret = new THREE.Group(), internals = new THREE.Group();
   ground.add(hull, turret, internals);
   const width = 4, length = 7.2, hullHeight = 1.62, turretBaseY = 1.72;
-  const paint = mat('#a7ba91', { map: paintTexture('ussr', 'bmpt'), metalness: .42, roughness: .8 });
+  const paint = mat('#fff', { map: paintTexture('ussr', 'bmpt'), metalness: .19, roughness: .8, flatShading:true, vertexColors:true });
   const darkPaint = mat('#3b4d35', { metalness: .4 }), era = mat('#586b43', { roughness: .85, metalness: .35 });
-  const steel = mat('#343d35', { metalness: .78, roughness: .72 }),
+  const steel = mat('#52504a', { metalness: .395, roughness: .72 }),
     rubber = mat('#222820', { metalness: .02, roughness: 1 });
   const optics = mat('#317c84', { emissive: '#215361', emissiveIntensity: .2, metalness: .75, roughness: .17 });
   const lamp = mat('#d5cf9d', { emissive: '#c2bd8f', emissiveIntensity: .3 }), canvas = mat('#5e6447', { roughness: 1 });
   const skinMaterials = [paint, darkPaint, era, steel, rubber, optics, lamp, canvas];
-  const trackX = 1.68, r = .62, straight = length / 2 - r, path = straight * 4 + r * TAU;
-  const tracks = new THREE.InstancedMesh(BOX(), steel, 112); tracks.castShadow = true; tracks.receiveShadow = true;
-  let index = 0;
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 56; i++) {
-      let t = i / 56 * path, y, z, a;
-      if (t < straight * 2) { z = -straight + t; y = .12; a = 0; }
-      else if ((t -= straight * 2) < Math.PI * r) {
-        a = t / r;
-        z = straight + Math.sin(a) * r;
-        y = .12 + r * (1 - Math.cos(a));
-      }
-      else if ((t -= Math.PI * r) < straight * 2) { z = straight - t; y = .12 + 2 * r; a = Math.PI; }
-      else { t -= straight * 2; a = Math.PI + t / r; z = -straight + Math.sin(a) * r; y = .12 + r * (1 - Math.cos(a)); }
-      DUMMY.position.set(side * trackX, y, z);
-      DUMMY.rotation.set(a, 0, 0);
-      DUMMY.scale.set(.72, .16, path / 56 * .91);
-      DUMMY.updateMatrix();
-      tracks.setMatrixAt(index++, DUMMY.matrix);
-    }
-    box(hull, rubber, side * trackX, .71, 0, .56, .98, length - 1.1);
-    for (let i = 0; i < 6; i++) {
-      const z = -2.55 + i * 1.02;
-      cyl(hull, rubber, side * (trackX + .04), .66, z, .56, .54, 'x');
-      cyl(hull, paint, side * (trackX + .32), .66, z, .45, .065, 'x');
-      cyl(hull, steel, side * (trackX + .365), .66, z, .17, .09, 'x');
-      for (let b = 0; b < 5; b++) {
-        const a = b / 5 * TAU;
-        cyl(hull, darkPaint, side * (trackX + .36), .66 + Math.sin(a) * .3, z + Math.cos(a) * .3, .055, .025, 'x');
-      }
-    }
-    for (const z of [-3.16, 3.16]) {
-      cyl(hull, darkPaint, side * trackX, .75, z, .43, .6, 'x');
-      cyl(hull, steel, side * (trackX + .32), .75, z, .18, .08, 'x');
-    }
+  const trackX=(width-TRACK_SHAPES.bmpt[0])/2-.025;
+  for(const side of [-1,1]){
     box(hull, paint, side * trackX, 1.48, -.02, .86, .1, 7.28);
     // Large side armour panels and individually modelled reactive armour cassettes.
     for (let i = 0; i < 7; i++) {
@@ -10115,8 +10449,8 @@ function makeBmpt() {
     box(hull, rubber, side * trackX, .94, 3.57, .79, .68, .07);
     box(hull, rubber, side * trackX, .94, -3.57, .79, .68, .07);
   }
-  hull.add(tracks);
-  addMesh(hull, slopedHull(3.44, 6.9, .7, hullHeight, 3.03, 5.66), paint, 0, 0, 0);
+  tankShell(hull,paint,[plate(.52,1.233,-3.01,2.944,.14),plate(1.018,1.491,-3.411,3.478,.197),
+    plate(hullHeight,1.592,-3.131,2.567,.23,.309)]);
   box(hull, darkPaint, 0, .76, 0, 2.8, .3, 6.6);
   for (let row = 0; row < 2; row++) for (let col = 0; col < 6; col++) {
     const plate = box(hull, era, (col - 2.5) * .5, 1.66 - row * .3, 2.65 + row * .35, .46, .15, .4);
@@ -10141,11 +10475,10 @@ function makeBmpt() {
   }
   cyl(hull, canvas, 0, 1.02, -3.52, .18, 2.5, 'x');
 
-  turret.position.set(0, turretBaseY, -.15);
   cyl(turret, darkPaint, 0, .04, 0, .91, .18);
-  addMesh(turret, slopedHull(1.73, 1.96, .08, .56, 1.29, 1.55), paint, 0, 0, -.12);
+  tankShell(turret,paint,[plate(.08,.865,-1.1,.86,.216),plate(.56,.645,-.895,.655,.167)]);
   box(turret, darkPaint, 0, .57, -.14, 1.12, .42, 1.14);
-  addMesh(turret, slopedHull(1.16, 1.44, .54, 1.01, .86, .99), paint, 0, 0, -.1);
+  tankShell(turret,paint,[plate(.54,.58,-.82,.62,.15),plate(1.01,.43,-.595,.395,.116)]);
   box(turret, era, 0, .59, .69, .96, .47, .18);
   // Compact unmanned weapon station with independent sights and four protected ATGM tubes.
   for (const side of [-1, 1]) {
@@ -10161,7 +10494,6 @@ function makeBmpt() {
     }
     box(turret, paint, side * 1.44, 1.33, -.04, .57, .09, 2.42);
     box(turret, era, side * .75, .52, -.8, .3, .28, .42);
-    cyl(turret, steel, side * .77, 1.45, -.8, .014, 1.75);
     for (let i = 0; i < 3; i++) {
       const smokeTube = cyl(turret, steel, side * .91, .3 + i * .13, .65 - i * .11, .075, .27, 'z');
       smokeTube.rotation.y = side * .55;
@@ -10172,10 +10504,13 @@ function makeBmpt() {
   box(turret, darkPaint, .3, 1.37, -.45, .44, .26, .4);
   box(turret, optics, .3, 1.37, -.241, .32, .16, .015);
   badge(turret, markTexture('ussr'), 0, .64, -.84, .44, .44, Math.PI);
-  badge(hull, numberTexture('ussr'), 2.108, 1.36, -.98, .8, .35, Math.PI / 2);
-  addArmorDetails(hull,turret,paint,steel,darkPaint,width,length,hullHeight,'ussr');
+  for(const s of [-1,1]){
+    badge(hull, numberTexture('ussr'),s*2.08,1.222,-1.96,.79,.539,s*Math.PI/2);
+    for(const z of [-.877,.732])box(turret,darkPaint,s*1.726,.921,z,.056,.893,.102);
+  }
   cyl(turret,steel,.13,.78,.4,.038,.8,'z');
-  mergeStatic(hull); mergeStatic(turret);
+  const rear=finishTankBody('bmpt','bmpt',hull,width,length,turretBaseY,[],{paint,dark:darkPaint,steel,rubber});
+  finishTankPart(turret,paint,5,.47);
 
   const barrels = [];
   for (const side of [-1, 1]) {
@@ -10187,7 +10522,8 @@ function makeBmpt() {
     mergeStatic(barrel); turret.add(barrel); barrels.push(barrel);
   }
   internals.visible = false;
-  return { group: ground, hull, turret, internals, skinMaterials, originalColors: new Map(skinMaterials.map(m => [m, m.color.clone()])), width, length, height: 3.38, muzzleZ: 4.5, gunY: .78, turretBaseY, turretOffsetZ: -.15, dead: false, xray: false, barrels, recoil: [0, 0] };
+  return fitTankSilhouette('bmpt',{group:ground,hull,turret,internals,skinMaterials,originalColors:new Map(skinMaterials.map(m=>[m,m.color.clone()])),
+    dead:false,xray:false,barrels,recoil:[0,0]},1.5,rear,steel,darkPaint);
 }
 
 function groundTexture() {
@@ -10570,7 +10906,7 @@ class ShotView {
   show(trace,{loop=false,quick=false}={}){
     this.clearFx();this.trace=trace;this.loop=loop;this.time=0;
     this.pose(trace.yaw||0,trace.pitch||0);
-    const V=a=>new THREE.Vector3(a[0],a[1],a[2]);
+    const V=a=>new THREE.Vector3(a[0],a[1],a[2]).multiply(this.model.hull.scale);
     const dir=V(trace.dir).normalize(),entry=V(trace.entry),hit=trace.track?V(trace.track):entry;
     const stop=trace.stop?V(trace.stop):trace.result==='track'?hit.clone().addScaledVector(dir,3):entry;
     const P=this.points={dir,entry,hit,stop,start:hit.clone().addScaledVector(dir,-7),
@@ -12572,12 +12908,12 @@ class Renderer {
       let mx = x, mz = z, my = y;
       const tank = this.game?.tanks.find(t => t.id === event.targetId) || this.game?.tanks.find(t => Math.hypot(t.x - x, t.z - z) < 2 && t.alive);
       if (tank&&!event.missile&&!event.coax) {
-        const model = this.tankModels.get(tank.id),
-          frame = weaponFrame(tank, this.map.id, {barrelIndex:event.barrel??0});
-        mx = frame.muzzle.x;
-        mz = frame.muzzle.z;
-        my = frame.muzzle.y;
-        if(model?.barrels)model.recoil[event.barrel??0]=.19;
+        const model=this.tankModels.get(tank.id),index=event.barrel??0,barrel=model?.barrels?.[index];
+        if(barrel){
+          const tip=barrel.localToWorld(new THREE.Vector3(0,0,model.tipDistances[index]));
+          mx=tip.x;my=tip.y;mz=tip.z;
+          model.recoil[index]=.19;
+        }
         if(model&&!event.secondary){
           model.kickAt=this.clock;model.kickAim=tank.turretAngle??tank.angle??0;
           if(tank===this.game?.player){this.shakeAt=this.clock;this.shakeStrength=firingKick(tank.type);this.shakeSide=Math.random()*2-1;}
