@@ -1,0 +1,18 @@
+#hsw-cookies {
+  box-sizing:border-box; margin:auto; padding:clamp(20px,4vw,32px); width:min(510px,94vw);
+  max-height:92dvh; overflow:auto; overscroll-behavior:contain;
+  color:#f1f2e9; background:#1d2521; border:1px solid #536050; border-top:3px solid #d8b773;
+  border-radius:8px; box-shadow:0 20px 70px #0009; font:15px/1.48 "Segoe UI",sans-serif;
+}
+#hsw-cookies::backdrop { background:#060b09c9; }
+#hsw-cookies .hsw-cookie-brand { color:#d8b773; font:bold 12px/1.4 "Segoe UI",sans-serif; text-transform:uppercase; letter-spacing:2px; }
+#hsw-cookies h2 { color:inherit; font:700 clamp(24px,5vw,32px)/1.15 "Segoe UI",sans-serif; margin:6px 0 18px; letter-spacing:-.6px; }
+#hsw-cookies p { color:#d7ddd4; font:inherit; margin:12px 0; }
+#hsw-cookies a { color:#e4c589; text-decoration:underline; text-underline-offset:3px; }
+#hsw-cookies [role=status] { font-size:14px; color:#c3cf80; }
+#hsw-cookies .hsw-cookie-actions { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:22px; }
+#hsw-cookies button { padding:10px 6px; min-height:46px; border:1px solid #dbb46d; border-radius:4px; background:#dbb46d; color:#17221a; font:700 15px "Segoe UI",sans-serif; cursor:pointer; }
+#hsw-cookies [data-dismiss] { margin-top:8px; width:100%; border-color:transparent; color:#ecece3; background:transparent; }
+#hsw-cookies button:hover { filter:brightness(1.12); }
+#hsw-cookies :focus-visible { outline:2px solid white; outline-offset:3px; }
+@media(max-width:360px) { #hsw-cookies .hsw-cookie-actions { grid-template-columns:1fr; gap:8px; } }

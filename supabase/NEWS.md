@@ -22,7 +22,7 @@ See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks
 
 ## Instagram and TikTok videos
 
-`news.html#videos` contains three published Instagram Reels from hswar.game and eight game-related TikToks from the connected neplytegr.cz profile. Actual published IDs and dates are in `news-videos.js`. Embeds initialize automatically when the video section opens and load lazily near the viewport. Playback does not autoplay. Original video links remain available if a provider blocks embedding or requires login. The Instagram profile returned unavailable during the 2026-12-12 check, so playback availability cannot be guaranteed.
+`news.html#videos` contains three published Instagram Reels from hswar.game and eight game-related TikToks from the connected neplytegr.cz profile. Actual published IDs and dates are in `news-videos.js`. Each embed connects only after the visitor explicitly allows that player once. Closing the player or leaving the video section removes the frame. Visit analytics consent does not enable external embeds. Original video links remain available if a provider blocks embedding or requires login. The Instagram profile returned unavailable during the 2026-12-12 check, so playback availability cannot be guaranteed.
 
 This is the verified connected archive, not an automatic future sync. Add verified new published permalinks to the array as they are posted. No Buffer credentials or private asset URLs are shipped to the browser. TikTok uses its [official embed player](https://developers.tiktok.com/docs/en/embed-player).
 

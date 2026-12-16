@@ -89,8 +89,30 @@
  function render(){
   if(renderedLanguage===api.getLanguage())return;renderedLanguage=api.getLanguage();
   $('#video-gallery').innerHTML=videos.map(v=>'<article class="video-card"><span class="tag">'+(v.platform==='tiktok'?'TikTok':'Instagram')+'</span><time datetime="'+v.date+'">'+esc(new Intl.DateTimeFormat(api.getLanguage()==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'long',year:'numeric'}).format(new Date(v.date+'T12:00:00Z')))+'</time><h3>'+esc(v[api.getLanguage()])+'</h3><div data-video-container="'+v.code+'"></div><a class="text-button" href="'+permalink(v)+'" target="_blank" rel="noopener">'+esc(t('Otevřít původní video ↗'))+'</a></article>').join('');
-  for(const video of videos){const url=embedUrl(video.code,video.platform);if(!url)continue;const frame=document.createElement('iframe');frame.src=url;frame.title=video[api.getLanguage()];frame.className='video-frame';frame.loading='lazy';frame.allow='encrypted-media; fullscreen; picture-in-picture';frame.referrerPolicy='strict-origin-when-cross-origin';document.querySelector('[data-video-container="'+video.code+'"]').replaceChildren(frame);}
+  for(const video of videos){
+   const url=embedUrl(video.code,video.platform);
+   if(!url)continue;
+   const box=document.querySelector('[data-video-container="'+video.code+'"]');
+   const button=document.createElement('button');
+   const label=t('Povolit jednou')+' · '+(video.platform==='tiktok'?'TikTok':'Instagram');
+   button.type='button';
+   button.className='button';
+   button.textContent=label;
+   box.append(button);
+   button.addEventListener('click',()=>{
+    const active=box.querySelector('iframe');
+    if(active){active.remove();button.textContent=label;return;}
+    const frame=document.createElement('iframe');
+    frame.src=url;
+    frame.title=video[api.getLanguage()];
+    frame.className='video-frame';
+    frame.allow='encrypted-media; fullscreen; picture-in-picture';
+    frame.referrerPolicy='no-referrer';
+    box.prepend(frame);
+    button.textContent=t('Zavřít přehrávač');
+   });
+  }
  }
- function route(){const visible=location.hash==='#videos';$('#videos-view').hidden=!visible;$('#videos-nav').setAttribute('aria-current',visible?'page':'false');if(visible)render();}
+ function route(){const visible=location.hash==='#videos';$('#videos-view').hidden=!visible;$('#videos-nav').setAttribute('aria-current',visible?'page':'false');if(visible)render();else if(renderedLanguage){renderedLanguage=null;$('#video-gallery').replaceChildren();}}
  addEventListener('hashchange',route);addEventListener('news-language-change',()=>{if(location.hash==='#videos')render();});route();
 })();

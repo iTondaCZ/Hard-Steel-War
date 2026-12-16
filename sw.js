@@ -11,12 +11,14 @@
 // You don't need to edit this file when you update index.html. Change CACHE only
 // if you change the FILES list below.
 
-const CACHE = 'hsw-app-v8';
+const CACHE = 'hsw-app-v9';
 const NETWORK_TIMEOUT_MS = 4000;
 const FILES = [
   './',
   './vendor/three.js',
   './visit-tracker.js',
+  './cookies.js',
+  './cookies.css',
   './news.html',
   './news.css',
   './news-data.js',

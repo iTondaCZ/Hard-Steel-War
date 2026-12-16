@@ -36,30 +36,83 @@ test('old single-model saves migrate and unrestricted transforms survive a save 
 });
 
 const trackerCode = fs.readFileSync(path.join(root, 'visit-tracker.js'), 'utf8');
-function tracker({ storage = new Map(), nav = {}, host = 'hswar.cz', referrer = '', response = { ok: true }, fail = false, blockedStorage = false } = {}) {
+const cookiesCode = fs.readFileSync(path.join(root, 'cookies.js'), 'utf8');
+const choiceKey = 'hsw-consent-v1';
+const accepted = JSON.stringify({ analytics: true, at: Date.now() - 3600000 });
+function tracker({ noUUID = false, storage = new Map(), choice = accepted, nav = {}, host = 'hswar.cz', referrer = '', response = { ok: true }, fail = false, blockedStorage = false } = {}) {
   const requests = [], timers = [], events = new Map();
+  const handlers = {}, dialog = {
+    open: false, setAttribute() {}, addEventListener(n,f) { handlers[n] = f; },
+    showModal() { this.open = true; }, close() { this.open = false; }
+  };
+  const local = new Map([[choiceKey, choice]]);
   const env = {
-    window: {}, location: { hostname: host, protocol: 'https:' },
+    window: {innerWidth: 1024}, location: { hostname: host, protocol: 'https:', pathname: '/news.html', hash: '#post=private-slug' },
+    localStorage: {getItem:k=>local.get(k), setItem:(k,v)=>local.set(k,v),removeItem:k=>local.delete(k)},
     navigator: { language: 'cs-CZ', onLine: true, ...nav },
-    document: { referrer, visibilityState: 'visible', addEventListener: (n, f) => events.set(n, f), removeEventListener: n => events.delete(n) },
-    sessionStorage: { getItem: k => { if (blockedStorage) throw Error(); return storage.get(k); }, setItem: (k, v) => { if (blockedStorage) throw Error(); storage.set(k, v); } },
-    crypto: require('node:crypto').webcrypto, Date, URL, AbortController,
+    document: { referrer, documentElement:{lang:'cs'}, body:{append(){}}, createElement:()=>dialog, visibilityState: 'visible', addEventListener: (n, f) => events.set(n, f), removeEventListener: n => events.delete(n) },
+    sessionStorage: { removeItem:k=>storage.delete(k), getItem: k => { if (blockedStorage) throw Error(); return storage.get(k); }, setItem: (k, v) => { if (blockedStorage) throw Error(); storage.set(k, v); } },
+    crypto: noUUID ? {} : require('node:crypto').webcrypto, Date, URL, AbortController,
     matchMedia: () => ({ matches: false }),
     addEventListener: (n, f) => events.set(n, f), removeEventListener: n => events.delete(n),
     setTimeout: (f, ms) => { const t = { f, ms }; timers.push(t); return t; }, clearTimeout: () => {},
     fetch: async (url, options) => { requests.push({ url, ...options }); if (fail) throw Error('offline'); return response; }
   };
   vm.runInNewContext(trackerCode, env);
-  env.window.HSWVisitTracker.start({ url: 'https://project.supabase.co', publishableKey: 'test-public-key' });
-  return { requests, timers, events, storage };
+  vm.runInNewContext(cookiesCode, env);
+  env.window.HSWCookies.start({ url: 'https://project.supabase.co', publishableKey: 'test-public-key' });
+  const choose = value => {
+    env.window.HSWCookies.open();
+    handlers.click({stopPropagation(){},target:{closest:()=>({value,hasAttribute:()=>false})}});
+  };
+  return { requests, timers, events, storage, dialog, local, choose };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
+test('only explicit consent enables tracking, refusal prompts again on reload and old IDs are erased', () => {
+  const run = tracker({choice:null, storage:new Map([['hsw-visit-v1','legacy']])});
+  assert.ok(run.dialog.open);
+  assert.equal(run.requests.length,0);
+  assert.equal(run.storage.size,0);
+  run.choose('no');
+  const next = tracker({choice:run.local.get(choiceKey)});
+  assert.equal(next.dialog.open,true);
+  next.choose('no');
+  assert.equal(next.dialog.open,false);
+  const reload = tracker({choice:next.local.get(choiceKey)});
+  assert.equal(reload.dialog.open,true);
+  assert.equal(reload.requests.length,0);
+  assert.equal(tracker({choice:accepted}).dialog.open,false);
+  assert.equal(next.requests.length,0);
+  next.choose('yes');
+  assert.equal(next.requests.length,1);
+  next.choose('no');
+  assert.ok(next.requests[0].signal.aborted);
+  assert.equal(next.storage.size,0);
+});
+test('invalid or expired preferences require a new choice', () => {
+  for (const choice of ['invalid', JSON.stringify({analytics:'yes',at:Date.now()}),
+    ...[true,false].map(analytics=>JSON.stringify({analytics,at:Date.now()-(analytics?365:184)*86400000}))]) {
+    const run = tracker({choice});
+    assert.ok(run.dialog.open);
+    assert.equal(run.requests.length,0);
+    assert.equal(run.storage.size,0);
+  }
+});
+test('withdrawal in another tab stops scheduled retries', async () => {
+  const run = tracker({fail:true});
+  await settle();
+  run.local.delete(choiceKey);
+  run.events.get('storage')({key:choiceKey});
+  await run.timers.find(t=>t.ms===15000).f();
+  assert.equal(run.requests.length,1);
+  assert.equal(run.storage.size,0);
+});
 test('visit deduplication survives reload, while an expired visit gets a new ID', async () => {
   const first = tracker(); await settle();
   assert.equal(first.requests.length, 1);
   assert.equal(tracker({ storage: first.storage }).requests.length, 0);
-  const previous = JSON.parse(first.storage.get('hsw-visit-v1'));
-  first.storage.set('hsw-visit-v1', JSON.stringify({ ...previous, at: Date.now() - 31 * 60000 }));
+  const previous = JSON.parse(first.storage.get('hsw-visit-v2'));
+  first.storage.set('hsw-visit-v2', JSON.stringify({ ...previous, at: Date.now() - 31 * 60000 }));
   const next = tracker({ storage: first.storage });
   assert.equal(next.requests.length, 1);
   assert.notEqual(JSON.parse(next.requests[0].body).visit_id, previous.id);
@@ -75,7 +128,12 @@ test('referrer is categorized without sending its URL, and storage failure does 
   await settle();
   const payload = JSON.parse(run.requests[0].body);
   assert.equal(payload.visit_source, 'search');
-  assert.equal(Object.keys(payload).length, 4);
+  assert.equal(payload.visit_provider,'google');
+  assert.equal(payload.visit_page,'article');
+  assert.equal(payload.consent_version,1);
+  assert.equal(run.requests[0].referrerPolicy,'no-referrer');
+  assert.equal(run.requests[0].credentials,'omit');
+  assert.ok(!run.requests[0].body.includes('private-slug'));
   assert.ok(!run.requests[0].body.includes('private-query'));
 });
 test('network retries keep the same ID and stop after three attempts', async () => {
@@ -84,11 +142,27 @@ test('network retries keep the same ID and stop after three attempts', async () 
   await run.timers.find(t => t.ms === 30000).f();
   assert.equal(run.requests.length, 3);
   assert.equal(new Set(run.requests.map(r => JSON.parse(r.body).visit_id)).size, 1);
-  assert.equal(run.events.size, 0);
+  assert.ok(!run.events.has('online') && !run.events.has('visibilitychange'));
 });
 test('missing database migration does not trigger repeated calls', async () => {
   const run = tracker({ response: { ok: false, status: 404 } }); await settle();
   assert.equal(run.requests.length, 1);
-  assert.equal(run.timers.filter(t => t.ms >= 15000).length, 0);
-  assert.equal(run.events.size, 0);
+  assert.equal(run.timers.filter(t => [15000,30000].includes(t.ms)).length, 0);
+  assert.ok(!run.events.has('online') && !run.events.has('visibilitychange'));
+});
+
+test('confirming the current choice does not count another visit or extend consent', async () => {
+  const run = tracker();
+  await settle();
+  run.choose('yes');
+  assert.equal(run.local.get(choiceKey), accepted);
+  assert.equal(run.requests.length, 1);
+  assert.equal(run.dialog.open, false);
+});
+test('browsers without randomUUID skip analytics and can still withdraw consent', () => {
+  const run = tracker({noUUID:true});
+  assert.equal(run.requests.length, 0);
+  assert.equal(run.storage.size, 0);
+  run.choose('no');
+  assert.equal(JSON.parse(run.local.get(choiceKey)).analytics, false);
 });

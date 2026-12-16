@@ -239,5 +239,6 @@
   addEventListener('news-auth-change',()=>{loaded=false;proposals=[];feedEpoch++;renderProposals();if(location.hash==='#community'){if(loading)loading.finally(()=>loadCommunity());else loadCommunity();}});
   let storedLanguage;try{storedLanguage=storage?.getItem(LANGUAGE_KEY)||storage?.getItem('hsw-language');}catch{}
   setLanguage(resolveLanguage(location.search||'',storedLanguage),false);
+  window.HSWCookies?.start({url:CONFIG.url,publishableKey:CONFIG.key});
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 })();
