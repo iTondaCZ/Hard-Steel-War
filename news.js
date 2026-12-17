@@ -148,7 +148,7 @@
     ['#community-status','#comments-status','#comment-form-status','#proposal-form-status','#toast'].forEach(selector=>{const el=$(selector);if(el.textContent)el.textContent=t(el.textContent);});
   }
   function renderLead(){
-    const featured=posts.find(p=>p.id==='nove-stroje-heat'),art={src:'icons/icon-512.png',caption:'Znak Hard Steel War'};
+    const featured=posts.find(p=>p.id==='plan-vyvoje'),art={src:'icons/icon-512.png',caption:'Znak Hard Steel War'};
     $('#featured-story').innerHTML=`<a class="featured" href="#post=${escape(featured.id)}"><div class="featured-image"><img src="${art.src}" width="1200" height="650" alt=""><span class="image-caption">${escape(t(art.caption))}</span></div><div class="featured-copy">${meta(featured)}<h2>${escape(featured.title)}</h2><p>${escape(featured.summary)}</p><span class="read-link">${escape(t('Číst celý článek →'))}</span></div></a>`;
     const latest=filterPosts(posts,'all','');
     $('#latest-headline').textContent=latest[0].title;$('#latest-headline').setAttribute('href','#post='+latest[0].id);

@@ -1,6 +1,18 @@
 // Editorial archive. Add a unique slug, an ISO date and plain-text sections for each post.
 // Published updates describe changes already present in the game; proposals live separately.
 window.HSW_NEWS_POSTS = [
+  {id:'statistiky-navstev',date:'2026-12-16',category:'announcement',title:'Statistiky návštěv máš pod kontrolou',summary:'V okně Cookies a soukromí si vybereš, jestli nám pomůžeš se statistikami návštěv. Hrát i založit si účet můžeš v obou případech.',visual:'30 MIN',sections:[
+    {heading:'Co se počítá jako návštěva?',text:'Pokud statistiky povolíš, prohlížeč si na 30 minut uloží náhodné ID návštěvy. Do Supabase odešleme toto ID, čas, zdroj návštěvy, vstupní stránku, jazyky a základní údaje o zařízení, systému, prohlížeči a zobrazení. Statistiky uchováváme 90 dní.'},
+    {heading:'Kde volbu změnit?',text:'Otevři Cookies a soukromí v nastavení hry nebo v patičce stránky. Souhlas platí rok a můžeš ho kdykoli odvolat. Pokud statistiky odmítneš, při dalším načtení stránky se tě zeptáme znovu.'}
+  ]},
+  {id:'plan-vyvoje',date:'2026-12-13',category:'update',title:'Co má přijít do hry jako první?',summary:'V Plánu vývoje uvidíš, na čem právě pracujeme. Přihlas se herním účtem a dej hlas změnám, které chceš v Hard Steel War vidět.',visual:'−1 / +1',sections:[
+    {heading:'Od nápadu po hotovou změnu',text:'V horní nabídce Novinek otevři Plán vývoje. V prvním sloupci najdeš plánované úkoly. Ve sloupci Právě děláme uvidíš rozpracované změny a v části Hotovo zůstanou dokončené úkoly ještě sedm dní.'},
+    {heading:'Která změna ti v bitvě nejvíc chybí?',text:'Po přihlášení můžeš dát každému úkolu jeden hlas pro nebo proti. Když změníš názor, hlas můžeš obrátit nebo stáhnout. Pokud svůj nápad v plánu nenajdeš, otevři komunitní sekci a vyber Přidat návrh.'}
+  ]},
+  {id:'videa-ze-hry',date:'2026-12-12',category:'announcement',title:'Klipy z bojiště najdeš přímo v Novinkách',summary:'V záložce Videa si můžeš pustit záběry z Hard Steel War z Instagramu i TikToku.',visual:'REELS',sections:[
+    {heading:'Vyber si klip',text:'Otevři Videa v horní nabídce a vyber záznam, který tě zajímá. Pokud se přehrávač nespustí, pod videem najdeš odkaz na původní příspěvek.'},
+    {heading:'Přehrávání povoluješ zvlášť',text:'Instagram nebo TikTok se připojí až po tvém svolení pro vybraný klip. Jakmile přehrávač zavřeš nebo odejdeš ze sekce Videa, stránka ho odpojí. Souhlas se statistikami návštěv přehrávače nezapíná.'}
+  ]},
   {id:'nove-logo',date:'2026-12-11',category:'announcement',title:'Nový znak. Stejná ocel.',summary:'Panther v kruhovém znaku je novou tváří Hard Steel War — od hangáru až po ikonu na telefonu.',visual:'HSW',sections:[
     {heading:'Panther v hlavní roli',text:'Hard Steel War má nový znak s tankem Panther v kruhu a v charakteristické zelené barvě hry. Najdeš ho v horní liště hangáru, na kartě prohlížeče i mezi ikonami nainstalované aplikace.'},
     {heading:'Hra na dosah',text:'Nové ikony se používají také při přidání hry na plochu telefonu. Po načtení aktuální verze webu se vzhled sjednotí s hangárem. Jde o vizuální změnu; tanky a postup zůstávají navázané na tvůj dosavadní profil.'}

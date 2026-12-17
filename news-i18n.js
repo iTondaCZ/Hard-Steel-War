@@ -26,6 +26,18 @@
     'Pro návrh stačí e-mail. Hlasuješ jako {name}.':'All you need to suggest an idea is an email. Voting as {name}.'
   };
   const posts = {
+    'statistiky-navstev':{title:'You control visit analytics',summary:'Choose whether to share visit data in Cookies and privacy. You can play and create an account either way.',sections:[
+      {heading:'What counts as a visit?',text:'If you allow analytics, your browser stores a random visit ID for 30 minutes. We send that ID to Supabase along with the time, traffic source, entry page, languages and basic details about your device, operating system, browser and display. We keep the statistics for 90 days.'},
+      {heading:'Where can I change my choice?',text:'Open Cookies and privacy in the game settings or the page footer. Consent lasts a year and you can withdraw it at any time. If you decline, we will ask again the next time you load the page.'}
+    ]},
+    'plan-vyvoje':{title:'What should we add first?',summary:'See what we’re working on in the Roadmap. Sign in with your game account and vote for the changes you want to see in Hard Steel War.',sections:[
+      {heading:'From idea to completion',text:'Open the Roadmap in the News navigation bar. The first column lists planned tasks, the second shows work in progress and the last keeps completed tasks visible for seven days.'},
+      {heading:'What do you miss most in battle?',text:'Sign in to vote each task up or down. You get one vote per task and can change or withdraw it at any time. If your idea is missing, head to the community section and submit a proposal.'}
+    ]},
+    'videa-ze-hry':{title:'Watch battlefield clips right here in News',summary:'The Videos tab brings together Hard Steel War footage from Instagram and TikTok.',sections:[
+      {heading:'Pick a clip',text:'Open Videos in the navigation bar and choose a clip. If the player fails to load, use the link below the video to open the original post.'},
+      {heading:'You choose when the player loads',text:'Instagram or TikTok connects only when you allow the player for the selected clip. Closing the player or leaving Videos removes it from the page. Allowing visit analytics does not enable video players.'}
+    ]},
     'nove-logo':{title:'A new emblem. The same steel.',summary:'A Panther inside a roundel is the new face of Hard Steel War, from the hangar to your phone’s home screen.',sections:[
       {heading:'The Panther takes centre stage',text:'Hard Steel War has a new emblem: a Panther tank inside a circle in the game’s familiar green. You will find it in the hangar header, your browser tab and the installed app icons.'},
       {heading:'The game within reach',text:'The new icons are also used when you add the game to your phone’s home screen. Loading the latest website version brings the look in line with the hangar. This is a visual change; your tanks and progress remain attached to your existing profile.'}
