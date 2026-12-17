@@ -132,7 +132,9 @@
   const text=(selector,value)=>{$(selector).textContent=t(value);};
   const notice=(message,error=false)=>{const el=$('#community-status');el.textContent=t(message);el.hidden=!message;el.classList.toggle('error',error);};
   const minutes=post=>readingTime(post)+' '+t('min čtení');
-  const image=post=>post.id==='nove-logo'?{src:'icons/icon-512.png',style:'logo',caption:'Znak Hard Steel War'}:{src:['prustrel-a-kamery','vyzkumny-strom','opravy-ukladani','ucty-a-ukladani','customizace'].includes(post.id)?'news-media/workshop.svg':'news-media/battlefield.svg',style:'',caption:'Herní ilustrace · Hard Steel War'};
+  const image=post=>post.id==='nove-logo'
+    ? {src:'icons/icon-512.png',style:'logo',caption:'Znak Hard Steel War'}
+    : {src:`news-media/${post.id}.jpg`,style:'',caption:'Herní ilustrace · Hard Steel War'};
   const meta=post=>`<div class="meta"><span class="tag">${escape(t(categoryNames[post.category]))}</span><time datetime="${escape(post.date)}">${escape(date(post.date))}</time><span>${escape(minutes(post))}</span></div>`;
   function toast(message){text('#toast',message);$('#toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').hidden=true,4500);}
   function applyStaticLanguage(){
@@ -148,7 +150,7 @@
     ['#community-status','#comments-status','#comment-form-status','#proposal-form-status','#toast'].forEach(selector=>{const el=$(selector);if(el.textContent)el.textContent=t(el.textContent);});
   }
   function renderLead(){
-    const featured=posts.find(p=>p.id==='plan-vyvoje'),art={src:'icons/icon-512.png',caption:'Znak Hard Steel War'};
+    const featured=posts.find(p=>p.id==='plan-vyvoje'),art=image(featured);
     $('#featured-story').innerHTML=`<a class="featured" href="#post=${escape(featured.id)}"><div class="featured-image"><img src="${art.src}" width="1200" height="650" alt=""><span class="image-caption">${escape(t(art.caption))}</span></div><div class="featured-copy">${meta(featured)}<h2>${escape(featured.title)}</h2><p>${escape(featured.summary)}</p><span class="read-link">${escape(t('Číst celý článek →'))}</span></div></a>`;
     const latest=filterPosts(posts,'all','');
     $('#latest-headline').textContent=latest[0].title;$('#latest-headline').setAttribute('href','#post='+latest[0].id);

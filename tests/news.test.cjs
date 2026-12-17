@@ -36,6 +36,17 @@ test('logout while login is pending cannot restore the account',async()=>{
  release(response({access_token:'access',refresh_token:'refresh',user:{id:'player'}}));
  await assert.rejects(pending,/Relace byla změněna/);assert.equal(s.client.session(),null);
 });
+test('every story has distinct artwork available offline',()=>{
+  const {posts}=setup();
+  const worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  const files=posts.map(({id})=>id==='nove-logo'?'icons/icon-512.png':`news-media/${id}.jpg`);
+  const artwork=new Set();
+  for(const file of files){
+    assert.ok(worker.includes(`'./${file}'`),file);
+    artwork.add(fs.readFileSync(path.join(root,file),'base64'));
+  }
+  assert.equal(artwork.size,posts.length);
+});
 test('two category filters cover the complete news archive',()=>{
  const {api,posts}=setup();const combined=[...api.filterPosts(posts,'news',''),...api.filterPosts(posts,'info','')];
  assert.equal(combined.length,posts.length);assert.equal(new Set(combined.map(p=>p.id)).size,posts.length);

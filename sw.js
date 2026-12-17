@@ -11,7 +11,7 @@
 // You don't need to edit this file when you update index.html. Change CACHE only
 // if you change the FILES list below.
 
-const CACHE = 'hsw-app-v9';
+const CACHE = 'hsw-app-v10';
 const NETWORK_TIMEOUT_MS = 4000;
 const FILES = [
   './',
@@ -27,8 +27,19 @@ const FILES = [
   './news-auth.js',
   './news-roadmap.js',
   './news-videos.js',
-  './news-media/battlefield.svg',
-  './news-media/workshop.svg',
+  './news-media/plan-vyvoje.jpg',
+  './news-media/statistiky-navstev.jpg',
+  './news-media/videa-ze-hry.jpg',
+  './news-media/nove-stroje-heat.jpg',
+  './news-media/prustrel-a-kamery.jpg',
+  './news-media/vyzkumny-strom.jpg',
+  './news-media/opravy-ukladani.jpg',
+  './news-media/teren-a-boti.jpg',
+  './news-media/posadka-a-zvuk.jpg',
+  './news-media/vnitrnosti-tanku.jpg',
+  './news-media/customizace.jpg',
+  './news-media/ucty-a-ukladani.jpg',
+  './news-media/top5.jpg',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
