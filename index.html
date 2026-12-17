@@ -1890,7 +1890,7 @@ const CONTENT_TRANSLATIONS=[
  ['Každý zásah má svou cestu','Every hit has a path'],
  ['Účinná tloušťka pancíře závisí na úhlu dopadu, straně korby i vzdálenosti. Prudký úhel může střelu odrazit. Průnik poškodí modul podle místa zásahu: pásy zastaví tank, motor omezí pohyb, věž zpomalí míření a závěr znemožní palbu. Zásah munice nebo vyřazení posádky může stroj zničit.','Effective armor thickness depends on impact angle, hull side and distance. Steep angles can cause ricochets. Penetrations damage modules near the hit: tracks stop movement, the engine limits mobility, turret damage slows aiming and a broken breech prevents firing. An ammunition hit or crew loss can destroy a vehicle.'],
  ['Přežij další minutu','Survive another minute'],
- ['Mapy zahrnují městské bloky, průmyslové dvory, otevřenou rovinu i krajinu s mnoha menšími kopci. Řeku přejížděj přes mosty; hluboká voda je neprůjezdná. Kryj boky a využívej terén i budovy. Kouř ztíží botům zaměřování a umožní opravu. Písek, bahno a hluboký sníh zpomalují přesun; cesty jsou rychlejší. Po zničení dostaneš další stroj za cenu týmových bodů.','Maps range from city blocks and industrial yards to open plains and landscapes with many smaller hills. Cross rivers on bridges; deep water is impassable. Protect your flanks and use terrain and buildings. Smoke obstructs bot vision and helps you repair. Sand, mud and deep snow slow movement; roads are faster. After destruction, a reserve tank costs team tickets.'],
+ ['Mapy zahrnují městské bloky, průmyslové dvory, otevřenou rovinu i krajinu s mnoha menšími kopci. Tiger I, Tiger II a Maus mohou jezdit po dně bez časového omezení. PT-76 plave. Jakmile voda dosáhne 55 % výšky ostatních tanků, mají pět sekund na návrat do mělčiny. Kryj boky a využívej terén i budovy. Kouř ztíží botům zaměřování a umožní opravu. Písek, bahno a hluboký sníh zpomalují přesun; cesty jsou rychlejší. Po zničení dostaneš další stroj za cenu týmových bodů.','Maps range from city blocks and industrial yards to open plains and landscapes with many smaller hills. The Tiger I, Tiger II and Maus can drive underwater indefinitely. The PT-76 floats. Other tanks have five seconds to reach shallower water once 55% of their height is submerged. Protect your flanks and use terrain and buildings. Smoke obstructs bot vision and helps you repair. Sand, mud and deep snow slow movement; roads are faster. After destruction, a reserve tank costs team tickets.'],
  ['Postup zůstává u tebe','Your progress stays with you'],
  ['Výzkum se ukládá automaticky v tomto prohlížeči. S hráčským účtem se ukládá i do cloudu, takže můžeš pokračovat na jiném zařízení. V nastavení lze stáhnout a později načíst zálohu postupu nebo změnit motiv. Vymazání dat webu smaže postup, který není uložený v účtu.','Research saves automatically in this browser. With a player account it is also saved to the cloud, so you can continue on another device. In Settings you can download and restore a progress backup or change the theme. Clearing site data deletes progress that is not saved to an account.'],
  ['Vyber obrázek do 20 MB.','Choose an image up to 20 MB.'],
@@ -3873,6 +3873,8 @@ const MAPS=['valley','desert','winter','city','works','plains'].map(id=>assemble
 
 const tanksById=new Map(TANKS.map(t=>[t.id,t]));
 function getTank(id) { return tanksById.get(id) || TANKS[0]; }
+const snorkelTanks=new Set(['tigerh1','tigere','tiger2','maus']);
+const hasSnorkel=type=>snorkelTanks.has(type);
 // Where a vehicle rests. Amphibious ones (a draft in metres) float with the
 // hull that deep in water deeper than that, and sit on the bed elsewhere.
 function tankGround(mapId,type,x,z,y){
@@ -4085,11 +4087,11 @@ function tankLayout(type){
     tracks(.95,L*.86);
   }
   crew.sort((a,b)=>CREW_ROLES.indexOf(a.role)-CREW_ROLES.indexOf(b.role));
-  const layout={crew,parts,width:visW,length:visL,turretBaseY:base,turretOffsetZ:geo.turretOffsetZ};
+  const layout={crew,parts,width:visW,length:visL,height:base+roof,turretBaseY:base,turretOffsetZ:geo.turretOffsetZ};
   layouts.set(type,layout);return layout;
 }
 
-return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,tankGround,afloat,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
+return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,tankGround,afloat,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,hasSnorkel,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
 })();
 MODULES["tactics.js"]=(()=>{
 const {getTank,waterBetween} = MODULES["data.js"];
@@ -4382,7 +4384,7 @@ function weaponFrame(tank,mapId,options={}){
 function solveWeaponAim(tank,mapId,target,frame=weaponFrame(tank,mapId)){
  const pose=frame.pose,geometry=frame;
  const dx=target.x-frame.root.x,dz=target.z-frame.root.z,rootRange=Math.max(1,Math.hypot(dx,dz));
- const worldYaw=Math.atan2(dx,dz),local=pose.inverse({x:dx,y:target.y-frame.root.y-geometry.gunY,z:dz});
+ const local=pose.inverse({x:dx,y:target.y-frame.root.y-geometry.gunY,z:dz});
  let yaw=(tank.angle||0)+Math.atan2(local.x,local.z),rawPitch=0;
  // The admin mount can point anywhere on the sphere. Solve the short
  // ballistic arc in world space first, then rotate it into the hull frame.
@@ -4401,7 +4403,8 @@ function solveWeaponAim(tank,mapId,target,frame=weaponFrame(tank,mapId)){
  // Solve barrel elevation relative to the inclined hull, including gravity.
  for(let iteration=0;iteration<3;iteration++){
   const pivot=weaponFrame(tank,mapId,{yaw,pitch:0}).pivot,
-    range=Math.max(.5,Math.hypot(target.x-pivot.x,target.z-pivot.z));
+    targetX=target.x-pivot.x,targetZ=target.z-pivot.z,
+    range=Math.max(.5,Math.hypot(targetX,targetZ));
   const ly=yaw-(tank.angle||0),sn=Math.sin(ly),cs=Math.cos(ly);
   const heightAt=p=>{
     const dir=pose.transform({x:sn*Math.cos(p),y:Math.sin(p),z:cs*Math.cos(p)}),
@@ -4413,7 +4416,8 @@ function solveWeaponAim(tank,mapId,target,frame=weaponFrame(tank,mapId)){
   for(let i=0;i<28;i++){const mid=(lo+hi)/2;if(heightAt(mid)<target.y)lo=mid;else hi=mid;}
   rawPitch=(lo+hi)/2;
   const cosPitch=Math.cos(rawPitch);
-  const actual=pose.transform({x:sn*cosPitch,y:Math.sin(rawPitch),z:cs*cosPitch}),delta=worldYaw-Math.atan2(actual.x,actual.z);
+  const actual=pose.transform({x:sn*cosPitch,y:Math.sin(rawPitch),z:cs*cosPitch}),
+    delta=Math.atan2(targetX,targetZ)-Math.atan2(actual.x,actual.z);
   yaw+=Math.atan2(Math.sin(delta),Math.cos(delta));
  }
  const pitch=clamp(rawPitch,geometry.minPitch,geometry.maxPitch);
@@ -4425,9 +4429,8 @@ return {GRAVITY,secondaryWeaponGeometry,weaponGeometry,hullPose,weaponFrame,solv
 MODULES["simulation.js"]=(()=>{
 const {TacticalDirector} = MODULES["tactics.js"];
 const {ObstacleIndex,Lattice} = MODULES["spatial.js"];
-// Tanks with deep-wading gear (Maus, both Tiger I variants); the rest drown.
-const WADERS=new Set(['maus','tigerh1','tigere']),DROWN_TIME=5;
-const { TANKS, getTank, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, tankGround, afloat, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, tankLayout, armorPlates } = MODULES["data.js"];
+const DROWN_TIME=5;
+const { TANKS, getTank, hasSnorkel, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, tankGround, afloat, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, waterLevel, tankLayout, armorPlates } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, secondaryWeaponGeometry, solveWeaponAim, GRAVITY } = MODULES["ballistics.js"];
 const TAU = Math.PI * 2;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -4994,7 +4997,7 @@ class Game {
     }
     Object.assign(t,{x,z,y:surfaceHeight(this.map.id,x,z),angle:t.team===0?0:Math.PI,turretAngle:t.team===0?0:Math.PI,speed:0,yawVelocity:0,
       alive:true,fall:0,drone:null,flight:null,reload:0,secondaryReload:0,mgCooldown:0,mgHeat:0,mgOverheated:false,modules:{engine:100,tracks:100,turret:100,breech:100,ammo:100,crew:100},repair:0,fire:0,respawnIn:0,
-      smoke:0,smokes:5,smokeCooldown:0,missiles:t.type==='bmpt'?4:0,missileReload:0,_barrelIndex:0,health:100,maxSpeed:(t.developer?350:spec.speed)/3.6,width:spec.width??(spec.role==='Těžký tank'||t.type==='bmpt'?4.0:3.45),length:spec.length??(spec.role==='Těžký tank'||t.type==='bmpt'?7.2:6.5),
+      smoke:0,smokes:5,smokeCooldown:0,_smokeDecided:false,drown:0,missiles:t.type==='bmpt'?4:0,missileReload:0,_barrelIndex:0,health:100,maxSpeed:(t.developer?350:spec.speed)/3.6,width:spec.width??(spec.role==='Těžký tank'||t.type==='bmpt'?4.0:3.45),length:spec.length??(spec.role==='Těžký tank'||t.type==='bmpt'?7.2:6.5),
       _aimX:x,_aimZ:z+sign*100,_aimY:null,sightRange:0,_playerDamage:0,gunPitch:0,_think:this._rand()*.3,_targetId:null,_goal:null,_path:[],_pathAge:99,_reaction:this._rules.reaction,
       _approachKey:null,_approach:null,_approachDone:false,_observed:null,_flankDone:null,_crossing:null,_crossed:null,_order:null,_tactic:null,_sightChecks:new Map(),
       _slopeStall:0,_escapeSlope:null,_avoidSlope:null,_stuck:0,_reverse:0,_lastX:x,_lastZ:z,_lastPlayerHit:-999,_fireSource:null,_repairTotal:0,_captureClock:0,lastHit:null,lastKiller:null});
@@ -5059,14 +5062,16 @@ class Game {
         t.repair=Math.max(0,t.repair-dt);
         if(t.repair===0){
           this._repairInternals(t);
+          t._smokeDecided=false;
           t.fire=0;
           this._event({type:'repair',text:'Oprava dokončena',x:t.x,z:t.z,team:t.team,targetId:t.id,playerRelated:t.isPlayer});
         }
       }
       if(t.drone)this.flyDrone(t,dt,t.isPlayer?input:this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else if(t.isPlayer)this._playerControl(t,dt,input);else if(t.isHuman)this._playerControl(t,dt,this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else this._botControl(t,dt);
       t.y=tankGround(this.map.id,t.type,t.x,t.z,t.y);t.health=t.modules.crew;
-      // Deep water: the Maus and the Tiger I wade through, the PT-76 swims, every other tank drowns.
-      if(!t.flight&&!t.developer&&!WADERS.has(t.type)&&!getTank(t.type).draft&&blockedAt(this.map.id,t.x,t.z,t.y)){
+      // Measure from the current support surface, including bridge decks.
+      if(!t.flight&&!t.developer&&!hasSnorkel(t.type)&&!getTank(t.type).draft&&
+        waterLevel(this.map.id,t.x,t.z)-t.y>=tankLayout(t.type).height*.55){
         t.drown=(t.drown||0)+dt;
         if(t.drown>=DROWN_TIME){damageCrew(t,100);syncModules(t);this._destroy(t,null,'Tank utonul');continue;}
       }else t.drown=0;
@@ -5144,24 +5149,23 @@ class Game {
     const top=t.developer?350:swimming?spec.swimSpeed:botM18?(throttle<0?20:75):spec.speed;
     const max=(top/3.6)*(swimming?1:t.developer||t.type==='m18'?Math.min(1,ground.speed):ground.speed)*terrainBonus*engine*tracks*clamp(1-uphill*.85,.35,1);
     if(!t.isPlayer&&!t.isHuman&&engine&&tracks)t._slopeStall=uphill>.76&&Math.abs(throttle)>.15?(t._slopeStall||0)+dt:Math.max(0,(t._slopeStall||0)-dt*.4);
-    const desired=uphill>.8?0:max*throttle*(throttle<0&&!botM18?.42:1);
+    const straightSpeed=uphill>.8?0:max*throttle*(throttle<0&&!botM18?.42:1);
+    const turnSpeedLoss=swimming?0:.32*clamp(Math.abs(straightSpeed)/12,0,1)*steer*steer;
+    const desired=straightSpeed*(1-turnSpeedLoss);
     const baseAccel=t.developer?23:spec.acceleration??(spec.role==='Těžký tank'?3.3:4.7);
-    // The developer Maus and player-driven M18 get much stronger brakes, both when coasting
-    // and when the opposite direction is pressed (braking stops at zero before reversing).
-    const strongBrakes=t.developer||(t.type==='m18'&&(t.isPlayer||t.isHuman));
-    const opposing=Math.sign(desired)!==Math.sign(t.speed);
-    if(strongBrakes&&t.speed!==0&&(opposing||Math.abs(desired)<Math.abs(t.speed))){
-      const brake=baseAccel*7;
-      t.speed+=clamp((opposing?0:desired)-t.speed,-brake*dt,brake*dt);
-    } else {
-      const accel=baseAccel*(Math.abs(desired)<Math.abs(t.speed)?2.3:1);
-      t.speed+=clamp(desired-t.speed,-accel*dt,accel*dt);
-    }
+    // Brake to zero before accelerating in the opposite direction.
+    const targetSpeed=desired*t.speed<0?0:desired;
+    const braking=Math.abs(targetSpeed)<Math.abs(t.speed);
+    const brakeMultiplier=t.developer||(t.type==='m18'&&!botM18)?10:5;
+    const accel=baseAccel*(braking?brakeMultiplier:1);
+    t.speed+=clamp(targetSpeed-t.speed,-accel*dt,accel*dt);
     if(Math.abs(slope)>.8&&tracks&&engine)t.speed-=slope*3.5*dt;
     const agile=t.developer||t.type==='m18';
-    const turn=(t.developer?3.2:spec.turnRate??(spec.role==='Těžký tank'?.69:.92))*tracks*engine*(spec.wheeled?Math.min(1,Math.abs(t.speed)/4):1)*(agile?1:1-.45*Math.min(1,Math.abs(t.speed)/(max||1)));
+    const speedTurnBoost=swimming?(agile?1:1-.45*Math.min(1,Math.abs(t.speed)/(max||1))):1.15+.45*clamp(Math.abs(t.speed)/12,0,1);
+    const turn=(t.developer?3.2:spec.turnRate??(spec.role==='Těžký tank'?.69:.92))*tracks*engine*(spec.wheeled?Math.min(1,Math.abs(t.speed)/4):1)*speedTurnBoost;
     const targetYaw=steer*turn;
-    t.yawVelocity=(t.yawVelocity||0)+clamp(targetYaw-(t.yawVelocity||0),-(agile?10:3.8)*dt,(agile?10:3.8)*dt);
+    const yawAcceleration=agile?10:swimming?3.8:6;
+    t.yawVelocity=(t.yawVelocity||0)+clamp(targetYaw-(t.yawVelocity||0),-yawAcceleration*dt,yawAcceleration*dt);
     if(!tracks||!engine)t.yawVelocity=0;
     const turnDelta=t.yawVelocity*dt;
     t.angle=norm(t.angle+turnDelta);
@@ -5171,7 +5175,7 @@ class Game {
     const ox=t.x,oz=t.z,nx=clamp(ox+Math.sin(t.angle)*t.speed*dt,-bound,bound),
       nz=clamp(oz+Math.cos(t.angle)*t.speed*dt,-bound,bound);
     // Players and wading bots may enter deep water; other bots keep to the banks.
-    const wade=t.isPlayer||t.isHuman||t.developer||WADERS.has(t.type)||!!spec.draft;
+    const wade=t.isPlayer||t.isHuman||t.developer||hasSnorkel(t.type)||!!spec.draft;
     const geometry=weaponGeometry(t.type),body={width:t.width,length:t.length,angle:t.angle,height:geometry.turretBaseY+(geometry.turretHeight??1)};
     if(Math.abs(t.speed)>TREE_RAM_SPEED)this._ramTrees(t,nx,nz);
     const free=(x,z)=>this._free(x,z,t.width*.52,wade,this._rammed)&&(tankGround(this.map.id,t.type,x,z,t.y)-tankGround(this.map.id,t.type,ox,oz,t.y)<=Math.hypot(x-ox,z-oz)*.85+.03)&&bridgeAllows(this.map.id,ox,oz,x,z,t.y,body)&&!this.tanks.some(other=>other!==t&&!other.fall&&!other.flight&&other.alive&&Math.hypot(other.x-x,other.z-z)<(other.width+t.width)*.61);
@@ -5392,11 +5396,32 @@ class Game {
     if(this.finished||!t.alive||t.modules.crew<=0||t.modules.turret<=0||(t.mgCooldown||0)>0||t.mgOverheated)return false;
     // The coaxial gun needs the gunner, the bow gun the radio operator.
     if(seatFactor(t,'gunner')<=0&&seatFactor(t,'radio')<=0)return false;
-    const frame=weaponFrame(t,this.map.id),side=.35;
-    const pivot={x:frame.pivot.x+Math.cos(t.turretAngle)*side,y:frame.pivot.y,z:frame.pivot.z-Math.sin(t.turretAngle)*side};
+    const frame=weaponFrame(t,this.map.id),side=.35,localYaw=frame.yaw-(t.angle||0);
+    const offset=frame.pose.transform({x:Math.cos(localYaw)*side,y:0,z:-Math.sin(localYaw)*side});
+    const pivot={x:frame.pivot.x+offset.x,y:frame.pivot.y+offset.y,z:frame.pivot.z+offset.z};
     const muzzle={x:pivot.x+frame.direction.x*.8,y:pivot.y+frame.direction.y*.8,z:pivot.z+frame.direction.z*.8};
-    const yaw=t.turretAngle+(this._rand()-.5)*.006,pitch=t.gunPitch+(this._rand()-.5)*.004,speed=820;
-    const shell={id:`mg-${++this._serial}`,...muzzle,vx:Math.sin(yaw)*Math.cos(pitch)*speed,vy:Math.sin(pitch)*speed,vz:Math.cos(yaw)*Math.cos(pitch)*speed,team:t.team,shooterId:t.id,penetration:13,damageScale:.035,weapon:'machinegun',missile:false,age:0,distance:0};
+    const speed=820,cannonHorizontal=Math.hypot(frame.direction.x,frame.direction.z);
+    let aimYaw=localYaw,aimPitch=frame.pitch;
+    if(cannonHorizontal>.001&&Number.isFinite(t._aimX)&&Number.isFinite(t._aimZ)){
+      // Match the cannon's trajectory at the sighted range while the turret traverses.
+      const cannonRange=((t._aimX-frame.muzzle.x)*frame.direction.x+(t._aimZ-frame.muzzle.z)*frame.direction.z)/cannonHorizontal;
+      if(cannonRange>1){
+        const cannonTime=cannonRange/(frame.speed*cannonHorizontal);
+        const dx=frame.muzzle.x+frame.direction.x*frame.speed*cannonTime-muzzle.x,
+          dy=frame.muzzle.y+frame.direction.y*frame.speed*cannonTime-.5*GRAVITY*cannonTime**2-muzzle.y,
+          dz=frame.muzzle.z+frame.direction.z*frame.speed*cannonTime-muzzle.z;
+        const speedSquared=speed**2,dropTerm=GRAVITY*(dx*dx+dz*dz)+2*dy*speedSquared,
+          discriminant=speedSquared**2-GRAVITY*dropTerm;
+        if(discriminant>=0){
+          const local=frame.pose.inverse({x:dx,y:dropTerm/(speedSquared+Math.sqrt(discriminant)),z:dz});
+          aimYaw=Math.atan2(local.x,local.z);
+          aimPitch=Math.atan2(local.y,Math.hypot(local.x,local.z));
+        }
+      }
+    }
+    const yaw=aimYaw+(this._rand()-.5)*.006,pitch=aimPitch+(this._rand()-.5)*.004;
+    const direction=frame.pose.transform({x:Math.sin(yaw)*Math.cos(pitch),y:Math.sin(pitch),z:Math.cos(yaw)*Math.cos(pitch)});
+    const shell={id:`mg-${++this._serial}`,...muzzle,vx:direction.x*speed,vy:direction.y*speed,vz:direction.z*speed,team:t.team,shooterId:t.id,penetration:13,damageScale:.035,weapon:'machinegun',missile:false,age:0,distance:0};
     t.mgCooldown=.085;t.mgHeat=Math.min(1,(t.mgHeat||0)+.045);if(t.mgHeat>=1)t.mgOverheated=true;
     this._event({type:'shot',...muzzle,team:t.team,targetId:t.id,playerRelated:true,weapon:'machinegun'});
     const blocked=this._traceSegment(pivot,muzzle,t.id);
@@ -5441,7 +5466,7 @@ class Game {
   repairPlayer() {return this._startRepair(this.player);}
   smokePlayer() {return this._smoke(this.player);}
   respawnPlayer() {
-    if(this.finished||this.player.alive||this.player.respawnIn>0)return false;
+    if(this.finished||this.player.alive)return false;
     this._spawn(this.player);return true;
   }
   abandon() {if(!this.finished)this._finish(1,'Bitva opuštěna',true);return this.finished;}
@@ -5895,10 +5920,9 @@ class Game {
       }
       if(!t._goal||distance(t._goal,goal)>10||t._pathAge>4){t._goal=goal;t._path=this._pathfind(t,goal);t._pathAge=0;}
       const crippled=t.modules.engine<=0||t.modules.tracks<=0||t.modules.breech<=0||t.modules.turret<=0||t.fire>0;
-      // A crippled bot weighs up a smoke screen once per crippling: half the
-      // time, and never while its last screen is still standing.
+      // Roll once per crippling, when the bot first has a visible target.
       if(!crippled)t._smokeDecided=false;
-      if(crippled&&target&&!t._smokeDecided){t._smokeDecided=true;if(t.smoke<=0&&this._rand()<.5)this._smoke(t);}
+      if(crippled&&target&&!t._smokeDecided){t._smokeDecided=true;if(t.smoke<=0&&this._rand()<.01)this._smoke(t);}
       if(crippled&&t.repair<=0){t.speed*=.4;if(Math.abs(t.speed)<1)this._startRepair(t);}
       else if(!target&&MECHANICAL.some(k=>t.modules[k]<45)&&t.repair<=0){t.speed=0;this._startRepair(t);}
     }
@@ -6420,7 +6444,7 @@ class HostedBattle extends Game{
  launchNuke(){return this.player?.isHuman?this._launchHumanNuke(this.player):false;}
  command(id,name){
   const t=this.tanks.find(t=>t.id===id);if(!t?.isHuman||this.finished)return false;
-  if(name==='respawn'){if(t.alive||t.respawnIn>0)return false;this._spawn(t);return true;}
+  if(name==='respawn'){if(t.alive)return false;this._spawn(t);return true;}
   if(name==='fiveSahurs'||name==='fivePatapims')return this.devPower(name,t);
   if(name==='drone')return this.toggleDrone(t);
   if(name==='devtank')return this.enableDeveloperTank(t);
@@ -6613,7 +6637,7 @@ class ReplicaBattle extends Game{
  repairPlayer(){this.onCommand('repair');return true;}
  smokePlayer(){this.onCommand('smoke');return true;}
  fireMissilePlayer(){this.onCommand('missile');return true;}
- respawnPlayer(){if(!this.player.alive&&this.player.respawnIn<=0)this.onCommand('respawn');return false;}
+ respawnPlayer(){if(!this.finished&&!this.player.alive)this.onCommand('respawn');return false;}
  launchNuke(){
    if(this.finished||!this.player?.alive||!this.nuke.ready)return false;
    this.onCommand('nuke');return true;
@@ -9011,7 +9035,7 @@ return {ZOMBIE_UPGRADES,ZombieGame};
 MODULES["renderer.js"]=(()=>{
 
 const {normalizeAppearance,SKINS,PAINT_SIDES,PAINT_SURFACES,PAINT_EXTENT,parseWorkshopOBJ} = MODULES["appearance.js"];
-const { getTank, getMap, terrainHeight, surfaceHeight, tankGround, terrainAt, bareTerrainAt, waterLevel, TERRAIN, BRIDGE_FILL, tankLayout } = MODULES["data.js"];
+const { getTank, hasSnorkel, getMap, terrainHeight, surfaceHeight, tankGround, terrainAt, bareTerrainAt, waterLevel, TERRAIN, BRIDGE_FILL, tankLayout } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, hullPose, GRAVITY } = MODULES["ballistics.js"];
 // Loaded later than this module in tests that only build models.
 const internalsState = t => MODULES["simulation.js"].internalsState(t);
@@ -9484,7 +9508,22 @@ function addWorkshopModel(model,attachment){
 }
 
 function makeTank(id,appearance,enableBrush=false,brushTile=PAINT_TILE_BATTLE){
- const model=makeTankBase(id);model.layoutId=id;if(!appearance)return model;
+ const model=makeTankBase(id);model.layoutId=id;
+ if(hasSnorkel(id)){
+   const snorkel=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:'#4e5042',roughness:.82});
+   const pipe=new THREE.Mesh(CYL(),metal),intake=new THREE.Mesh(CYL(),metal);
+   intake.scale.set(.18,.16,.18);
+   snorkel.add(pipe,intake);snorkel.visible=false;
+   // Mount directly on the rotating roof, clear of the hatches.
+   const length=2.5;
+   pipe.scale.set(.12,length,.12);
+   pipe.position.y=length/2;
+   intake.position.y=length;
+   snorkel.position.set(0,id==='maus'?1.62:id==='tiger2'?1.22:1.12,-.82);
+   model.turret.add(snorkel);
+   model.snorkel=snorkel;
+ }
+ if(!appearance)return model;
  const a=normalizeAppearance(appearance,id),nation=getTank(id).nation,paint=model.skinMaterials[0];
  const skin=SKINS.find(s=>s.id===a.pattern);
  if(skin||a.pattern!=='factory'){
@@ -9612,7 +9651,8 @@ function makeTankBase(id) {
     else if ((t -= Math.PI * r) < straight * 2) { z = straight - t; y = .11 + 2 * r; a = Math.PI; }
     else { t -= straight * 2; a = Math.PI + t / r; z = -straight + Math.sin(a) * r; y = .11 + r * (1 - Math.cos(a)); }
     DUMMY.position.set(side * trackX, y, z);
-    DUMMY.rotation.set(a, 0, 0);
+    // Positive X rotation tilts the link's Z axis down, opposite the rising arc.
+    DUMMY.rotation.set(-a, 0, 0);
     DUMMY.scale.set(trackW, .16, pathLength / 52 * .91);
     DUMMY.updateMatrix();
     track.setMatrixAt(ti++, DUMMY.matrix);
@@ -9834,7 +9874,7 @@ function makeSpecialTank(id) {
         else if((t-=Math.PI*r)<straight*2){z=straight-t;y=.1+2*r;a=Math.PI;}
         else{t-=straight*2;a=Math.PI+t/r;z=-straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
         DUMMY.position.set(side*trackX,y,z);
-        DUMMY.rotation.set(a,0,0);
+        DUMMY.rotation.set(-a,0,0);
         DUMMY.scale.set(maus?.85:.48,.14,path/64*.93);
         DUMMY.updateMatrix();
         links.setMatrixAt(k++,DUMMY.matrix);
@@ -9943,7 +9983,7 @@ function makeBespokeTank(id){
         else if((t-=straight*2)<Math.PI*r){a=t/r;z=straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
         else if((t-=Math.PI*r)<straight*2){z=straight-t;y=.1+2*r;a=Math.PI;}
         else{t-=straight*2;a=Math.PI+t/r;z=-straight+Math.sin(a)*r;y=.1+r*(1-Math.cos(a));}
-        DUMMY.position.set(side*trackX,y,z);DUMMY.rotation.set(a,0,0);DUMMY.scale.set(run.links,.13,path/64*.93);DUMMY.updateMatrix();
+        DUMMY.position.set(side*trackX,y,z);DUMMY.rotation.set(-a,0,0);DUMMY.scale.set(run.links,.13,path/64*.93);DUMMY.updateMatrix();
         links.setMatrixAt(k++,DUMMY.matrix);
       }
       const y=run.wheel+.12;
@@ -10094,7 +10134,7 @@ function makeBmpt() {
       else if ((t -= Math.PI * r) < straight * 2) { z = straight - t; y = .12 + 2 * r; a = Math.PI; }
       else { t -= straight * 2; a = Math.PI + t / r; z = -straight + Math.sin(a) * r; y = .12 + r * (1 - Math.cos(a)); }
       DUMMY.position.set(side * trackX, y, z);
-      DUMMY.rotation.set(a, 0, 0);
+      DUMMY.rotation.set(-a, 0, 0);
       DUMMY.scale.set(.72, .16, path / 56 * .91);
       DUMMY.updateMatrix();
       tracks.setMatrixAt(index++, DUMMY.matrix);
@@ -12066,6 +12106,10 @@ class Renderer {
       }
       model.group.position.set(tank.x+shoveX,y+.035+lift,tank.z+shoveZ);model.group.rotation.set(0,0,0);
       model.hull.rotation.order='YXZ';model.hull.rotation.set(pose.pitch+kickPitch,a,pose.roll+kickRoll);
+      if(model.snorkel){
+        model.snorkel.visible=tank.alive&&!tank.flight&&
+          waterLevel(this.map.id,tank.x,tank.z)-y>tankLayout(tank.type).height*.55;
+      }
       for(const wheel of model.wheels||[]){
         wheel.spin.rotation.x+=(tank.speed||0)*dt/(wheel.radius||.65);
         wheel.root.rotation.y=wheel.front?clamp((tank.yawVelocity||0)*.65,-.45,.45):0;
@@ -12476,7 +12520,12 @@ class Renderer {
     if (!p?.alive || p.flight || p.drone) return null;
     const frame = weaponFrame(p, this.map.id), d = frame.direction, zero = sightSuperelevation(p.sightRange || 0, frame.speed);
     const pitch = Math.asin(clamp(d.y, -1, 1)) - zero, yaw = Math.atan2(d.x, d.z), c = Math.cos(pitch);
-    const v = new THREE.Vector3(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c).transformDirection(this.camera.matrixWorldInverse);
+    // Project at the surface under the cursor. Projecting a direction at
+    // infinity ignores the offset between the optic and the gun up close.
+    const aim = this.aimFromCenter(), pivot = frame.pivot;
+    const distance = Math.max(.5, Math.hypot(aim.x - pivot.x, aim.y - pivot.y, aim.z - pivot.z));
+    const v = new THREE.Vector3(Math.sin(yaw) * c, Math.sin(pitch), Math.cos(yaw) * c)
+      .multiplyScalar(distance).add(pivot).applyMatrix4(this.camera.matrixWorldInverse);
     const tan = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2), focal = this.height / 2 / tan;
     if (v.z > -.05) return null;
     // Range marks: how far below the sight line a shell falls at each range.
@@ -12573,7 +12622,13 @@ class Renderer {
       return;
     }
     if(event.weapon==='machinegun'){
-      if(event.type==='shot')this.spawnGlow(x,y,z,.65,.065,'#ffe2a0');
+      if(event.type==='shot'){
+        const player=this.game?.player,own=player&&event.targetId===player.id;
+        if(!own||!this.viewScope){
+          this.spawnGlow(x,y,z,.65,.065,'#ffe2a0');
+          this.effects.at(-1).ownMachineGunFlash=own;
+        }
+      }
       else{this.spawnGlow(x,y,z,.5,.1,'#ffd897');this.spawnSpark(x,y,z);}
       return;
     }
@@ -12807,7 +12862,7 @@ class Renderer {
   updateEffects(dt) {
     for (let i = this.effects.length - 1; i >= 0; i--) {
       const e = this.effects[i]; e.age += dt; const t = e.age / e.life;
-      e.mesh.visible=!(e.muzzleOwner&&this.viewScope&&e.kind==='smoke');
+      e.mesh.visible=!(this.viewScope&&(e.ownMachineGunFlash||(e.muzzleOwner&&e.kind==='smoke')));
       if (t >= 1) { this.dynamic.remove(e.mesh); e.mesh.material.dispose(); this.effects.splice(i, 1); continue; }
       if (e.kind === 'smoke') {
         const s = e.size * (1 + t * (e.screen ? 1.1 : 2.4));
@@ -14172,7 +14227,7 @@ function showZombieShop(){
  }).join('')}</div><div class="modal-actions"><button id="next-wave" class="primary-button">DALŠÍ VLNA →</button><button data-action="abandon" class="secondary-button">UKONČIT PŘEŽITÍ</button></div>`);
 }
 function showGuide(){
-  openModal('guide',`<span class="eyebrow">POLNÍ PŘÍRUČKA / ZÁKLADNÍ VÝCVIK</span><h2>Znát svůj tank. Ovládnout bojiště.</h2><p class="modal-intro">Původní prohlížečová hra inspirovaná tankovými simulátory. Model pancíře a modulů je zjednodušený pro krátké, taktické bitvy. Parametry strojů jsou herně vyvážené. BMPT Terminator je moderní ruský bonus na konci větve SSSR; odemkneš ho po IS-2. Ve větvích najdeš také Tiger II a M26 Pershing.</p><div class="guide-grid"><section><h3>Ovládání</h3><div class="controls-list"><span><kbd>W</kbd> / <kbd>S</kbd></span><span>Vpřed / zpátečka</span><span><kbd>E</kbd> / <kbd>Q</kbd></span><span>Tempomat vpřed / vzad. W nebo S jej zruší.</span><span><kbd>A</kbd> / <kbd>D</kbd></span><span>Plynulé řízení vlevo / vpravo; při couvání se korba stáčí jako u vozidla</span><span><kbd>MYŠ</kbd></span><span>Pohyb pohledu a zaměřování; věž zaměřovač dohání</span><span><kbd>LEVÉ TLAČÍTKO</kbd></span><span>Výstřel (lze držet)</span><span><kbd>MEZERNÍK</kbd></span><span>Kulomet; sleduj přehřátí. Silný pancíř neprostřelí.</span><span><kbd>N</kbd></span><span>Nuke za 20 bodů: každý kill +1, smrt −1. Body zůstávají mezi životy. Odpočet 10 s, potom vítězství.</span><span><kbd>PRAVÉ TLAČÍTKO</kbd></span><span>Podržet pro přiblížení</span><span><kbd>C</kbd></span><span>Podržet pro rozhlížení bez otáčení věže</span><span><kbd>KOLEČKO</kbd></span><span>Vzdálenost kamery / zvětšení zaměřovače</span><span><kbd>SHIFT</kbd></span><span>Přepnout do první osoby — optický zaměřovač střelce</span><span><kbd>PgUp / PgDn</kbd></span><span>Nástřel ±100 m; po nasazení 0 m</span><span><kbd>Y</kbd></span><span>Dálkoměr: nastaví nástřel na vzdálenost bodu pod zaměřovačem</span><span><kbd>F</kbd></span><span>Oprava modulů při zastavení. Míření a funkční zbraně zůstávají dostupné.</span><span><kbd>G</kbd></span><span>Kouřová clona — 5 na život</span><span><kbd>X</kbd></span><span>Podržet pro zobrazení modulů</span><span><kbd>R</kbd></span><span>Maus: druhý kanón 75 mm (lze držet). Po zničení: nasadit záložní tank.</span><span><kbd>R</kbd></span><span>BMPT: naváděná raketa; po odpalu ji řídíš mířením</span><span><kbd>TAB</kbd></span><span>Týmy a přezdívky v online bitvě</span><span><kbd>ESC</kbd></span><span>Pauza</span></div><p>Po nasazení je zaměřovač uprostřed obrazovky. Velký kroužek ukazuje, kam míříš. Menší kroužek ukazuje předpokládaný první dopad střely; překážka před hlavní může výstřel zastavit. V první osobě se kříž optiky pohybuje s hlavní a šedý kroužek ukazuje, kam míříš. Značky pod křížem (4, 8, 12, 16 = stovky metrů) ukazují, kam střela na danou vzdálenost dopadne. Pro neomezené otáčení klikni do bojiště; Esc uvolní myš a pozastaví hru. Citlivost nastavíš v nastavení.</p><p>Na dotykovém zařízení použij směrová tlačítka, dotyk bojiště pro míření a tlačítko PALBA. Nejlepší přehled máš na široké obrazovce.</p></section><section><h3>ZOMBIE · Přežití</h3><p>V hangáru vyber režim Zombie. Odraz vlny, střílej kulometem na mezerníku, používej výbuchy děla a přejížděj hordy. Mezi vlnami nakupuj za šrot. Auto kulomet za 1 800 šrotu míří nezávisle na tvé věži. Posádka má jeden život; upgrady a šrot platí jen do konce přežití. Nuke je dostupný v Nadvládě, týmovém deathmatchi i v multiplayeru.</p><h3>Nadvláda · 6 proti 6</h3><p>Ty a pět spojeneckých botů stejné země proti šesti tankům výhradně cizích zemí. Vjeď do kruhu A, B nebo C a drž pozici. Přítomnost nepřítele obsazování zastaví. Ovládané zóny ubírají soupeři body; vítězí tým, který vyčerpá jeho zásoby nebo vede po dvanácti minutách.</p><h3>Týmový deathmatch</h3><p>Bez obsazování. První tým s 30 killy vyhrává. Po 12 minutách rozhoduje počet killů; při shodě je remíza. Každý zničený nepřítel má stejnou hodnotu.</p><h3>Každý zásah má svou cestu</h3><p>Účinná tloušťka pancíře závisí na úhlu dopadu, straně korby i vzdálenosti. Prudký úhel může střelu odrazit. Průnik poškodí modul podle místa zásahu: pásy zastaví tank, motor omezí pohyb, věž zpomalí míření a závěr znemožní palbu. Zásah munice nebo vyřazení posádky může stroj zničit.</p><h3>Přežij další minutu</h3><p>Mapy zahrnují městské bloky, průmyslové dvory, otevřenou rovinu i krajinu s mnoha menšími kopci. Řeku přejížděj přes mosty; hluboká voda je neprůjezdná. Kryj boky a využívej terén i budovy. Kouř ztíží botům zaměřování a umožní opravu. Písek, bahno a hluboký sníh zpomalují přesun; cesty jsou rychlejší. Po zničení dostaneš další stroj za cenu týmových bodů.</p><h3>Postup zůstává u tebe</h3><p>Výzkum se ukládá automaticky v tomto prohlížeči. S hráčským účtem se ukládá i do cloudu, takže můžeš pokračovat na jiném zařízení. V nastavení lze stáhnout a později načíst zálohu postupu nebo změnit motiv. Vymazání dat webu smaže postup, který není uložený v účtu.</p></section></div>`);
+  openModal('guide',`<span class="eyebrow">POLNÍ PŘÍRUČKA / ZÁKLADNÍ VÝCVIK</span><h2>Znát svůj tank. Ovládnout bojiště.</h2><p class="modal-intro">Původní prohlížečová hra inspirovaná tankovými simulátory. Model pancíře a modulů je zjednodušený pro krátké, taktické bitvy. Parametry strojů jsou herně vyvážené. BMPT Terminator je moderní ruský bonus na konci větve SSSR; odemkneš ho po IS-2. Ve větvích najdeš také Tiger II a M26 Pershing.</p><div class="guide-grid"><section><h3>Ovládání</h3><div class="controls-list"><span><kbd>W</kbd> / <kbd>S</kbd></span><span>Vpřed / zpátečka</span><span><kbd>E</kbd> / <kbd>Q</kbd></span><span>Tempomat vpřed / vzad. W nebo S jej zruší.</span><span><kbd>A</kbd> / <kbd>D</kbd></span><span>Plynulé řízení vlevo / vpravo; při couvání se korba stáčí jako u vozidla</span><span><kbd>MYŠ</kbd></span><span>Pohyb pohledu a zaměřování; věž zaměřovač dohání</span><span><kbd>LEVÉ TLAČÍTKO</kbd></span><span>Výstřel (lze držet)</span><span><kbd>MEZERNÍK</kbd></span><span>Kulomet; sleduj přehřátí. Silný pancíř neprostřelí.</span><span><kbd>N</kbd></span><span>Nuke za 20 bodů: každý kill +1, smrt −1. Body zůstávají mezi životy. Odpočet 10 s, potom vítězství.</span><span><kbd>PRAVÉ TLAČÍTKO</kbd></span><span>Podržet pro přiblížení</span><span><kbd>C</kbd></span><span>Podržet pro rozhlížení bez otáčení věže</span><span><kbd>KOLEČKO</kbd></span><span>Vzdálenost kamery / zvětšení zaměřovače</span><span><kbd>SHIFT</kbd></span><span>Přepnout do první osoby — optický zaměřovač střelce</span><span><kbd>PgUp / PgDn</kbd></span><span>Nástřel ±100 m; po nasazení 0 m</span><span><kbd>Y</kbd></span><span>Dálkoměr: nastaví nástřel na vzdálenost bodu pod zaměřovačem</span><span><kbd>F</kbd></span><span>Oprava modulů při zastavení. Míření a funkční zbraně zůstávají dostupné.</span><span><kbd>G</kbd></span><span>Kouřová clona — 5 na život</span><span><kbd>X</kbd></span><span>Podržet pro zobrazení modulů</span><span><kbd>R</kbd></span><span>Maus: druhý kanón 75 mm (lze držet). Po zničení: nasadit záložní tank.</span><span><kbd>R</kbd></span><span>BMPT: naváděná raketa; po odpalu ji řídíš mířením</span><span><kbd>TAB</kbd></span><span>Týmy a přezdívky v online bitvě</span><span><kbd>ESC</kbd></span><span>Pauza</span></div><p>Po nasazení je zaměřovač uprostřed obrazovky. Velký kroužek ukazuje, kam míříš. Menší kroužek ukazuje předpokládaný první dopad střely; překážka před hlavní může výstřel zastavit. V první osobě se kříž optiky pohybuje s hlavní a šedý kroužek ukazuje, kam míříš. Značky pod křížem (4, 8, 12, 16 = stovky metrů) ukazují, kam střela na danou vzdálenost dopadne. Pro neomezené otáčení klikni do bojiště; Esc uvolní myš a pozastaví hru. Citlivost nastavíš v nastavení.</p><p>Na dotykovém zařízení použij směrová tlačítka, dotyk bojiště pro míření a tlačítko PALBA. Nejlepší přehled máš na široké obrazovce.</p></section><section><h3>ZOMBIE · Přežití</h3><p>V hangáru vyber režim Zombie. Odraz vlny, střílej kulometem na mezerníku, používej výbuchy děla a přejížděj hordy. Mezi vlnami nakupuj za šrot. Auto kulomet za 1 800 šrotu míří nezávisle na tvé věži. Posádka má jeden život; upgrady a šrot platí jen do konce přežití. Nuke je dostupný v Nadvládě, týmovém deathmatchi i v multiplayeru.</p><h3>Nadvláda · 6 proti 6</h3><p>Ty a pět spojeneckých botů stejné země proti šesti tankům výhradně cizích zemí. Vjeď do kruhu A, B nebo C a drž pozici. Přítomnost nepřítele obsazování zastaví. Ovládané zóny ubírají soupeři body; vítězí tým, který vyčerpá jeho zásoby nebo vede po dvanácti minutách.</p><h3>Týmový deathmatch</h3><p>Bez obsazování. První tým s 30 killy vyhrává. Po 12 minutách rozhoduje počet killů; při shodě je remíza. Každý zničený nepřítel má stejnou hodnotu.</p><h3>Každý zásah má svou cestu</h3><p>Účinná tloušťka pancíře závisí na úhlu dopadu, straně korby i vzdálenosti. Prudký úhel může střelu odrazit. Průnik poškodí modul podle místa zásahu: pásy zastaví tank, motor omezí pohyb, věž zpomalí míření a závěr znemožní palbu. Zásah munice nebo vyřazení posádky může stroj zničit.</p><h3>Přežij další minutu</h3><p>Mapy zahrnují městské bloky, průmyslové dvory, otevřenou rovinu i krajinu s mnoha menšími kopci. Tiger I, Tiger II a Maus mohou jezdit po dně bez časového omezení. PT-76 plave. Jakmile voda dosáhne 55 % výšky ostatních tanků, mají pět sekund na návrat do mělčiny. Kryj boky a využívej terén i budovy. Kouř ztíží botům zaměřování a umožní opravu. Písek, bahno a hluboký sníh zpomalují přesun; cesty jsou rychlejší. Po zničení dostaneš další stroj za cenu týmových bodů.</p><h3>Postup zůstává u tebe</h3><p>Výzkum se ukládá automaticky v tomto prohlížeči. S hráčským účtem se ukládá i do cloudu, takže můžeš pokračovat na jiném zařízení. V nastavení lze stáhnout a později načíst zálohu postupu nebo změnit motiv. Vymazání dat webu smaže postup, který není uložený v účtu.</p></section></div>`);
 }
 // Keep in sync with what the game stores and sends. Adding cookies or third-party scripts needs a consent step first.
 function showCookies(){
@@ -14835,8 +14890,7 @@ function updateHUD(){
   if(!p.alive){
     const killer=p.lastKiller;
     $('#death-killer').textContent=killer?translate('Zničil tě:')+' '+(killer.nick?killer.nick+' · ':'')+(killer.tankName||translate(killer.reason||'Prostředí')):'';
-    $('#respawn-text').textContent=p.respawnIn>0?`Záložní tank připraven za ${Math.ceil(p.respawnIn)} s`:'Záložní tank je připraven.';
-    $('#respawn-button').disabled=p.respawnIn>0;
+    $('#respawn-text').textContent=translate('Záložní tank je připraven. Stiskni R nebo pokračuj tlačítkem.');
   }
   feed=feed.filter(e=>performance.now()-e.time<6500);
   $('#kill-feed').innerHTML=feed.map(e=>`<div class="feed-item ${e.team===0?'ally':'enemy'}">${esc(e.text)}</div>`).join('');
