@@ -28,6 +28,7 @@ const FILES = [
   './news-roadmap.js',
   './news-videos.js',
   './news-media/plan-vyvoje.jpg',
+  './news-media/posily-v-hangaru.jpg',
   './news-media/statistiky-navstev.jpg',
   './news-media/videa-ze-hry.jpg',
   './news-media/nove-stroje-heat.jpg',

@@ -1,6 +1,11 @@
 // Editorial archive. Add a unique slug, an ISO date and plain-text sections for each post.
 // Published updates describe changes already present in the game; proposals live separately.
 window.HSW_NEWS_POSTS = [
+  {id:'posily-v-hangaru',date:'2026-12-18',category:'announcement',title:'Vítejte v hangáru! Za pátek přibylo 14 účtů',summary:'V pátek 18. prosince do 23:01 jsme na hswar.cz zaznamenali 229 návštěv. Za předchozích sedm dní jich bylo 47.',visual:'+14',sections:[
+    {heading:'Ze 5 účtů na 19',text:'Od 11. do 17. prosince vznikly dva herní účty. Jen za pátek jich přibylo dalších 14, takže v Hard Steel War už máme celkem 19 účtů. Díky všem, kdo hru vyzkoušeli nebo ji ukázali kamarádům!'},
+    {heading:'Jak počítáme návštěvy?',text:'Graf ukazuje denní počty návštěv od 11. do 18. prosince podle českého času. Započítáváme jen návštěvy se souhlasem s měřením. Prohlížeč si pamatuje návštěvu 30 minut, takže při pozdějším návratu se stejný hráč může započítat znovu.'},
+    {heading:'S čím jsi vyjel do první bitvy?',text:'Napiš nám do komentářů, který tank sis vybral a co tě v první bitvě nejvíc překvapilo.'}
+  ]},
   {id:'statistiky-navstev',date:'2026-12-16',category:'announcement',title:'Statistiky návštěv máš pod kontrolou',summary:'V okně Cookies a soukromí si vybereš, jestli nám pomůžeš se statistikami návštěv. Hrát i založit si účet můžeš v obou případech.',visual:'30 MIN',sections:[
     {heading:'Co se počítá jako návštěva?',text:'Pokud statistiky povolíš, prohlížeč si na 30 minut uloží náhodné ID návštěvy. Do Supabase odešleme toto ID, čas, zdroj návštěvy, vstupní stránku, jazyky a základní údaje o zařízení, systému, prohlížeči a zobrazení. Statistiky uchováváme 90 dní.'},
     {heading:'Kde volbu změnit?',text:'Otevři Cookies a soukromí v nastavení hry nebo v patičce stránky. Souhlas platí rok a můžeš ho kdykoli odvolat. Pokud statistiky odmítneš, při dalším načtení stránky se tě zeptáme znovu.'}

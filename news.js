@@ -132,7 +132,7 @@
   const text=(selector,value)=>{$(selector).textContent=t(value);};
   const notice=(message,error=false)=>{const el=$('#community-status');el.textContent=t(message);el.hidden=!message;el.classList.toggle('error',error);};
   const minutes=post=>readingTime(post)+' '+t('min čtení');
-  const image=post=>post.id==='nove-logo'
+  const image=post=>post.id==='posily-v-hangaru' ? {src:'news-media/posily-v-hangaru.jpg',style:'',caption:'HSWAR.CZ · 11.–18. 12. 2026',alt:'11.–18. 12. 2026 / 6, 11, 6, 4, 16, 1, 3, 229'} : post.id==='nove-logo'
     ? {src:'icons/icon-512.png',style:'logo',caption:'Znak Hard Steel War'}
     : {src:`news-media/${post.id}.jpg`,style:'',caption:'Herní ilustrace · Hard Steel War'};
   const meta=post=>`<div class="meta"><span class="tag">${escape(t(categoryNames[post.category]))}</span><time datetime="${escape(post.date)}">${escape(date(post.date))}</time><span>${escape(minutes(post))}</span></div>`;
@@ -186,7 +186,7 @@
   }
   function renderArticle(post){
     const art=post?image(post):null;
-    $('#article-content').innerHTML=post?`${meta(post)}<h2 id="article-title" tabindex="-1">${escape(post.title)}</h2><p class="article-lead">${escape(post.summary)}</p><p class="byline">${escape(t('Hard Steel War · Redakce'))}</p><figure class="article-image ${art.style}"><img src="${art.src}" width="1000" height="560" alt=""><figcaption>${escape(t(art.caption))}</figcaption></figure>${post.sections.map(s=>`<section><h3>${escape(s.heading)}</h3><p>${escape(s.text)}</p>${s.items?'<ul>'+s.items.map(i=>'<li>'+escape(i)+'</li>').join('')+'</ul>':''}</section>`).join('')}`:`<h2 id="article-title" tabindex="-1">${escape(t('Zpráva nenalezena'))}</h2><p>${escape(t('Tento odkaz nevede na dostupný článek. Vrať se na přehled zpráv.'))}</p>`;
+    $('#article-content').innerHTML=post?`${meta(post)}<h2 id="article-title" tabindex="-1">${escape(post.title)}</h2><p class="article-lead">${escape(post.summary)}</p><p class="byline">${escape(t('Hard Steel War · Redakce'))}</p><figure class="article-image ${art.style}"><img src="${art.src}" width="1000" height="560" alt="${escape(art.alt||'')}"><figcaption>${escape(t(art.caption))}</figcaption></figure>${post.sections.map(s=>`<section><h3>${escape(s.heading)}</h3><p>${escape(s.text)}</p>${s.items?'<ul>'+s.items.map(i=>'<li>'+escape(i)+'</li>').join('')+'</ul>':''}</section>`).join('')}`:`<h2 id="article-title" tabindex="-1">${escape(t('Zpráva nenalezena'))}</h2><p>${escape(t('Tento odkaz nevede na dostupný článek. Vrať se na přehled zpráv.'))}</p>`;
     $('#read-next').innerHTML=filterPosts(posts,'all','').filter(p=>p.id!==post?.id).slice(0,3).map(p=>`<a href="#post=${escape(p.id)}"><time datetime="${escape(p.date)}">${escape(date(p.date))}</time><h3>${escape(p.title)}</h3></a>`).join('');
   }
   function route(focus=false){

@@ -26,6 +26,11 @@
     'Pro návrh stačí e-mail. Hlasuješ jako {name}.':'All you need to suggest an idea is an email. Voting as {name}.'
   };
   const posts = {
+    'posily-v-hangaru':{title:'Welcome to the hangar! 14 new accounts on Friday',summary:'By 23:01 CET on Friday, 18 December, we had recorded 229 visits to hswar.cz. The previous seven days saw 47 visits combined.',sections:[
+      {heading:'From 5 accounts to 19',text:'Players created two accounts from 11 to 17 December. Another 14 on Friday brought the total to 19. Thanks to everyone who tried Hard Steel War or showed it to a friend!'},
+      {heading:'How do we count visits?',text:'The chart shows daily visits from 11 to 18 December in Czech local time. We only count visits with your consent. Your browser remembers a visit for 30 minutes, so the same player can count again when they come back later.'},
+      {heading:'Which tank did you take into your first battle?',text:'Tell us in the comments which tank you picked and what surprised you most in your first battle.'}
+    ]},
     'statistiky-navstev':{title:'You control visit analytics',summary:'Choose whether to share visit data in Cookies and privacy. You can play and create an account either way.',sections:[
       {heading:'What counts as a visit?',text:'If you allow analytics, your browser stores a random visit ID for 30 minutes. We send that ID to Supabase along with the time, traffic source, entry page, languages and basic details about your device, operating system, browser and display. We keep the statistics for 90 days.'},
       {heading:'Where can I change my choice?',text:'Open Cookies and privacy in the game settings or the page footer. Consent lasts a year and you can withdraw it at any time. If you decline, we will ask again the next time you load the page.'}
