@@ -9,7 +9,8 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replac
 function loadAccounts(){
   const start=html.indexOf('MODULES["accounts.js"]=');
   const end=html.indexOf('\nMODULES[',start+1);
-  const MODULES={'data.js':{TANKS:[]}};
+  // No known tanks: progress keeps the starter vehicles and a one-vehicle lineup.
+  const MODULES={'data.js':{TANKS:[],normalizeLineup:(value,fallback)=>[fallback]}};
   vm.runInNewContext(html.slice(start,end),{MODULES,AbortController,setTimeout,clearTimeout,atob});
   const values=new Map();
   const storage={getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};

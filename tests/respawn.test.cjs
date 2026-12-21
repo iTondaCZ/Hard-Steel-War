@@ -81,7 +81,7 @@ test('the cloud room forwards respawn to the public authority without a cooldown
 
 test('the R key and respawn panel button share the respawn entry point',()=>{
   assert.match(html,/id="respawn-button"[^>]*>/);
-  assert.match(html,/if\(b\.id==='respawn-button'\)respawn\(\)/);
-  assert.match(html,/if\(e\.code==='KeyR'\)\{if\(!game\.player\.alive\)respawn\(\)/);
-  assert.match(html,/function respawn\(\)\{\s*if\(!game\?\.respawnPlayer\(\)\)return/);
+  assert.match(html,/if\(b\.id==='respawn-button'.*?else respawn\(\);\}/);
+  assert.match(html,/if\(e\.code==='KeyR'\)\{e\.preventDefault\(\);if\(!e\.repeat&&deploy!=='spent'\)respawn\(\)/);
+  assert.match(html,/function respawn\(\)\{\s*if\(!game\?\.respawnPlayer\(game\.lineup\?deployChoice:undefined,spawnChoice\)\)return/);
 });

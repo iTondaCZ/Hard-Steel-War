@@ -405,13 +405,78 @@ body.in-battle .topbar{display:none}
 }
 .tank-tag.enemy{color:#ffb2a0}
 .tank-tag span{display:block;font-size:7px;opacity:.8;margin-top:3px}
-#respawn-panel{
-  position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#15271dec;padding:30px 40px;text-align:center;
-  border:1px solid #b0c59455;box-shadow:0 20px 100px #0006;
+/* Deploy screen: covers the battle while the player picks a vehicle, with the
+   battlefield map beside the lineup. The score bar stays on top, and the
+   killing-shot replay sits in the side column. */
+.deploy-screen{
+  position:absolute;inset:0;z-index:11;display:flex;align-items:center;justify-content:center;padding:140px 28px 24px;overflow:auto;
+  background:radial-gradient(ellipse at 40% 35%,#1f2d24 0%,#121a16 62%,#0c120f 100%);
 }
-#respawn-panel h2{font-size:26px}
-#respawn-panel p{font-size:12px;color:#b7caaa}
-#respawn-panel button{margin:22px auto 0}
+.deploy-screen[hidden]{display:none}
+#battle.deploying .battle-top{z-index:12}
+.deploy-layout{display:flex;align-items:center;gap:36px;max-width:100%;margin:auto}
+.deploy-map{
+  flex:none;width:min(560px,46vw,calc(100vh - 200px));margin:0;border:1px solid #b0c59433;border-radius:8px;overflow:hidden;
+  background:#0d1511;box-shadow:0 20px 60px #0007;
+}
+.deploy-map-view{position:relative}
+.deploy-map canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+.deploy-map figcaption{padding:9px 12px;font-size:9px;letter-spacing:1.2px;color:var(--muted);border-top:1px solid #b0c59422}
+.deploy-map figcaption b{color:var(--text);font-weight:600;letter-spacing:.4px}
+.deploy-map figcaption small{display:block;margin-top:4px;font-size:10px;letter-spacing:.3px;color:var(--accent-text)}
+/* Spawn markers: friendly armour symbols from military maps in the team's
+   blue. The chosen one is yellow, like the player on the minimap, with a soft
+   glow beneath it and a little larger. */
+.deploy-spawns{position:absolute;inset:0;pointer-events:none}
+.deploy-spawn{
+  position:absolute;padding:0;border:0;background:none;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+  filter:drop-shadow(0 3px 5px #000c);transition:transform .15s;
+}
+.deploy-spawn svg{display:block;width:36px;height:26px;fill:#0f2329eb;stroke:#6cc4d4;stroke-width:2.2}
+.deploy-spawn ellipse{fill:none}
+.deploy-spawn:hover,.deploy-spawn:focus-visible{outline:none;transform:translate(-50%,-50%) scale(1.08)}
+.deploy-spawn:hover svg,.deploy-spawn:focus-visible svg{stroke:#a6e6f0}
+.deploy-spawn.selected,.deploy-spawn.selected:hover{
+  z-index:1;transform:translate(-50%,-50%) scale(1.22);cursor:default;
+  filter:drop-shadow(0 3px 7px #ffd84a8c) drop-shadow(0 3px 5px #000a);
+}
+.deploy-spawn.selected svg{fill:#2a2510eb;stroke:#ffd84a}
+.deploy-side .deploy-spawn-choice{display:flex;align-items:center;gap:7px}
+.deploy-spawn-choice svg{width:18px;height:13px;fill:none;stroke:#ffd84a;stroke-width:2.6}
+.deploy-spawn-choice b{color:var(--accent-text)}
+.deploy-spawn-choice[hidden]{display:none}
+.deploy-side{display:flex;flex-direction:column;gap:12px;width:min(420px,100%)}
+.deploy-side .eyebrow{color:#d2b780;font-size:10px}
+.deploy-side h2{margin:0;font-size:28px}
+.deploy-side p{margin:0;font-size:12px;line-height:1.5;color:#b7caaa}
+.deploy-side p:empty{display:none}
+.deploy-side .shot-cam{position:relative;top:auto;right:auto;width:100%;max-width:max(220px,(100vh - 545px) * 4 / 3)}
+#respawn-button{width:100%;justify-content:center;margin:4px 0 0}
+.deploy-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.deploy-cards[hidden]{display:none}
+/* Narrow screens: the map (with its spawn markers) above the lineup; the screen scrolls. */
+@media(max-width:860px){
+  .deploy-screen{align-items:flex-start}
+  .deploy-layout{flex-direction:column;align-items:stretch;gap:18px;width:min(440px,100%)}
+  .deploy-map,.deploy-side{width:100%}
+}
+.deploy-card{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 10px 9px;border:1px solid #b0c59433;
+  border-radius:6px;background:#0d1a13b3;color:var(--text);text-align:center;transition:border-color .15s,background .15s;
+}
+.deploy-card:hover:not(:disabled){border-color:#b0c594aa}
+.deploy-card.selected{border-color:var(--gold);background:#2d3524}
+.deploy-card:disabled{opacity:.42;cursor:default}
+.deploy-card kbd{position:absolute;top:6px;left:8px;font:inherit;font-size:10px;color:var(--muted)}
+.deploy-card.selected kbd{color:var(--gold)}
+.deploy-card svg{width:100%;height:50px}
+.deploy-card strong{font-size:13px;font-weight:600}
+.deploy-card small{display:flex;align-items:center;font-size:8px;letter-spacing:.8px;color:#b7caaa}
+.deploy-card small .flag{margin-right:5px}
+.deploy-uses{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:8px;letter-spacing:1px;text-transform:uppercase;color:#b7caaa}
+.deploy-pips{display:flex;gap:3px}
+.deploy-pips i{width:7px;height:7px;border-radius:50%;border:1px solid var(--gold)}
+.deploy-pips i.left{background:var(--gold)}
 .touch-controls{display:none}
 .error-panel{
   position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
@@ -512,8 +577,13 @@ body.in-battle .topbar{display:none}
   .zone-hud>div{width:23px;height:23px}
   .zone-hud>div>span{font-size:9px}
   #capture-banner{top:118px;min-width:210px;font-size:10px}
-  #respawn-panel{width:90%;padding:24px}
-  #respawn-panel h2{font-size:23px}
+  .deploy-screen{padding:140px 14px 18px}
+  .deploy-side h2{font-size:23px}
+  .deploy-cards{gap:6px}
+  .deploy-card{padding:8px 5px 7px}
+  .deploy-card svg{height:34px}
+  .deploy-card strong{font-size:11px;line-height:1.25}
+  .deploy-card small .flag{display:none}
 }
 @media(pointer:coarse){
   .touch-controls{
@@ -666,7 +736,7 @@ body.in-battle #scene{cursor:none;touch-action:none;outline:none}
 #battle .kill-feed,#battle #network-hud{top:calc(var(--cam-top) + min(var(--death-w) * .75,var(--cam-max-h)) + 14px)}
 @media(max-width:1100px),(max-height:760px){#battle{--hit-w:270px;--death-w:320px}}
 /* Narrow screens: under the score bar, and the respawn panel steps down. */
-@media(max-width:960px){#battle{--cam-top:136px;--cam-right:12px}#battle.death-cam-on #respawn-panel{top:auto;bottom:16%;transform:translateX(-50%)}}
+@media(max-width:960px){#battle{--cam-top:136px;--cam-right:12px}}
 @media(max-width:700px),(max-height:560px){#battle{--cam-right:12px;--hit-w:190px;--death-w:220px}}
 @media(max-height:560px){#battle{--cam-top:52px}}
 /* Short and narrow: the nuke button holds the top-right corner, cameras go under it. */
@@ -921,6 +991,32 @@ body{background:#131a18}
 }
 #hangar .tank-card{min-height:170px;padding:13px 11px;border-radius:6px;background:#1d2720;border-color:#5361486b}
 #hangar .tank-card.selected{border-color:#d8b773;background:#30382a}
+#hangar .tank-card.in-lineup:not(.selected){border-color:#b59a6488}
+.lineup{margin-bottom:14px}
+.lineup-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.lineup-head .eyebrow{color:#d2b780;font-size:9px}
+.lineup-head small{font-size:9px;letter-spacing:.8px;color:var(--soft-text)}
+.lineup-head small b{color:var(--accent-text);font-weight:600}
+.lineup-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lineup-slot{position:relative;min-width:0;min-height:96px;border:1px solid #5361486b;border-radius:6px;background:#1d2720}
+.lineup-slot.active{border-color:#d8b773;background:#30382a}
+.lineup-slot>b,.lineup-pick>b{position:absolute;top:8px;left:10px;font-size:10px;color:var(--muted);font-weight:500}
+.lineup-slot.active b{color:var(--gold)}
+.lineup-pick{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;padding:8px 10px 10px;text-align:left}
+.lineup-pick svg{width:100%;height:42px;margin-top:4px}
+.lineup-pick strong{max-width:100%;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lineup-pick small{display:flex;align-items:center;margin-top:3px;font-size:7px;letter-spacing:.6px;color:#8b9586}
+.lineup-pick small .flag{margin-right:5px}
+.lineup-remove{
+  position:absolute;top:5px;right:5px;width:22px;height:22px;border-radius:4px;color:var(--muted);font-size:15px;line-height:1;
+}
+.lineup-remove:hover,.lineup-remove:focus-visible{color:var(--text);background:#ffffff14}
+.lineup-slot.empty{display:flex;align-items:center;justify-content:center;border-style:dashed;color:var(--muted);font-size:11px}
+button.lineup-slot.empty{width:100%;color:var(--accent-text)}
+button.lineup-slot.empty:hover{border-color:#b59a64}
+.lineup-slot.adding{border-color:var(--gold);background:var(--accent-soft)}
+.lineup-slot.empty strong{font-weight:500}
+.lineup-hint{margin:8px 0 0;font-size:9px;line-height:1.5;color:var(--muted)}
 #hangar .tank-card.locked{opacity:.62}
 #hangar .tank-card strong{font-size:13px}
 #hangar .tank-card svg{height:78px}
@@ -1646,14 +1742,14 @@ try{const theme=localStorage.getItem('hsw-theme');if(theme==='light'||theme==='m
 <main id="hangar">
 <div class="hangar-heading"><div><span class="eyebrow">VELITELSTVÍ / HANGÁR</span><h1>Připraven k nasazení.</h1></div><div class="hangar-status" id="hangar-status"><span class="status-dot"></span> 3 NÁRODY · 18 STROJŮ · 6 MAP</div></div>
 <div class="command-layout"><section class="hero"><canvas id="scene" aria-label="3D náhled vybraného tanku"></canvas><div class="hero-shade"></div><div class="hero-copy"><div class="eyebrow">TVŮJ VYBRANÝ STROJ</div></div><div class="hero-corner"><small>Pravým tlačítkem otáčej pohled</small></div><button id="customize-button" class="customize-button">✎ UPRAVIT VZHLED</button><button id="sim-button" class="customize-button sim-button">◎ SIMULÁTOR STŘEL</button><div class="vehicle-label"><span id="hero-flag">DE</span><div><small id="hero-role">STŘEDNÍ TANK · I. ÚROVEŇ</small><h2 id="hero-name">Panzer IV F2</h2></div><span class="hero-year" id="hero-gun">75 <small>mm</small></span></div><div id="loading">PŘIPRAVUJI HANGÁR<span class="loading-line"></span></div></section>
-<aside class="deploy-panel"><span class="eyebrow">PŘÍPRAVA BITVY</span><label class="mode-picker">Herní režim<select id="game-mode"><option value="battle">Nadvláda · tanky proti tankům</option><option value="deathmatch">Týmový deathmatch · pouze killy</option><option value="zombies">Zombie · přežití ve vlnách</option><option value="multiplayer">Online · hráči proti hráčům</option></select></label><label class="difficulty-label">Obtížnost <select id="difficulty"><option value="easy">Rekrut</option><option value="normal" selected>Veterán</option><option value="hard">Eso</option></select></label><div class="loadout-summary" role="group" aria-label="Vybraná sestava"><button type="button" class="summary-row" data-jump="vehicles-panel"><span>Stroj</span><strong id="summary-tank">Panzer IV F2</strong><small id="summary-nation"></small></button><button type="button" class="summary-row" data-jump="maps-panel"><span>Bojiště</span><strong id="summary-map">Zelené údolí</strong><small id="summary-map-kind"></small></button></div><div class="mode-label"><span class="mode-icon">⚑</span><div><strong>NADVLÁDA</strong><small>3 zóny · 4,84 km² · 6 proti 6</small></div></div><p><span id="matchup-label">Bitva národů</span><br>Obsaď zóny. Vybojuj další stroj.</p><button id="play-button" class="primary-button">DO BITVY <span>→</span></button><div class="offline-note"><i></i> Boti i fyzika běží na tvém zařízení</div></aside></div>
+<aside class="deploy-panel"><span class="eyebrow">PŘÍPRAVA BITVY</span><label class="mode-picker">Herní režim<select id="game-mode"><option value="battle">Nadvláda · tanky proti tankům</option><option value="deathmatch">Týmový deathmatch · pouze killy</option><option value="zombies">Zombie · přežití ve vlnách</option><option value="multiplayer">Online · hráči proti hráčům</option></select></label><label class="difficulty-label">Obtížnost <select id="difficulty"><option value="easy">Rekrut</option><option value="normal" selected>Veterán</option><option value="hard">Eso</option></select></label><div class="loadout-summary" role="group" aria-label="Vybraná sestava"><button type="button" class="summary-row" data-jump="vehicles-panel"><span>Sestava</span><strong id="summary-lineup">Panzer IV F2</strong><small id="summary-nation"></small></button><button type="button" class="summary-row" data-jump="maps-panel"><span>Bojiště</span><strong id="summary-map">Zelené údolí</strong><small id="summary-map-kind"></small></button></div><div class="mode-label"><span class="mode-icon">⚑</span><div><strong>NADVLÁDA</strong><small>3 zóny · 4,84 km² · 6 proti 6</small></div></div><p><span id="matchup-label">Bitva národů</span><br>Obsaď zóny. Vybojuj další stroj.</p><button id="play-button" class="primary-button">DO BITVY <span>→</span></button><div class="offline-note"><i></i> Boti i fyzika běží na tvém zařízení</div></aside></div>
 <div class="hangar-content"><div class="loadout-grid">
-<section id="vehicles-panel" class="loadout-panel" aria-labelledby="vehicles-title"><div class="panel-head"><div><span class="eyebrow">01 / VOZIDLO</span><h2 id="vehicles-title">Vyber národ a stroj</h2></div><button class="research-button" data-view="research"><span>Výzkumný strom ↗</span><small id="research-xp">✦ 0 VB</small><b id="research-ready" hidden></b></button></div><div id="nation-tabs" class="nation-picker" role="group" aria-label="Národ"></div><div class="garage-grid"><div id="tank-cards" class="tank-cards"></div><aside class="spec-panel"><div class="spec-heading"><span>TECHNICKÝ PROFIL</span><span id="spec-role">STŘEDNÍ</span></div><div id="tank-specs"></div><p id="tank-description"></p></aside></div></section>
+<section id="vehicles-panel" class="loadout-panel" aria-labelledby="vehicles-title"><div class="panel-head"><div><span class="eyebrow">01 / VOZIDLO</span><h2 id="vehicles-title">Vyber národ a stroj</h2></div><button class="research-button" data-view="research"><span>Výzkumný strom ↗</span><small id="research-xp">✦ 0 VB</small><b id="research-ready" hidden></b></button></div><div id="lineup" class="lineup" role="group" aria-label="Sestava do bitvy"></div><div id="nation-tabs" class="nation-picker" role="group" aria-label="Národ"></div><div class="garage-grid"><div id="tank-cards" class="tank-cards"></div><aside class="spec-panel"><div class="spec-heading"><span>TECHNICKÝ PROFIL</span><span id="spec-role">STŘEDNÍ</span></div><div id="tank-specs"></div><p id="tank-description"></p></aside></div></section>
 <section id="maps-panel" class="loadout-panel" aria-labelledby="maps-title"><div class="panel-head"><div><span class="eyebrow">02 / BOJIŠTĚ</span><h2 id="maps-title">Zvol bojiště</h2></div></div><div class="map-filters" role="group" aria-label="Typ mapy"><button data-map-filter="all" aria-pressed="true">Všechny</button><button data-map-filter="urban" aria-pressed="false">Město / CQC</button><button data-map-filter="hills" aria-pressed="false">Kopce</button><button data-map-filter="flat" aria-pressed="false">Rovina</button></div><div id="map-cards" class="map-cards"></div></section>
 </div>
 <section class="game-about" aria-labelledby="about-title"><div><span class="eyebrow">TANKOVÁ HRA ZDARMA</span><h2 id="about-title">Co je Hard Steel War?</h2></div><div><p>Hard Steel War je bezplatná 3D tanková hra, kterou hraješ přímo v prohlížeči bez stahování. Vel tankům Německa, USA a SSSR, zkoumej nové stroje a upravuj jejich vzhled vlastními 3D modely.</p><p>Bojuj proti botům, vyzkoušej online multiplayer s přáteli nebo přežij vlny zombie. V režimu Nadvláda obsazuj zóny, v týmovém deathmatchi nič soupeřovy tanky. Hra podporuje češtinu i angličtinu a po prvním načtení nabízí i hraní proti botům offline.</p><small>Statistiku návštěv měříme jen s tvým souhlasem. Respektujeme Do Not Track i Global Privacy Control.</small></div></section><footer><span>HARD STEEL WAR <b> / </b> EXPERIMENTÁLNÍ TANKOVÝ POLYGON</span><span class="text-button">OFFLINE EDICE · VŠE V TOMTO SOUBORU</span><button class="text-button" data-view="guide">Ovládání a mechaniky ↗</button><a class="text-button" href="news.html">Hard Steel News ↗</a><button class="text-button" data-cookie-settings>Nastavit cookies</button><button class="text-button" data-view="cookies">Cookies a soukromí ↗</button></footer></div>
 </main>
-<section id="battle" hidden><div id="battle-scene"></div><div class="battle-top"><button id="pause-button" class="hud-button">Ⅱ</button><div class="battle-score"><div class="score-row"><span class="team-blue">SPOJENCI <b id="friendly-score">2000</b></span><span id="battle-time">12:00</span><span class="team-red"><b id="enemy-score">2000</b> NEPŘÍTEL</span></div><div class="ticket-bars"><i id="friendly-bar"></i><i id="enemy-bar"></i></div><div id="zone-hud" class="zone-hud"></div></div><span class="battle-map-label" id="battle-map-label"></span></div><div id="network-hud" hidden></div><section id="server-chat" hidden><button id="server-chat-toggle" type="button">CHAT · ENTER</button><div id="server-chat-body" hidden><div id="server-chat-log" role="log" aria-label="Chat" aria-live="polite"></div><form id="server-chat-form"><input id="server-chat-input" aria-label="Zpráva" placeholder="Napiš zprávu…" maxlength="180" autocomplete="off"><button type="submit">ODESLAT</button></form></div></section><aside id="team-roster" hidden></aside><div id="name-tags"></div><div id="zombie-hud" hidden></div><div id="scope-overlay" class="scope-overlay" hidden><canvas id="scope-canvas" aria-hidden="true"></canvas></div><div id="view-status" class="view-status"></div><button id="camera-mode-button" class="camera-mode-button">1. OSOBA</button><div id="gun-marker" hidden></div><div id="reticle"><span></span></div><div id="action-rings" aria-live="polite"><div class="action-ring-row"></div><span id="repair-needed" hidden>NUTNÁ OPRAVA · F</span></div><div id="hit-notice" aria-live="polite"></div><div id="kill-confirmation" class="kill-confirmation" hidden><span>✦</span><strong>CÍL ZNIČEN</strong><small></small></div><div id="kill-feed" class="kill-feed"></div><div class="battle-objective" id="battle-objective">OBSAĎ A UDRŽ ZÓNY</div><div id="damage-flash"></div><div id="nuke-flash"></div><button id="nuke-button" disabled>☢ BODY 0 / 10</button><div class="battle-bottom"><div class="module-panel"><div class="module-layout"><div id="xray-hud" class="xray-hud"><div class="xray-speed"><strong id="xray-speed">0</strong><span>km/h</span></div><canvas id="xray-canvas" aria-label="Rentgen tanku shora"></canvas><div id="xray-crew" class="xray-ring"></div><div id="xray-smoke" class="xray-ring"></div></div></div><div class="module-actions"><button id="repair-button">[F] Opravit</button><button id="smoke-button">[G] Kouř <span>3</span></button></div><button id="secondary-button" class="missile-action" hidden>[R] 75 mm · PŘIPRAVENO</button><button id="missile-button" class="missile-action" hidden>[2] RAKETA 4/4</button></div><div class="driving-hud"><small id="cruise-status" hidden></small><div class="speed"><strong id="speed-value">0</strong><span>km/h</span></div><div class="ammo-hud"><div class="shell-icon"></div><div><strong id="ammo-name">APHE</strong><small id="reload-label">PŘIPRAVENO</small><div class="reload-track"><i id="reload-bar"></i></div></div><span id="reload-count"></span></div><div class="mg-hud"><span id="mg-status">KULOMET</span><div><i id="mg-heat"></i></div></div></div><div class="minimap-wrap"><canvas id="minimap" width="300" height="300" aria-label="Taktická mapa bojiště"></canvas></div></div><div id="hit-cam" class="shot-cam" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="death-cam" class="shot-cam death" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="respawn-panel" hidden><span class="eyebrow">STROJ VYŘAZEN</span><h2>Bitva ještě nekončí.</h2><p id="death-killer" translate="no"></p><p id="respawn-text">Připravuje se záložní tank…</p><button id="respawn-button" class="primary-button">ZPĚT DO BOJE →</button></div><div class="touch-controls"><div id="touch-stick" role="group" aria-label="Joystick"><span>POHYB</span><i></i></div><div class="touch-pad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="touch-aim-actions"><button id="touch-scope">ZAMĚŘOVAČ</button><button id="touch-mg">KULOMET</button><button id="touch-fire">PALBA</button></div></div></section>
+<section id="battle" hidden><div id="battle-scene"></div><div class="battle-top"><button id="pause-button" class="hud-button">Ⅱ</button><div class="battle-score"><div class="score-row"><span class="team-blue">SPOJENCI <b id="friendly-score">2000</b></span><span id="battle-time">12:00</span><span class="team-red"><b id="enemy-score">2000</b> NEPŘÍTEL</span></div><div class="ticket-bars"><i id="friendly-bar"></i><i id="enemy-bar"></i></div><div id="zone-hud" class="zone-hud"></div></div><span class="battle-map-label" id="battle-map-label"></span></div><div id="network-hud" hidden></div><section id="server-chat" hidden><button id="server-chat-toggle" type="button">CHAT · ENTER</button><div id="server-chat-body" hidden><div id="server-chat-log" role="log" aria-label="Chat" aria-live="polite"></div><form id="server-chat-form"><input id="server-chat-input" aria-label="Zpráva" placeholder="Napiš zprávu…" maxlength="180" autocomplete="off"><button type="submit">ODESLAT</button></form></div></section><aside id="team-roster" hidden></aside><div id="name-tags"></div><div id="zombie-hud" hidden></div><div id="scope-overlay" class="scope-overlay" hidden><canvas id="scope-canvas" aria-hidden="true"></canvas></div><div id="view-status" class="view-status"></div><button id="camera-mode-button" class="camera-mode-button">1. OSOBA</button><div id="gun-marker" hidden></div><div id="reticle"><span></span></div><div id="action-rings" aria-live="polite"><div class="action-ring-row"></div><span id="repair-needed" hidden>NUTNÁ OPRAVA · F</span></div><div id="hit-notice" aria-live="polite"></div><div id="kill-confirmation" class="kill-confirmation" hidden><span>✦</span><strong>CÍL ZNIČEN</strong><small></small></div><div id="kill-feed" class="kill-feed"></div><div class="battle-objective" id="battle-objective">OBSAĎ A UDRŽ ZÓNY</div><div id="damage-flash"></div><div id="nuke-flash"></div><button id="nuke-button" disabled>☢ BODY 0 / 10</button><div class="battle-bottom"><div class="module-panel"><div class="module-layout"><div id="xray-hud" class="xray-hud"><div class="xray-speed"><strong id="xray-speed">0</strong><span>km/h</span></div><canvas id="xray-canvas" aria-label="Rentgen tanku shora"></canvas><div id="xray-crew" class="xray-ring"></div><div id="xray-smoke" class="xray-ring"></div></div></div><div class="module-actions"><button id="repair-button">[F] Opravit</button><button id="smoke-button">[G] Kouř <span>3</span></button></div><button id="secondary-button" class="missile-action" hidden>[R] 75 mm · PŘIPRAVENO</button><button id="missile-button" class="missile-action" hidden>[2] RAKETA 4/4</button></div><div class="driving-hud"><small id="cruise-status" hidden></small><div class="speed"><strong id="speed-value">0</strong><span>km/h</span></div><div class="ammo-hud"><div class="shell-icon"></div><div><strong id="ammo-name">APHE</strong><small id="reload-label">PŘIPRAVENO</small><div class="reload-track"><i id="reload-bar"></i></div></div><span id="reload-count"></span></div><div class="mg-hud"><span id="mg-status">KULOMET</span><div><i id="mg-heat"></i></div></div></div><div class="minimap-wrap"><canvas id="minimap" width="300" height="300" aria-label="Taktická mapa bojiště"></canvas></div></div><div id="hit-cam" class="shot-cam" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="respawn-panel" class="deploy-screen" hidden><div class="deploy-layout"><figure class="deploy-map"><div class="deploy-map-view"><canvas id="deploy-map" width="600" height="600" aria-label="Taktická mapa bojiště"></canvas><div id="deploy-spawns" class="deploy-spawns" role="group" aria-label="Místa výjezdu"></div></div><figcaption><span>BOJIŠTĚ</span> <b id="deploy-map-name"></b><small id="deploy-map-hint" hidden>Klikni na místo, kde chceš vyjet.</small></figcaption></figure><div class="deploy-side"><span class="eyebrow" id="respawn-eyebrow">STROJ VYŘAZEN</span><h2 id="respawn-title">Bitva ještě nekončí.</h2><p id="death-killer" translate="no"></p><div id="death-cam" class="shot-cam death" hidden><div class="shot-cam-view"></div><div class="shot-cam-caption"><strong></strong><small></small><span></span></div></div><div id="deploy-cards" class="deploy-cards" role="group" aria-label="Sestava do bitvy" hidden></div><p id="deploy-spawn" class="deploy-spawn-choice" hidden></p><p id="respawn-text">Připravuje se záložní tank…</p><button id="respawn-button" class="primary-button">ZPĚT DO BOJE →</button></div></div></div><div class="touch-controls"><div id="touch-stick" role="group" aria-label="Joystick"><span>POHYB</span><i></i></div><div class="touch-pad"><button data-key="KeyW">▲</button><button data-key="KeyA">◀</button><button data-key="KeyS">▼</button><button data-key="KeyD">▶</button></div><div class="touch-aim-actions"><button id="touch-scope">ZAMĚŘOVAČ</button><button id="touch-mg">KULOMET</button><button id="touch-fire">PALBA</button></div></div></section>
 <section id="scores-page" class="scores-page" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="scores-title"><button id="scores-close" class="modal-close" aria-label="Zavřít">&times;</button><h1 id="scores-title" tabindex="-1">TOP 5</h1><div id="scores-content"></div></div></section>
 <div id="modal" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button id="close-modal" class="modal-close" aria-label="Zavřít">×</button><div id="modal-content"></div></section></div>
 <section id="workshop" hidden><div class="workshop-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-title"><button id="custom-close" class="modal-close" aria-label="Zavřít">&times;</button><div id="custom-preview"></div><aside><span class="eyebrow">DÍLNA / VLASTNÍ VZHLED</span><h2 id="custom-title" tabindex="-1"></h2><p>Pravým tlačítkem si tank prohlédni ze všech stran. Štětec a nálepky použij přímo na 3D náhledu.</p><div id="custom-form"></div><button id="custom-reset" class="text-button">Obnovit původní vzhled</button><div class="custom-actions"><small id="custom-price" role="status"></small><button id="custom-save" class="primary-button">ULOŽIT VZHLED</button><button id="custom-cancel" class="secondary-button">ZRUŠIT</button></div><small>Úpravy vzhledu nemění bojové vlastnosti. Odemčené položky a vlastní vzhledy přeneseš zálohou v nastavení.</small></aside></div></section><section id="shell-sim" hidden><div class="sim-dialog" role="dialog" aria-modal="true" aria-labelledby="sim-title"><button id="sim-close" class="modal-close" aria-label="Zavřít">&times;</button><div id="sim-preview"><canvas id="sim-map" aria-hidden="true"></canvas><div id="sim-reticle" hidden><i></i><div></div></div><div class="sim-hint">Klikni pro výstřel · táhni pro otočení · kolečkem přibliž</div></div><aside><span class="eyebrow">STŘELNICE / ANALÝZA PRŮBOJNOSTI</span><h2 id="sim-title" tabindex="-1">Simulátor střel</h2><p>Vyber, kdo střílí a na co. Najeď na pancíř a uvidíš jeho účinnou tloušťku. Kliknutím vystřelíš a uvidíš, co střela udělá uvnitř.</p><div class="sim-fields"><label>Střílí<select id="sim-shooter"></select></label><label>Munice<select id="sim-ammo"></select></label><label>Cíl<select id="sim-target"></select></label><label>Vzdálenost <b id="sim-distance-value">100 m</b><input id="sim-distance" type="range" min="10" max="2000" step="10" value="100"></label><label>Natočení věže cíle <b id="sim-yaw-value">0°</b><input id="sim-yaw" type="range" min="-180" max="180" step="5" value="0"></label></div><div class="sim-toggles"><label><input type="checkbox" id="sim-map-toggle" checked> Mapa průbojnosti</label><label><input type="checkbox" id="sim-xray-toggle"> Rentgen</label></div><div class="sim-legend"><span class="pen">Průstřel</span><span class="maybe">Možný průstřel</span><span class="no">Bez průstřelu</span></div><div id="sim-result" aria-live="polite"></div><div id="sim-armor"></div></aside></div></section><div id="toast" role="status"></div>
@@ -2465,6 +2561,18 @@ pairs.push(...[["Vlastní 3D modely","Custom 3D models"],["Import zdarma, bez li
 ["Jak data smazat","How to delete the data"],
 ["Úložiště tohoto webu smažeš v nastavení prohlížeče (Vymazat data webu). Přijdeš tím o postup, který nemáš zálohovaný ani uložený k účtu.","You can delete this site's storage in your browser settings (Clear site data). You will lose any progress that is not backed up or saved to an account."],
 ["Aktualizováno 16. 12. 2026","Updated 16 Dec 2026"]]);
+// Battle lineup and the in-battle deploy panel.
+pairs.push(...[["Sestava","Lineup"],["Sestava do bitvy","Battle lineup"],["Nejvyšší úroveň","Highest rank"],
+["Odebrat ze sestavy","Remove from lineup"],["+ Přidat stroj","+ Add vehicle"],["+ Přidat","+ Add"],["Vyber stroj níže","Pick a vehicle below"],
+["V sestavě","In lineup"],["Klikni na stroj níže a přidáš ho do sestavy.","Click a vehicle below to add it to the lineup."],
+["Kliknutím na stroj níže vyměníš vybrané místo.","Click a vehicle below to swap it into the selected place."],
+["První stroj určuje tvou stranu, nejvyšší úroveň sílu soupeřů.","The first vehicle sets your side, the highest rank your opponents."],
+["Nasazení","Deployment"],["Vyber stroj.","Choose a vehicle."],["VYJET →","DEPLOY →"],["Sestava vyčerpána","Lineup spent"],
+["Došly ti stroje.","You are out of vehicles."],["Opustit bitvu","Leave battle"],["Vyčerpáno","Spent"],
+["Tvůj tým bojuje dál. Můžeš sledovat bitvu, nebo ji opustit.","Your team fights on. Watch the battle or leave it."],
+["Bitva začne, až vyjedeš.","The battle starts when you deploy."],["Každý stroj můžeš nasadit","Each vehicle can be deployed"],
+["Vyber stroj číslem a vyjeď klávesou R.","Pick a vehicle by its number and deploy with R."],
+["Místa výjezdu","Spawn points"],["Místo výjezdu:","Spawn point:"],["Klikni na místo, kde chceš vyjet.","Click where you want to deploy."],["Západ","West"],["Střed","Centre"],["Východ","East"]]);
 const dictionary=new Map();
 for(const [cs,en] of [...pairs,...CONTENT_TRANSLATIONS,...MULTIPLAYER_TRANSLATIONS]){
   dictionary.set(cs,en);
@@ -3873,6 +3981,16 @@ const MAPS=['valley','desert','winter','city','works','plains'].map(id=>assemble
 
 const tanksById=new Map(TANKS.map(t=>[t.id,t]));
 function getTank(id) { return tanksById.get(id) || TANKS[0]; }
+// A battle lineup: one to LINEUP_SIZE different vehicles of any nations. Unknown
+// or (when `unlocked` is given) unresearched vehicles drop out; an empty result
+// falls back to the single vehicle `fallback`.
+const LINEUP_SIZE=3;
+function normalizeLineup(value,fallback,unlocked=null){
+  const ids=[...new Set(Array.isArray(value)?value:[])]
+    .filter(id=>tanksById.has(id)&&(!unlocked||unlocked.includes(id))).slice(0,LINEUP_SIZE);
+  return ids.length?ids:[getTank(fallback).id];
+}
+const lineupRank=lineup=>Math.max(...lineup.map(id=>getTank(id).rank));
 const snorkelTanks=new Set(['tigerh1','tigere','tiger2','maus']);
 const hasSnorkel=type=>snorkelTanks.has(type);
 // Where a vehicle rests. Amphibious ones (a draft in metres) float with the
@@ -4091,7 +4209,7 @@ function tankLayout(type){
   layouts.set(type,layout);return layout;
 }
 
-return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,tankGround,afloat,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,hasSnorkel,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
+return {NATIONS,LINES,TANKS,TERRAIN,BRIDGE_FILL,terrainHeight,surfaceHeight,tankGround,afloat,terrainAt,bareTerrainAt,bridgeAllows,parapetCrossed,deckFunnel,underDeckExit,blockedAt,waterNearSegment,waterLevel,waterBetween,MAPS,getTank,LINEUP_SIZE,normalizeLineup,lineupRank,hasSnorkel,createBattleMap,getMap,removeBridgeDeck,releaseBattleMap,tankLayout,CREW_ROLES,armorPlates};
 })();
 MODULES["tactics.js"]=(()=>{
 const {getTank,waterBetween} = MODULES["data.js"];
@@ -4430,7 +4548,7 @@ MODULES["simulation.js"]=(()=>{
 const {TacticalDirector} = MODULES["tactics.js"];
 const {ObstacleIndex,Lattice} = MODULES["spatial.js"];
 const DROWN_TIME=5;
-const { TANKS, getTank, hasSnorkel, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, tankGround, afloat, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, waterLevel, tankLayout, armorPlates } = MODULES["data.js"];
+const { TANKS, getTank, normalizeLineup, lineupRank, hasSnorkel, getMap, createBattleMap, removeBridgeDeck, terrainHeight, terrainAt, surfaceHeight, tankGround, afloat, bridgeAllows, parapetCrossed, deckFunnel, underDeckExit, blockedAt, waterNearSegment, waterLevel, tankLayout, armorPlates } = MODULES["data.js"];
 const { weaponFrame, weaponGeometry, secondaryWeaponGeometry, solveWeaponAim, GRAVITY } = MODULES["ballistics.js"];
 const TAU = Math.PI * 2;
 const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
@@ -4925,6 +5043,8 @@ class MinHeap {
 }
 
 const BATTLE_SETTINGS={tickets:2000,duration:720,killLimit:30,nukeRequired:20,nukeCountdown:10,nukeCinematic:18,nukeShockSpeed:300};
+// Times the player may deploy the same lineup vehicle in one battle.
+const VEHICLE_SPAWNS=2;
 // FPV drone cruise speed in m/s (80 m/s ≈ 290 km/h) and blast radius in metres.
 const DRONE_SPEED=80,DRONE_BLAST=18;
 // Any hull moving into a tree pushes it over (a blocked tank creeps at a few
@@ -4933,7 +5053,7 @@ const DRONE_SPEED=80,DRONE_BLAST=18;
 const TREE_RAM_SPEED=.02,treeStrength=o=>Math.round(6+o.h*.5);
 
 class Game {
-  constructor({mode='battle',tankId='pz4f2',mapId='valley',difficulty='normal',onEvent=()=>{},randomTerrain=true,navigate=true,seed=Math.floor(Math.random()*4294967296)}={}) {
+  constructor({mode='battle',tankId='pz4f2',lineup=null,mapId='valley',difficulty='normal',onEvent=()=>{},randomTerrain=true,navigate=true,seed=Math.floor(Math.random()*4294967296)}={}) {
     this.map=randomTerrain?createBattleMap(mapId,seed):getMap(mapId);
     this.map={...this.map,obstacles:[...this.map.obstacles]};
     this.sahurs=[];
@@ -4970,27 +5090,46 @@ class Game {
     this._groundGrid=new Lattice(half,2,(x,z)=>terrainHeight(this.map.id,x,z));
     this._surfaceGrid=new Lattice(half,2,(x,z)=>surfaceHeight(this.map.id,x,z));
     this._nav=navigate?this._buildNav():null;
-    const selected=getTank(tankId),
-      friendly=TANKS.filter(t=>t.id!=='bmpt'&&t.nation===selected.nation&&t.rank<=Math.max(2,selected.rank));
-    const enemies=TANKS.filter(t=>t.id!=='bmpt'&&t.nation!==selected.nation&&t.rank<=Math.max(2,selected.rank+1));
+    // Offline battles deploy from a lineup of up to three vehicles (see
+    // respawnPlayer). Without one the player keeps tankId and respawns without
+    // limit, as in online battles.
+    this.lineup=lineup?normalizeLineup(lineup,tankId):null;
+    this.deployments={};
+    // Bots are matched to the highest rank in the lineup; the lead (first)
+    // vehicle decides which nation the player's team fights for.
+    const vehicles=this.lineup||[getTank(tankId).id],lead=getTank(vehicles[0]),rank=lineupRank(vehicles),
+      friendly=TANKS.filter(t=>t.id!=='bmpt'&&t.nation===lead.nation&&t.rank<=Math.max(2,rank));
+    const enemies=TANKS.filter(t=>t.id!=='bmpt'&&t.nation!==lead.nation&&t.rank<=Math.max(2,rank+1));
+    const start=vehicles.includes(tankId)?tankId:vehicles[0];
     this.tanks=[];
     for(let team=0;team<2;team++) for(let i=0;i<6;i++) {
       const isPlayer=team===0&&i===0;
-      const type=isPlayer?selected.id:(team===0?friendly:enemies)[Math.floor(this._rand()*(team===0?friendly:enemies).length)].id;
+      const type=isPlayer?start:(team===0?friendly:enemies)[Math.floor(this._rand()*(team===0?friendly:enemies).length)].id;
       const t={id:isPlayer?'player':`${team===0?'ally':'enemy'}-${i}`,type,team,isPlayer,_slot:i};
       this._spawn(t,true);this.tanks.push(t);if(isPlayer)this.player=t;
     }
+    // With a choice of vehicles the battle waits until the player deploys one;
+    // until then the player is not on the battlefield.
+    this.awaitingDeploy=vehicles.length>1;
+    if(this.awaitingDeploy)this.player.alive=false;
+    else this.deployments[start]=1;
   }
 
   _rand() {let x=this._seed;x^=x<<13;x^=x>>>17;x^=x<<5;this._seed=x>>>0;return this._seed/4294967296;}
   _event(event) {this.onEvent({time:this.time,...event});}
   _message(text,t=this.player) {this._event({type:'message',text,x:t.x,z:t.z,team:t.team,playerRelated:t.isPlayer});}
+  // A team's spawn point in one of the map's three lanes: 0 west, 1 centre, 2 east.
+  _spawnPoint(team,lane) {
+    const lanes=this.map.lanes||[-this.map.size*.22,0,this.map.size*.22];
+    return {lane,x:lanes[lane],z:(team===0?-1:1)*(this.map.spawnZ||this.map.size*.36)};
+  }
   _spawn(t,initial=false) {
     const spec=getTank(t.type),sign=t.team===0?1:-1;
-    const lanes=this.map.lanes||[-this.map.size*.22,0,this.map.size*.22];
-    const lane=t.isPlayer||t.isHuman?1:t._slot%3;
-    let x=lanes[lane]+(t._slot<3?-12:12)+(initial?0:(this._rand()-.5)*6),
-      z=-sign*(this.map.spawnZ||this.map.size*.36)+(t._slot%2)*sign*14;
+    // People enter at their chosen spawn point (the centre one unless they
+    // picked another); bots spread over all three.
+    const point=this._spawnPoint(t.team,t.isPlayer||t.isHuman?t.spawnLane??1:t._slot%3);
+    let x=point.x+(t._slot<3?-12:12)+(initial?0:(this._rand()-.5)*6),
+      z=point.z+(t._slot%2)*sign*14;
     for(let n=0;n<8;n++){
       if(this._free(x,z,3)&&!this.tanks?.some(o=>o!==t&&o.alive&&Math.hypot(o.x-x,o.z-z)<8))break;
       x+=n%2?12:-18;
@@ -5006,7 +5145,7 @@ class Game {
   }
 
   update(dt,input={}) {
-    if(this.finished||!Number.isFinite(dt)||dt<=0)return;
+    if(this.finished||this.awaitingDeploy||!Number.isFinite(dt)||dt<=0)return;
     if(input.repair&&!this._repairHeld)this.repairPlayer();
     if(input.smoke&&!this._smokeHeld)this.smokePlayer();
     this._repairHeld=!!input.repair;this._smokeHeld=!!input.smoke;
@@ -5465,9 +5604,29 @@ class Game {
   canSeeTarget(tank) {return !!(this.player.alive&&tank?.alive&&this._visible(this.player,tank));}
   repairPlayer() {return this._startRepair(this.player);}
   smokePlayer() {return this._smoke(this.player);}
-  respawnPlayer() {
-    if(this.finished||this.player.alive)return false;
-    this._spawn(this.player);return true;
+  // Deployments left in a vehicle this battle: VEHICLE_SPAWNS for each lineup
+  // vehicle. Without a lineup the player's own vehicle is unlimited and no
+  // other one can be deployed.
+  deploymentsLeft(type) {
+    if(!this.lineup)return type===this.player.type?Infinity:0;
+    return this.lineup.includes(type)?Math.max(0,VEHICLE_SPAWNS-(this.deployments[type]||0)):0;
+  }
+  // Spawn points the player can choose from: their team's three, in battles
+  // with a lineup. Online battles keep every player at the centre one.
+  spawnPoints() {return this.lineup?[0,1,2].map(lane=>this._spawnPoint(this.player.team,lane)):[];}
+  // Destroyed with every lineup vehicle used up: the team fights on without the player.
+  outOfVehicles() {return !this.player.alive&&!!this.lineup&&this.lineup.every(id=>this.deploymentsLeft(id)===0);}
+  // Puts the player into the battle in `type`: the first deployment of a
+  // lineup battle, or a respawn after being destroyed.
+  // `lane` picks one of spawnPoints(); without a choice the player keeps the last one.
+  respawnPlayer(type=this.player.type,lane=this.player.spawnLane) {
+    if(this.finished||this.player.alive||this.deploymentsLeft(type)<=0)return false;
+    if(this.spawnPoints().some(p=>p.lane===lane))this.player.spawnLane=lane;
+    const first=this.awaitingDeploy;
+    this.awaitingDeploy=false;
+    this.deployments[type]=(this.deployments[type]||0)+1;
+    this.player.type=type;
+    this._spawn(this.player,first);return true;
   }
   abandon() {if(!this.finished)this._finish(1,'Bitva opuštěna',true);return this.finished;}
 
@@ -6148,7 +6307,7 @@ class Game {
 
 function specName(t) {const s=getTank(t.type);return `${s.name} ${s.variant}`;}
 
-return {BATTLE_SETTINGS,SWAP_TIME,REINFORCE_TIME,loadRate,Game,armorCheck,plateAt,probeShot,simulateShot,sandboxTank,sandboxAmmo,sanitizeTrace,internalsState,resolveHit};
+return {BATTLE_SETTINGS,VEHICLE_SPAWNS,SWAP_TIME,REINFORCE_TIME,loadRate,Game,armorCheck,plateAt,probeShot,simulateShot,sandboxTank,sandboxAmmo,sanitizeTrace,internalsState,resolveHit};
 })();
 MODULES["appearance.js"]=(()=>{
 const {TANKS,getTank} = MODULES["data.js"];
@@ -7682,7 +7841,7 @@ class MultiplayerUI{
 return {MultiplayerUI};
 })();
 MODULES["accounts.js"]=(()=>{
-const {TANKS} = MODULES["data.js"];
+const {TANKS,normalizeLineup} = MODULES["data.js"];
 const STARTERS=['pz4f2','m4a1','t341941','puma','m24','pt76'];
 const errors={
  cloud_conflict:'Postup v účtu se změnil na jiném zařízení. Otevři Účet a vyber, který postup zachovat.',
@@ -7724,6 +7883,8 @@ function accountResetCode(value){
 function cloudProgress(value={}){
  const unlocked=[...new Set([...STARTERS,...(Array.isArray(value.unlocked)?value.unlocked:[]).filter(id=>TANKS.some(t=>t.id===id))])].sort();
  const result={unlocked,selected:unlocked.includes(value.selected)?value.selected:STARTERS[0]};
+ result.lineup=normalizeLineup(value.lineup,result.selected,unlocked);
+ if(!result.lineup.includes(result.selected))result.selected=result.lineup[0];
  for(const key of ['xp','battles','wins','kills'])result[key]=Math.min(10000000,Math.max(0,Math.floor(Number(value[key])||0)));
  return result;
 }
@@ -9022,7 +9183,10 @@ class ZombieGame extends Game{
    for(const z of this.zombies)if(z.alive&&Math.hypot(z.x-origin.x,z.y+1-origin.y,z.z-origin.z)<18)this._damageZombie(z,Infinity);
  }
  launchNuke(){return false;}
- respawnPlayer(){return false;}
+ // Survival has no respawns, only the first deployment from a lineup.
+ respawnPlayer(type){return this.awaitingDeploy&&super.respawnPlayer(type);}
+ // The horde is built around the starting point, so survival always starts there.
+ spawnPoints(){return [];}
  _endSurvival(reason){
    if(!this.finished)this.finished={winner:1,reason:`${reason} Dokončené vlny: ${this.clearedWaves}.`,xp:this.clearedWaves*100+this.stats.kills*3,kills:this.stats.kills,captures:this.clearedWaves,damage:0};
    return this.finished;
@@ -13721,8 +13885,8 @@ const {PlayerAccount} = MODULES["accounts.js"];
 const {AccountUI} = MODULES["account-ui.js"];
 const {ONLINE_CONFIG} = MODULES["online-config.js"];
 const {WorkshopEditor} = MODULES["workshop.js"];
-const {NATIONS,LINES,TANKS,MAPS,getTank,getMap,createBattleMap,releaseBattleMap,terrainAt,terrainHeight} = MODULES["data.js"];
-const {Game,SWAP_TIME,REINFORCE_TIME,loadRate,sanitizeTrace,probeShot,simulateShot,sandboxTank,sandboxAmmo} = MODULES["simulation.js"];
+const {NATIONS,LINES,TANKS,MAPS,LINEUP_SIZE,getTank,getMap,normalizeLineup,lineupRank,createBattleMap,releaseBattleMap,terrainAt,terrainHeight} = MODULES["data.js"];
+const {Game,VEHICLE_SPAWNS,SWAP_TIME,REINFORCE_TIME,loadRate,sanitizeTrace,probeShot,simulateShot,sandboxTank,sandboxAmmo} = MODULES["simulation.js"];
 const {weaponGeometry} = MODULES["ballistics.js"];
 const {CAMOUFLAGES,SKINS,ACCESSORIES,normalizeAppearance,normalizeAppearances,
  importTankImage,importWorkshopModel,workshopItems,normalizeCosmetics,DECAL_SURFACES} = MODULES["appearance.js"];
@@ -13742,10 +13906,20 @@ try{
   progress.xp=Math.max(0,Math.floor(Number(progress.xp)||0));
   if(!progress.unlocked.includes(progress.selected))progress.selected='pz4f2';
   if(!MAPS.some(m=>m.id===progress.map))progress.map='valley';
-  progress.nation=getTank(progress.selected).nation;
 }catch{
   progress=structuredClone(defaults);
 }
+// Saves from before lineups have none: they start with the selected vehicle.
+settleLineup();
+progress.nation=getTank(progress.selected).nation;
+// The battle lineup: one to LINEUP_SIZE researched vehicles. It always holds
+// the vehicle shown in the hangar (progress.selected).
+function settleLineup(){
+  progress.lineup=normalizeLineup(progress.lineup,progress.selected,progress.unlocked);
+  if(!progress.lineup.includes(progress.selected))progress.selected=progress.lineup[0];
+}
+// While true, the next vehicle card clicked fills the lineup's first free place.
+let lineupAdding=false;
 progress.appearances=normalizeAppearances(progress.appearances);
 progress.cosmetics=normalizeCosmetics(progress.cosmetics,progress.appearances);
 // Only the optional local Windows launcher supplies a network hint. Keep it
@@ -13906,11 +14080,11 @@ function deploymentSummary(){
 const MAP_KINDS={urban:'Město / CQC',hills:'Kopce',flat:'Rovina'};
 const researchable=t=>!progress.unlocked.includes(t.id)&&(!t.requires||progress.unlocked.includes(t.requires))&&progress.xp>=t.cost;
 function renderHangar(){
- const map=getMap(progress.map),selectedTank=getTank(progress.selected),
-   selectedNation=NATIONS.find(n=>n.id===selectedTank.nation);
+ const map=getMap(progress.map),lead=getTank(progress.lineup[0]),
+   leadNation=NATIONS.find(n=>n.id===lead.nation);
  $('#hangar-status').innerHTML=`<span class="status-dot"></span> <b>${NATIONS.length}</b> NÁRODY · <b>${TANKS.length}</b> STROJŮ · <b>${MAPS.length}</b> MAP`;
- $('#summary-tank').textContent=fullName(selectedTank);
- $('#summary-nation').innerHTML=flag(selectedNation.id)+esc(selectedNation.short);
+ $('#summary-lineup').textContent=progress.lineup.map(id=>fullName(getTank(id))).join(' · ');
+ $('#summary-nation').innerHTML=flag(leadNation.id)+esc(leadNation.short);
  $('#summary-map').textContent=map.name;$('#summary-map-kind').textContent=MAP_KINDS[map.kind]||'';
  const ready=TANKS.filter(researchable).length;
  $('#research-xp').textContent='✦ '+num(progress.xp)+' VB';
@@ -13918,7 +14092,7 @@ function renderHangar(){
  $('#research-ready').textContent=ready+' k vyzkoumání';
  if($('#game-mode').value!=='zombies')$('.mode-label small').textContent=$('#game-mode').value==='multiplayer'?'Až 8 hráčů · vlastní týmy · volitelní boti':$('#game-mode').value==='deathmatch'?'30 killů · 12 minut · 6 proti 6':deploymentSummary();
  const tank=getTank(progress.selected);
- if($('#matchup-label'))$('#matchup-label').textContent=NATIONS.find(n=>n.id===tank.nation).name+' proti '+NATIONS.filter(n=>n.id!==tank.nation).map(n=>n.name).join(' / ');
+ if($('#matchup-label'))$('#matchup-label').textContent=leadNation.name+' proti '+NATIONS.filter(n=>n.id!==lead.nation).map(n=>n.name).join(' / ');
  $('#xp-top').textContent=num(progress.xp);
  $('#hero-flag').innerHTML=flag(tank.nation)+esc(NATIONS.find(n=>n.id===tank.nation).short);
  $('#hero-role').textContent=`${tank.role.toLocaleUpperCase('cs-CZ')} · ${roman(tank.rank)}. ÚROVEŇ`;
@@ -13930,26 +14104,65 @@ function renderHangar(){
      active=progress.nation===n.id;
    return `<button class="nation-card ${active?'active':''}" data-nation="${n.id}" aria-pressed="${active}">${flag(n.id)}<span><strong>${esc(n.name)}</strong><small>${owned} / ${all.length} vyzkoumáno</small></span><i style="width:${Math.round(owned/all.length*100)}%"></i></button>`;
  }).join('');
+ $('#lineup').innerHTML=lineupMarkup();
  const tanks=TANKS.filter(t=>t.nation===progress.nation);
  $('#tank-cards').classList.toggle('three',tanks.length===3);
  $('#tank-cards').classList.toggle('five',tanks.length===5);
  $('#tank-cards').classList.toggle('six',tanks.length>=6);
  $('#tank-cards').innerHTML=tanks.map(t=>{
-   const owned=progress.unlocked.includes(t.id),canResearch=researchable(t);
-   return `<button class="tank-card ${t.id===progress.selected?'selected':''} ${owned?'':'locked'} ${canResearch?'researchable':''}" data-tank="${t.id}" aria-pressed="${t.id===progress.selected}"><span class="card-top"><span>${roman(t.rank)}. ÚROVEŇ</span><b>${t.id===progress.selected?'✓ VYBRÁNO':owned?'PŘIPRAVEN':'◇ '+num(t.cost)+' VB'}</b></span>${tankSVG(t)}<strong>${esc(fullName(t))}</strong><small>${owned?t.role.toUpperCase():canResearch?'PŘIPRAVENO K VÝZKUMU ↗':'UZAMČENO · VYZKOUMAT ↗'}</small></button>`;
+   const owned=progress.unlocked.includes(t.id),canResearch=researchable(t),place=progress.lineup.indexOf(t.id);
+   return `<button class="tank-card ${t.id===progress.selected?'selected':''} ${owned?'':'locked'} ${canResearch?'researchable':''} ${place>=0?'in-lineup':''}" data-tank="${t.id}" aria-pressed="${t.id===progress.selected}"><span class="card-top"><span>${roman(t.rank)}. ÚROVEŇ</span><b>${place>=0?'SESTAVA '+(place+1):!owned?'◇ '+num(t.cost)+' VB':lineupAdding?'+ PŘIDAT':'PŘIPRAVEN'}</b></span>${tankSVG(t)}<strong>${esc(fullName(t))}</strong><small>${owned?t.role.toUpperCase():canResearch?'PŘIPRAVENO K VÝZKUMU ↗':'UZAMČENO · VYZKOUMAT ↗'}</small></button>`;
  }).join('');
  $('#tank-specs').innerHTML=[['Kanón',caliber(tank)/122,`${caliber(tank)} mm`],['Pancíř',tank.armor.front/150,`${tank.armor.front} mm`],['Rychlost',tank.speed/65,`${tank.speed} km/h`],['Nabíjení',1-tank.reload/15,`${tank.reload.toFixed(1)} s`]].map(([name,ratio,value])=>`<div class="spec-row"><span>${name}</span><div class="spec-bar"><i style="width:${Math.max(0,Math.min(1,ratio))*100}%"></i></div><b>${value}</b></div>`).join('');
  $('#tank-description').textContent=tank.description;
  $('#map-cards').innerHTML=MAPS.filter(m=>mapFilter==='all'||m.kind===mapFilter).map(m=>`<button class="map-card ${m.id===progress.map?'selected':''}" data-map="${m.id}" aria-pressed="${m.id===progress.map}"><div class="map-art ${m.biome}" style="background-image:url(${mapThumbnail(m)});background-size:cover"></div><span class="map-check">${m.id===progress.map?'✓':''}</span><span class="map-size">${m.size} × ${m.size} m</span><span class="map-title"><strong>${m.name}</strong><small>${m.subtitle}</small></span></button>`).join('');
 }
+// The lineup strip above the vehicle cards. A filled place shows its vehicle
+// and can be emptied; the first free place switches the cards to adding.
+function lineupMarkup(){
+ const lineup=progress.lineup;
+ const places=Array.from({length:LINEUP_SIZE},(_,i)=>{
+   const id=lineup[i];
+   if(!id){
+     const next=i===lineup.length,adding=next&&lineupAdding;
+     return next?`<button type="button" class="lineup-slot empty ${adding?'adding':''}" data-lineup-add aria-pressed="${adding}"><b>${i+1}</b><strong>${adding?'Vyber stroj níže':'+ Přidat stroj'}</strong></button>`
+       :`<div class="lineup-slot empty"><b>${i+1}</b><strong>Volné místo</strong></div>`;
+   }
+   const t=getTank(id),shown=id===progress.selected;
+   return `<div class="lineup-slot ${shown?'active':''}"><button type="button" class="lineup-pick" data-lineup-slot="${i}" aria-pressed="${shown}"><b>${i+1}</b>${tankSVG(t)}<strong>${esc(fullName(t))}</strong><small>${flag(t.nation)}${roman(t.rank)}. ÚROVEŇ</small></button>${lineup.length>1?`<button type="button" class="lineup-remove" data-lineup-remove="${i}" aria-label="Odebrat ze sestavy" title="Odebrat ze sestavy">×</button>`:''}</div>`;
+ }).join('');
+ return `<div class="lineup-head"><span class="eyebrow">SESTAVA DO BITVY</span><small><b>${lineup.length} / ${LINEUP_SIZE}</b> · <span>NEJVYŠŠÍ ÚROVEŇ</span> <b>${roman(lineupRank(lineup))}</b></small></div><div class="lineup-slots">${places}</div><p class="lineup-hint">${lineupAdding?'Klikni na stroj níže a přidáš ho do sestavy.':'Kliknutím na stroj níže vyměníš vybrané místo. První stroj určuje tvou stranu, nejvyšší úroveň sílu soupeřů.'}</p>`;
+}
+// Shows a researched vehicle in the hangar and puts it in the lineup: on the
+// free place being filled, or else in place of the vehicle shown so far. A
+// vehicle already in the lineup is only shown.
 function selectTank(id){
   const t=getTank(id);
   if(!progress.unlocked.includes(id)){showResearch(id);return}
+  const lineup=progress.lineup;
+  if(!lineup.includes(id)){
+    if(lineupAdding&&lineup.length<LINEUP_SIZE)lineup.push(id);
+    else lineup[Math.max(0,lineup.indexOf(progress.selected))]=id;
+  }
+  lineupAdding=false;
   progress.selected=id;
   progress.nation=t.nation;
   save();
   renderHangar();
   renderer?.setHangar(id);
+}
+// Empties a lineup place. The last vehicle always stays.
+function removeFromLineup(index){
+  const lineup=progress.lineup;
+  if(lineup.length<2||!lineup[index])return;
+  const [removed]=lineup.splice(index,1);
+  if(removed===progress.selected){
+    progress.selected=lineup[Math.min(index,lineup.length-1)];
+    progress.nation=getTank(progress.selected).nation;
+    renderer?.setHangar(progress.selected);
+  }
+  save();
+  renderHangar();
 }
 function openModal(view,html){
   if(canvas.parentElement?.id==='mp-lobby-scene'){
@@ -13988,7 +14201,7 @@ let researchNation='',researchLinksObserver=null;
 function researchCard(t,focusId){
    const owned=progress.unlocked.includes(t.id),prereq=!t.requires||progress.unlocked.includes(t.requires),
      afford=progress.xp>=t.cost;
-   return `<article class="research-card ${owned?'owned':''} ${!owned&&prereq&&afford?'ready':''} ${focusId===t.id?'active-research':''}" data-research-tank="${t.id}" title="${esc(t.role)}">${tankSVG(t)}<h4>${esc(fullName(t))}</h4><small>${caliber(t)} mm · ${t.armor.front} mm · ${t.speed} km/h</small><div class="research-action"><span class="research-status">${owned?'✓':num(t.cost)+' VB'}</span>${owned?`<button data-equip="${t.id}">${t.id===progress.selected?'VYBRÁNO':'NASADIT'}</button>`:`<button data-unlock="${t.id}" class="${prereq&&afford?'available':''}" ${prereq&&afford?'':'disabled'}>${!prereq?'Nejdřív '+esc(fullName(getTank(t.requires))):afford?'VYZKOUMAT →':'Chybí '+num(t.cost-progress.xp)+' VB'}</button>`}</div></article>`;
+   return `<article class="research-card ${owned?'owned':''} ${!owned&&prereq&&afford?'ready':''} ${focusId===t.id?'active-research':''}" data-research-tank="${t.id}" title="${esc(t.role)}">${tankSVG(t)}<h4>${esc(fullName(t))}</h4><small>${caliber(t)} mm · ${t.armor.front} mm · ${t.speed} km/h</small><div class="research-action"><span class="research-status">${owned?'✓':num(t.cost)+' VB'}</span>${owned?`<button data-equip="${t.id}">${progress.lineup.includes(t.id)?'V SESTAVĚ':'NASADIT'}</button>`:`<button data-unlock="${t.id}" class="${prereq&&afford?'available':''}" ${prereq&&afford?'':'disabled'}>${!prereq?'Nejdřív '+esc(fullName(getTank(t.requires))):afford?'VYZKOUMAT →':'Chybí '+num(t.cost-progress.xp)+' VB'}</button>`}</div></article>`;
 }
 // One nation per view: lines side by side, one band per rank. A band is as tall
 // as the most vehicles any line has in that rank; other lines leave the space empty.
@@ -14257,7 +14470,7 @@ function pause(){
   paused=true;
   keys.clear();
   pointer.down=false;
-  openModal('pause',`<span class="eyebrow">BITVA POZASTAVENA</span><h2>Chvíle na rozmyšlenou.</h2><p class="modal-intro">${getMap(progress.map).name} · ${fullName(getTank(progress.selected))}<br>Simulace je pozastavená. Tvůj tank je v bezpečí.</p><div class="modal-actions"><button class="primary-button" data-action="resume">POKRAČOVAT →</button><button class="secondary-button" data-view="guide">OVLÁDÁNÍ</button><button class="secondary-button" data-action="abandon">UKONČIT BITVU</button></div>`);
+  openModal('pause',`<span class="eyebrow">BITVA POZASTAVENA</span><h2>Chvíle na rozmyšlenou.</h2><p class="modal-intro">${getMap(progress.map).name} · ${fullName(getTank(game.player.type))}<br>Simulace je pozastavená. Tvůj tank je v bezpečí.</p><div class="modal-actions"><button class="primary-button" data-action="resume">POKRAČOVAT →</button><button class="secondary-button" data-view="guide">OVLÁDÁNÍ</button><button class="secondary-button" data-action="abandon">UKONČIT BITVU</button></div>`);
 }
 function startBattle(){
   if(accountUI?.busy){toast('Počkej na načtení účtu.');return;}
@@ -14268,7 +14481,7 @@ function startBattle(){
   $('#modal').hidden=true;
   modalView='';
   audio.unlock().catch(()=>{});
-  game=new ($('#game-mode').value==='zombies'?ZombieGame:Game)({mode:$('#game-mode').value,tankId:progress.selected,mapId:progress.map,difficulty:$('#difficulty').value,onEvent:onGameEvent});
+  game=new ($('#game-mode').value==='zombies'?ZombieGame:Game)({mode:$('#game-mode').value,tankId:progress.selected,lineup:progress.lineup,mapId:progress.map,difficulty:$('#difficulty').value,onEvent:onGameEvent});
   awardDone=false;
   paused=false;
   $('#server-chat').hidden=false;
@@ -14283,6 +14496,7 @@ function startBattle(){
   $('#kill-feed').innerHTML='';
   $('#hit-notice').textContent='';
   $('#respawn-panel').hidden=true;
+  deployChoice=null;spawnChoice=null;deploySignature='';
   resetShotCams();
   $('#hangar').hidden=true;
   $('#battle').hidden=false;
@@ -14885,13 +15099,8 @@ function updateHUD(){
   if(smokeBtn.innerHTML!==smokeHtml)smokeBtn.innerHTML=smokeHtml;
   smokeBtn.disabled=!p.alive||smokesLeft<=0||smokeCd>0;
   $('#repair-button').disabled=!p.alive;
-  $('#respawn-panel').hidden=p.alive||!!game.finished;
   if(p.alive||game.finished)hideDeathCam();
-  if(!p.alive){
-    const killer=p.lastKiller;
-    $('#death-killer').textContent=killer?translate('Zničil tě:')+' '+(killer.nick?killer.nick+' · ':'')+(killer.tankName||translate(killer.reason||'Prostředí')):'';
-    $('#respawn-text').textContent=translate('Záložní tank je připraven. Stiskni R nebo pokračuj tlačítkem.');
-  }
+  updateDeployPanel();
   feed=feed.filter(e=>performance.now()-e.time<6500);
   $('#kill-feed').innerHTML=feed.map(e=>`<div class="feed-item ${e.team===0?'ally':'enemy'}">${esc(e.text)}</div>`).join('');
   drawMinimap();
@@ -14943,10 +15152,15 @@ function renderZoneHud(){
     pct.textContent=Math.round(Math.abs(focus.progress||0)*100)+' %';
   }else banner.className='';
 }
+// One background per map and size: the HUD minimap and the deploy screen map.
 const minimapBackgrounds=new WeakMap();
 function minimapBackground(map,size){
-  const cached=minimapBackgrounds.get(map);
-  if(cached?.id===map.id&&cached.obstacles===map.obstacles&&cached.canvas.width===size)return cached.canvas;
+  let sizes=minimapBackgrounds.get(map);
+  if(sizes?.id!==map.id||sizes.obstacles!==map.obstacles){
+    sizes={id:map.id,obstacles:map.obstacles,canvases:new Map()};
+    minimapBackgrounds.set(map,sizes);
+  }
+  if(sizes.canvases.has(size))return sizes.canvases.get(size);
   const canvas=document.createElement('canvas');
   canvas.width=canvas.height=size;
   const ctx=canvas.getContext('2d'),scale=size/map.size,cv=x=>(x+map.size/2)*scale;
@@ -14964,65 +15178,70 @@ function minimapBackground(map,size){
   ctx.fillStyle='#131e1599';ctx.beginPath();
   for(const o of map.obstacles)if(o.type!=='tree')obstaclePath(ctx,o,cv(o.x),cv(o.z),scale);
   ctx.fill();
-  minimapBackgrounds.set(map,{id:map.id,obstacles:map.obstacles,canvas});
+  sizes.canvases.set(size,canvas);
   return canvas;
 }
-function drawMinimap(){
-  const s=mini.width,scale=s/game.map.size,cv=x=>(x+game.map.size/2)*scale;
-  mc.drawImage(minimapBackground(game.map,s),0,0);
+// Tactical map, north up: zones, the player's team, spotted enemies and
+// zombies. Sizes are set for a 300 px map and scale with `size`.
+function drawTacticalMap(ctx,size){
+  const scale=size/game.map.size,cv=x=>(x+game.map.size/2)*scale,k=size/300;
+  ctx.drawImage(minimapBackground(game.map,size),0,0);
+  ctx.lineWidth=k;
   for(const z of game.zones){
-    mc.beginPath();
-    mc.arc(cv(z.x),cv(z.z),11,0,Math.PI*2);
-    mc.fillStyle=z.owner===0?'#5babbc99':z.owner===1?'#b76f5899':'#bcc8a948';
-    mc.fill();
-    mc.strokeStyle=z.owner===0?'#a0e3ed':z.owner===1?'#ffaf8b':'#d0d9bc';
-    mc.stroke();
+    ctx.beginPath();
+    ctx.arc(cv(z.x),cv(z.z),11*k,0,Math.PI*2);
+    ctx.fillStyle=z.owner===0?'#5babbc99':z.owner===1?'#b76f5899':'#bcc8a948';
+    ctx.fill();
+    ctx.strokeStyle=z.owner===0?'#a0e3ed':z.owner===1?'#ffaf8b':'#d0d9bc';
+    ctx.stroke();
     if(Math.abs(z.progress)>0&&z.owner===-1){
-      mc.beginPath();
-      mc.arc(cv(z.x),cv(z.z),12,-Math.PI/2,-Math.PI/2+Math.abs(z.progress)*Math.PI*2);
-      mc.strokeStyle=z.progress>0?'#a0e3ed':'#ffaf8b';
-      mc.stroke();
+      ctx.beginPath();
+      ctx.arc(cv(z.x),cv(z.z),12*k,-Math.PI/2,-Math.PI/2+Math.abs(z.progress)*Math.PI*2);
+      ctx.strokeStyle=z.progress>0?'#a0e3ed':'#ffaf8b';
+      ctx.stroke();
     }
-    mc.fillStyle='#f1f4df';
-    mc.font='bold 10px sans-serif';
-    mc.textAlign='center';
-    mc.textBaseline='middle';
-    mc.fillText(z.id,cv(z.x),cv(z.z));
+    ctx.fillStyle='#f1f4df';
+    ctx.font=`bold ${10*k}px sans-serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText(z.id,cv(z.x),cv(z.z));
   }
   for(const t of game.tanks){
     if(t.flight||!t.alive||(t.team===1&&!game.canSeeTarget(t)))continue;
-    mc.save();
-    mc.translate(cv(t.x),cv(t.z));
-    mc.rotate(-t.angle);
+    ctx.save();
+    ctx.translate(cv(t.x),cv(t.z));
+    ctx.rotate(-t.angle);
+    ctx.scale(k,k);
     // Saturated fills with a dark outline so markers stand out on the terrain.
-    mc.fillStyle=t.isPlayer?'#ffe100':t.team===0?'#00d4ff':'#ff3b2f';
-    mc.strokeStyle='#050805e6';
-    mc.lineWidth=1.5;
-    mc.lineJoin='round';
-    mc.beginPath();
-    mc.moveTo(0,7);
-    mc.lineTo(-4.5,-4);
-    mc.lineTo(4.5,-4);
-    mc.closePath();
-    mc.stroke();
-    mc.fill();
-    if(t.isPlayer){mc.strokeStyle='#ffffff';mc.beginPath();mc.arc(0,0,9,0,Math.PI*2);mc.stroke()}
-    mc.restore();
+    ctx.fillStyle=t.isPlayer?'#ffe100':t.team===0?'#00d4ff':'#ff3b2f';
+    ctx.strokeStyle='#050805e6';
+    ctx.lineWidth=1.5;
+    ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(0,7);
+    ctx.lineTo(-4.5,-4);
+    ctx.lineTo(4.5,-4);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.fill();
+    if(t.isPlayer){ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,9,0,Math.PI*2);ctx.stroke()}
+    ctx.restore();
   }
   for(const z of game.zombies||[]){
     if(!z.alive)continue;
-    mc.fillStyle=z.kind==='brute'?'#e4a964':'#df7862';
-    mc.beginPath();
-    mc.arc(cv(z.x),cv(z.z),2.3,0,Math.PI*2);
-    mc.fill();
+    ctx.fillStyle=z.kind==='brute'?'#e4a964':'#df7862';
+    ctx.beginPath();
+    ctx.arc(cv(z.x),cv(z.z),2.3*k,0,Math.PI*2);
+    ctx.fill();
   }
-  mc.fillStyle='#bfcfb4';
-  mc.font='8px sans-serif';
-  mc.textAlign='left';
-  mc.fillText('N',5,9);
-  mc.textAlign='right';
-  mc.fillText('1 km',s-5,s-6);
+  ctx.fillStyle='#bfcfb4';
+  ctx.font=`${8*k}px sans-serif`;
+  ctx.textAlign='left';
+  ctx.fillText('N',5*k,9*k);
+  ctx.textAlign='right';
+  ctx.fillText('1 km',size-5*k,size-6*k);
 }
+function drawMinimap(){drawTacticalMap(mc,mini.width);}
 const scopeOverlay=$('#scope-overlay'),scopeCanvas=$('#scope-canvas'),sc=scopeCanvas.getContext('2d');
 let scopeRadius=0;
 // Gunner optic: a black surround fading into the view, a crosshair hung on
@@ -15110,12 +15329,12 @@ document.addEventListener('click',e=>{
    if(b.dataset.view==='multiplayer'&&!game)multiplayerUI?.open();
    if(b.dataset.view==='simulator')showSimulator();
  }
- if(b.dataset.nation){
-   progress.nation=b.dataset.nation;
-   const t=TANKS.find(t=>t.nation===progress.nation&&progress.unlocked.includes(t.id));
-   selectTank(t.id);
- }
+ // A nation tab only lists that nation's vehicles; the lineup stays as it is.
+ if(b.dataset.nation){progress.nation=b.dataset.nation;save();renderHangar();}
  if(b.dataset.tank)selectTank(b.dataset.tank);
+ if(b.dataset.lineupSlot!==undefined)selectTank(progress.lineup[Number(b.dataset.lineupSlot)]);
+ if(b.dataset.lineupRemove!==undefined)removeFromLineup(Number(b.dataset.lineupRemove));
+ if(b.dataset.lineupAdd!==undefined){lineupAdding=!lineupAdding;renderHangar();}
  if(b.dataset.map){progress.map=b.dataset.map;save();renderHangar()}
  if(b.dataset.researchNation)switchResearchNation(b.dataset.researchNation);
  if(b.dataset.equip){selectTank(b.dataset.equip);closeModal()}
@@ -15136,8 +15355,7 @@ document.addEventListener('click',e=>{
  switch(b.dataset.action){
    case'close':
    case'resume':closeModal();break;
-   case'abandon':
-     {if(game.mode==='multiplayer'){backToHangar();break;}const r=game.abandon();finishBattle(r||game.finished);break}
+   case'abandon':abandonBattle();break;
    case'result-hangar':backToHangar();break;
    case'result-research':backToHangar(true);break;
  }
@@ -15189,7 +15407,11 @@ document.addEventListener('click',e=>{
  if(b.id==='secondary-button')secondaryRequested=true;
  if(b.id==='smoke-button')game?.smokePlayer();
  if(b.id==='missile-button')game?.fireMissilePlayer();
- if(b.id==='respawn-button')respawn();
+ // The deploy panel ignores clicks for a moment after it opens, so a burst of
+ // fire at the moment of destruction cannot pick a vehicle or leave the battle.
+ if(b.id==='respawn-button'&&performance.now()-deployOpenedAt>500){if(deployState()==='spent')abandonBattle();else respawn();}
+ if(b.dataset.deploy&&performance.now()-deployOpenedAt>500)chooseDeploy(b.dataset.deploy);
+ if(b.dataset.spawn!==undefined&&performance.now()-deployOpenedAt>500)chooseSpawn(Number(b.dataset.spawn));
  if(b.id==='sound-toggle'){
    progress.settings.sound=!progress.settings.sound;
    audio.setEnabled(progress.settings.sound);
@@ -15253,6 +15475,7 @@ document.addEventListener('change',async e=>{
       if(renderer)renderer.appearances=progress.appearances;
       for(const k of ['battles','wins','kills'])progress[k]=Math.max(0,Math.floor(Number(p[k])||0));
       progress.selected=progress.unlocked.includes(p.selected)?p.selected:defaults.selected;
+      progress.lineup=p.lineup;settleLineup();
       progress.nation=getTank(progress.selected).nation;
       save();
       renderHangar();
@@ -15265,9 +15488,94 @@ document.addEventListener('change',async e=>{
   }
 });
 
+// The deploy screen covers the battle before the first deployment of a lineup
+// battle and whenever the player is destroyed. It shows the battlefield map,
+// the replay of the killing shot and the lineup with each vehicle's
+// deployments left: a number key or a click picks a vehicle, R or the button
+// deploys it. Clicking a spawn marker on the map picks where the vehicle
+// enters. Online battles have no lineup and show no cards or spawn markers.
+// While it is open the cursor is free and the camera stays still.
+let deployChoice=null,spawnChoice=null,deploySignature='',deployOpenedAt=0,releasingForDeploy=false;
+const SPAWN_NAMES=['Západ','Střed','Východ'];
+// A spawn point as a friendly armour symbol from military maps: a frame
+// around a track oval.
+const SPAWN_ICON='<svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1.5" y="1.5" width="33" height="23" rx="1"/><ellipse cx="18" cy="13" rx="10" ry="5"/></svg>';
+const DEPLOY_TEXT={
+  start:['NASAZENÍ','Vyber stroj.','VYJET →'],
+  respawn:['STROJ VYŘAZEN','Bitva ještě nekončí.','ZPĚT DO BOJE →'],
+  spent:['SESTAVA VYČERPÁNA','Došly ti stroje.','OPUSTIT BITVU'],
+};
+const deployMap=$('#deploy-map'),deployMapContext=deployMap.getContext('2d');
+function deployState(){
+  if(!game||game.finished||game.player.alive)return '';
+  return game.awaitingDeploy?'start':game.outOfVehicles()?'spent':'respawn';
+}
+const readyVehicles=()=>(game.lineup||[]).filter(id=>game.deploymentsLeft(id)>0);
+function chooseDeploy(id){
+  if(!readyVehicles().includes(id))return;
+  deployChoice=id;updateDeployPanel();
+}
+function chooseSpawn(lane){
+  if(!game.spawnPoints().some(p=>p.lane===lane))return;
+  spawnChoice=lane;updateDeployPanel();
+}
+function updateDeployPanel(){
+  const state=deployState(),panel=$('#respawn-panel'),open=!!state;
+  if(panel.hidden===open){
+    panel.hidden=!open;
+    $('#battle').classList.toggle('deploying',open);
+    if(open){
+      deployOpenedAt=performance.now();
+      if(document.pointerLockElement===canvas){releasingForDeploy=true;releaseControls();}
+      else clearControls();
+    }
+  }
+  if(!open)return;
+  drawTacticalMap(deployMapContext,deployMap.width);
+  const p=game.player,lineup=game.lineup||[],ready=readyVehicles();
+  if(!ready.includes(deployChoice))deployChoice=ready.includes(p.type)?p.type:ready[0]||null;
+  const points=state==='spent'?[]:game.spawnPoints();
+  if(!points.some(pt=>pt.lane===spawnChoice))spawnChoice=p.spawnLane??1;
+  const killer=state==='start'?null:p.lastKiller,
+    signature=JSON.stringify([state,deployChoice,spawnChoice,points.length,getLanguage(),game.map.id,killer,lineup.map(id=>game.deploymentsLeft(id))]);
+  if(signature===deploySignature)return;
+  deploySignature=signature;
+  const [eyebrow,title,button]=DEPLOY_TEXT[state];
+  $('#deploy-map-name').textContent=game.map.name;
+  $('#respawn-eyebrow').textContent=translate(eyebrow);
+  $('#respawn-title').textContent=translate(title);
+  $('#respawn-button').textContent=translate(button);
+  $('#death-killer').textContent=killer?translate('Zničil tě:')+' '+(killer.nick?killer.nick+' · ':'')+(killer.tankName||translate(killer.reason||'Prostředí')):'';
+  $('#respawn-text').textContent=translate(!lineup.length?'Záložní tank je připraven. Stiskni R nebo pokračuj tlačítkem.'
+    :state==='spent'?'Tvůj tým bojuje dál. Můžeš sledovat bitvu, nebo ji opustit.'
+    :state==='start'?`Bitva začne, až vyjedeš. Každý stroj můžeš nasadit ${VEHICLE_SPAWNS}×.`
+    :`Každý stroj můžeš nasadit ${VEHICLE_SPAWNS}×. Vyber stroj číslem a vyjeď klávesou R.`);
+  // Spawn markers sit on the map canvas at the spawn points' map positions.
+  const at=v=>((v/game.map.size+.5)*100).toFixed(2);
+  $('#deploy-spawns').innerHTML=points.map(pt=>{
+    const chosen=pt.lane===spawnChoice;
+    return `<button type="button" class="deploy-spawn ${chosen?'selected':''}" data-spawn="${pt.lane}" aria-pressed="${chosen}" aria-label="Místo výjezdu: ${SPAWN_NAMES[pt.lane]}" style="left:${at(pt.x)}%;top:${at(pt.z)}%">${SPAWN_ICON}</button>`;
+  }).join('');
+  $('#deploy-map-hint').hidden=!points.length;
+  $('#deploy-spawn').hidden=!points.length;
+  $('#deploy-spawn').innerHTML=points.length?`${SPAWN_ICON}<span>Místo výjezdu:</span> <b>${SPAWN_NAMES[spawnChoice]}</b>`:'';
+  const cards=$('#deploy-cards');
+  cards.hidden=!lineup.length;
+  cards.innerHTML=lineup.map((id,i)=>{
+    const t=getTank(id),left=game.deploymentsLeft(id),chosen=id===deployChoice;
+    const pips=Array.from({length:VEHICLE_SPAWNS},(_,k)=>`<i class="${k<left?'left':''}"></i>`).join('');
+    return `<button type="button" class="deploy-card ${chosen?'selected':''}" data-deploy="${id}" aria-pressed="${chosen}" ${left?'':'disabled'}><kbd>${i+1}</kbd>${tankSVG(t)}<strong>${esc(fullName(t))}</strong><small>${flag(t.nation)}${roman(t.rank)}. ÚROVEŇ</small><span class="deploy-uses">${left?'Zbývá':'Vyčerpáno'}<span class="deploy-pips" aria-hidden="true">${pips}</span></span></button>`;
+  }).join('');
+}
+// Deploys the vehicle picked on the deploy panel (online: the player's own).
 function respawn(){
-  if(!game?.respawnPlayer())return;
+  if(!game?.respawnPlayer(game.lineup?deployChoice:undefined,spawnChoice))return;
   scope=false;lastAim=null;clearControls();renderer.resetView(game);captureMouse();
+  updateDeployPanel();
+}
+function abandonBattle(){
+  if(game.mode==='multiplayer'){backToHangar();return;}
+  finishBattle(game.abandon()||game.finished);
 }
 function clearControls(){
   multiplayerUI?.room?.stopInput();
@@ -15289,13 +15597,17 @@ function releaseControls(){
   if(document.pointerLockElement===canvas)document.exitPointerLock();
 }
 function captureMouse(){
-  if(touchAim||!game||paused)return;
+  if(touchAim||!game||paused||deployState())return;
   mouseLock.request();
 }
 document.addEventListener('pointerlockchange',()=>{
   mouseLock.changed();ignoreMouseMove=true;
   if(document.pointerLockElement===canvas){touchAim=false;canvas.focus({preventScroll:true});}
-  else {lastUnlock=performance.now();if(game&&!paused&&!game.finished&&!chatTyping)pause();}
+  else {
+    lastUnlock=performance.now();
+    if(releasingForDeploy)releasingForDeploy=false;
+    else if(game&&!paused&&!game.finished&&!chatTyping)pause();
+  }
 });
 document.addEventListener('pointerlockerror',()=>mouseLock.error());
 document.addEventListener('keydown',e=>{
@@ -15320,6 +15632,14 @@ document.addEventListener('keydown',e=>{
   }
   if(e.target.matches('input,select,textarea,[contenteditable="true"]'))return;
   if(!game||paused)return;
+  const deploy=deployState();
+  if(deploy){
+    const pick=['Digit1','Digit2','Digit3'].indexOf(e.code);
+    if(pick>=0&&game.lineup?.[pick]){e.preventDefault();chooseDeploy(game.lineup[pick]);return;}
+    if(e.code==='KeyR'){e.preventDefault();if(!e.repeat&&deploy!=='spent')respawn();}
+    // No other battle key works on the deploy screen.
+    return;
+  }
   if(game.player.developer&&!game.finished&&['KeyH','KeyT','KeyB','KeyV'].includes(e.code)){
     e.preventDefault();if(e.repeat||chatTyping)return;
     if(e.code==='KeyH')showDevMenu();else devAction({KeyT:'fiveSahurs',KeyB:'fivePatapims',KeyV:'drone'}[e.code]);
@@ -15343,7 +15663,7 @@ document.addEventListener('keydown',e=>{
     if(e.code==='KeyF')game.repairPlayer();
     if(e.code==='KeyG')game.smokePlayer();
     // R is each tank's extra weapon: the Maus 75 mm (held) or a BMPT missile.
-    if(e.code==='KeyR'){if(!game.player.alive)respawn();else if(game.player.type==='bmpt')game.fireMissilePlayer();else secondaryRequested=true;}
+    if(e.code==='KeyR'){if(game.player.type==='bmpt')game.fireMissilePlayer();else secondaryRequested=true;}
   }
 });
 document.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyC')renderer?.setFreeLook(false);});
@@ -15353,7 +15673,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch')return;
   audio.unlock().catch(()=>{});
   if(!game)return;
-  if(paused||game.finished)return;
+  if(paused||game.finished||deployState())return;
   e.preventDefault();canvas.focus({preventScroll:true});
   if(e.pointerType==='touch'){
     if(aimPointer)return;
@@ -15365,7 +15685,7 @@ bindMouseButtons(canvas,window,e=>{
   if(customDraft||e.sourceCapabilities?.firesTouchEvents)return;
   audio.unlock().catch(()=>{});
   if(!game){if(e.button===2)pointer.right=true;return;}
-  if(paused||game.finished)return;
+  if(paused||game.finished||deployState())return;
   e.preventDefault();canvas.focus({preventScroll:true});touchAim=false;
   if(e.button===0){
     pointer.down=true;fireRequested=true;
@@ -15377,7 +15697,7 @@ canvas.addEventListener('pointerenter',()=>{if(document.pointerLockElement!==can
 canvas.addEventListener('pointerleave',()=>{pointer.inside=false;});
 canvas.addEventListener('pointermove',e=>{
   if(customDraft)return;
-  if(e.pointerId===aimPointer?.id&&game&&!paused&&!game.finished){
+  if(e.pointerId===aimPointer?.id&&game&&!paused&&!game.finished&&!deployState()){
     renderer?.rotateCamera(e.clientX-aimPointer.x,e.clientY-aimPointer.y,{sensitivity:Number(progress.settings.sensitivity)||1});
     aimPointer.x=e.clientX;aimPointer.y=e.clientY;
   }
@@ -15390,7 +15710,7 @@ document.addEventListener('mousemove',e=>{
   pointer.inside=e.target===canvas;pointer.x=e.clientX;pointer.y=e.clientY;
   if(!locked&&!pointer.inside)return;
   if(!game){if(pointer.right)renderer?.rotateCamera(e.movementX,e.movementY);return;}
-  if(paused||game.finished)return;
+  if(paused||game.finished||deployState())return;
   touchAim=false;
   if(ignoreMouseMove){ignoreMouseMove=false;return;}
   if(Number.isFinite(e.movementX)&&Number.isFinite(e.movementY))renderer?.rotateCamera(e.movementX,e.movementY,{sensitivity:Number(progress.settings.sensitivity)||1});
@@ -15399,7 +15719,7 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addE
 canvas.addEventListener('wheel',e=>{
   e.preventDefault();
   if(customDraft)return;
-  if(!paused)renderer?.zoom(e.deltaY,{scope});
+  if(!paused&&!deployState())renderer?.zoom(e.deltaY,{scope});
 },{passive:false});
 window.addEventListener('blur',()=>{
   clearControls();
@@ -15495,7 +15815,7 @@ function loop(now){
       if(wasLiveFrame)renderer.observeFrame(elapsed);else renderer.startObserving();
     }
     wasLiveFrame=live;
-    if(game&&!paused&&!game.finished&&!touchAim&&document.pointerLockElement!==canvas){
+    if(game&&!paused&&!game.finished&&!deployState()&&!touchAim&&document.pointerLockElement!==canvas){
       const delta=edgeLookDelta(pointer,canvas.getBoundingClientRect(),dt);
       if(delta.x||delta.y)renderer?.rotateCamera(delta.x,delta.y,{sensitivity:Number(progress.settings.sensitivity)||1});
     }
