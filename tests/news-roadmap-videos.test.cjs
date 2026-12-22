@@ -53,8 +53,25 @@ test('public roadmap is readable while editor controls stay hidden without serve
  assert.doesNotMatch(node('#roadmap-board').innerHTML,/data-edit-task/);
  node('#roadmap-new').events.get('click')();assert.notEqual(node('#roadmap-dialog').open,true);
  await node('#roadmap-form').events.get('submit')({preventDefault(){}});
- assert.equal(requests.length,1);
+ assert.ok(requests.every(r=>/\/hsw_roadmap$|^translate\.php\?lang=cs$/.test(r.url)),'guests only read');
  assert.equal(requests[0].request.headers.Authorization,undefined);
+});
+test('tasks show the translation for the chosen language and fall back to the original after an edit',async()=>{
+ const run=async revision=>{
+  const ctx=helpers(),nodes=new Map(),node=id=>{
+   if(!nodes.has(id))nodes.set(id,{innerHTML:'',textContent:'',setAttribute(){},addEventListener(){},close(){}});
+   return nodes.get(id);
+  };
+  ctx.document={querySelector:node};ctx.location={hash:'#roadmap'};ctx.addEventListener=()=>{};
+  ctx.fetch=async url=>{return {ok:true,json:async()=>url.endsWith('hsw_roadmap')?{items:[{id:'one',revision:3,title:'Winter map',description:'New routes',status:'doing'}]}:{translations:[{id:'one',revision,source:'en',title:'Zimní mapa',description:'<b>Nové trasy</b>'}]}};};
+  vm.runInContext(fs.readFileSync(path.join(root,'news-roadmap.js'),'utf8'),ctx);
+  for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));
+  return node('#roadmap-board').innerHTML;
+ };
+ const current=await run(3);
+ assert.match(current,/Zimní mapa/);assert.match(current,/Automaticky přeloženo · z angličtiny/);assert.match(current,/&lt;b&gt;Nové/);
+ const stale=await run(2);
+ assert.match(stale,/Winter map/);assert.doesNotMatch(stale,/Zimní mapa/);
 });
 test('video embeds validate both providers and include published TikTok videos',()=>{
  const {videos,embedUrl}=helpers().HSWNewsVideos;

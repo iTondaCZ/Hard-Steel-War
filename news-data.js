@@ -12,7 +12,7 @@ window.HSW_NEWS_POSTS = [
   ]},
   {id:'plan-vyvoje',date:'2026-12-13',category:'update',title:'Co má přijít do hry jako první?',summary:'V Plánu vývoje uvidíš, na čem právě pracujeme. Přihlas se herním účtem a dej hlas změnám, které chceš v Hard Steel War vidět.',visual:'−1 / +1',sections:[
     {heading:'Od nápadu po hotovou změnu',text:'V horní nabídce Novinek otevři Plán vývoje. V prvním sloupci najdeš plánované úkoly. Ve sloupci Právě děláme uvidíš rozpracované změny a v části Hotovo zůstanou dokončené úkoly ještě sedm dní.'},
-    {heading:'Která změna ti v bitvě nejvíc chybí?',text:'Po přihlášení můžeš dát každému úkolu jeden hlas pro nebo proti. Když změníš názor, hlas můžeš obrátit nebo stáhnout. Pokud svůj nápad v plánu nenajdeš, otevři komunitní sekci a vyber Přidat návrh.'}
+    {heading:'Která změna ti v bitvě nejvíc chybí?',text:'Po přihlášení můžeš dát každému úkolu jeden hlas pro nebo proti. Když změníš názor, hlas můžeš obrátit nebo stáhnout. Pokud svůj nápad v plánu nenajdeš, otevři Návrhy a vyber Přidat návrh.'}
   ]},
   {id:'videa-ze-hry',date:'2026-12-12',category:'announcement',title:'Klipy z bojiště najdeš přímo v Novinkách',summary:'V záložce Videa si můžeš pustit záběry z Hard Steel War z Instagramu i TikToku.',visual:'REELS',sections:[
     {heading:'Vyber si klip',text:'Otevři Videa v horní nabídce a vyber záznam, který tě zajímá. Pokud se přehrávač nespustí, pod videem najdeš odkaz na původní příspěvek.'},
@@ -55,7 +55,7 @@ window.HSW_NEWS_POSTS = [
   ]},
   {id:'customizace',date:'2026-12-12',category:'info',title:'Vlastní vzhled dnes. Vlastní nápady pro zítřek.',summary:'Jak se liší úprava tanku v dílně od návrhu nového komunitního vozidla nebo funkce.',visual:'CUSTOM',sections:[
     {heading:'Uprav si svůj stroj',text:'Hard Steel War nabízí úpravy vzhledu tanků a práci s vlastními 3D modely v herní dílně. Jde o přizpůsobení vzhledu existujícího vozidla.'},
-    {heading:'Navrhni custom tank',text:'V komunitní části Hard Steel News vyber Přidat návrh a typ Custom tank. K odeslání stačí e-mail bez registrace; adresa nebude veřejná. Uveď název, roli a přínos pro hru. Volitelně připoj národ, výzbroj, pancíř, rychlost a slabiny. U smyšleného vozidla to napiš přímo do popisu.'},
+    {heading:'Navrhni custom tank',text:'V Hard Steel News otevři Návrhy, vyber Přidat návrh a typ Custom tank. K odeslání stačí e-mail bez registrace; adresa nebude veřejná. Uveď název, roli a přínos pro hru. Volitelně připoj národ, výzbroj, pancíř, rychlost a slabiny. U smyšleného vozidla to napiš přímo do popisu.'},
     {heading:'Navrhni vlastní funkci',text:'Vyber typ Custom funkce a popiš, co by hráč dělal a proč by to zlepšilo hru. Ostatní hráči mohou návrh podpořit. Hlasy slouží jako zpětná vazba pro vývoj; samy o sobě neznamenají schválení ani termín vydání.'}
   ]},
   {id:'ucty-a-ukladani',date:'2026-11-21',category:'info',title:'Tvůj postup patří k tvému účtu',summary:'Přihlašování e-mailem, potvrzení registrace a ukládání herního postupu do cloudu.',visual:'PLAYER ID',sections:[

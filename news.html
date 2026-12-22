@@ -1,10 +1,12 @@
 <!doctype html>
 <html lang="cs">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#171d19">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#161c18">
+  <!-- News lives on its own subdomain; old hswar.cz links, including ones to single articles, continue there. -->
+  <script>if(/^(www\.)?hswar\.cz$/.test(location.hostname))location.replace('https://news.hswar.cz/'+location.search+location.hash)</script>
   <title>Hard Steel News – novinky a komunita Hard Steel War</title>
   <meta name="description" content="Novinky, oznámení a články o updatech Hard Steel War. Navrhni vlastní tank nebo funkci a hlasuj o komunitních nápadech.">
-  <link rel="canonical" href="https://hswar.cz/news.html"><meta property="og:type" content="website"><meta property="og:title" content="Hard Steel News"><meta property="og:description" content="Zprávy z vývoje. Nápady od hráčů. Budoucnost Hard Steel War."><meta property="og:url" content="https://hswar.cz/news.html"><meta property="og:image" content="https://hswar.cz/icons/icon-512.png"><meta property="og:locale" content="cs_CZ">
+  <link rel="canonical" href="https://news.hswar.cz/"><meta property="og:type" content="website"><meta property="og:title" content="Hard Steel News"><meta property="og:description" content="Zprávy z vývoje. Nápady od hráčů. Budoucnost Hard Steel War."><meta property="og:url" content="https://news.hswar.cz/"><meta property="og:image" content="https://hswar.cz/icons/icon-512.png"><meta property="og:locale" content="cs_CZ">
   <link rel="icon" href="icons/icon-192.png"><link rel="stylesheet" href="news.css">
   <link rel="stylesheet" href="cookies.css">
   <script src="visit-tracker.js" defer></script><script src="cookies.js" defer></script>
@@ -12,46 +14,144 @@
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n>Přejít na obsah</a>
-  <div class="utility-bar"><div class="utility-inner"><a href="./"><img src="icons/icon-192.png" width="24" height="24" alt=""><span data-i18n>Oficiální zpravodajství ze hry Hard Steel War</span></a><button id="news-account-button" class="text-button" data-i18n>Přihlásit se</button><div class="language-switch" role="group" aria-label="Jazyk / Language"><button data-language="cs" lang="cs" aria-pressed="true">CZ</button><span aria-hidden="true">/</span><button data-language="en" lang="en" aria-pressed="false">EN</button></div></div></div>
-  <header class="masthead"><div><a href="#news" class="wordmark" aria-label="Hard Steel News"><h1 id="page-title">Hard Steel <span>NEWS</span></h1></a><p data-i18n>Všechno důležité ze světa ocelových bitev.</p></div><div class="masthead-right"><time id="edition-date"></time><a class="button play-button" href="./"><span data-i18n>Hrát zdarma</span> <span aria-hidden="true">↗</span></a></div></header>
-  <nav class="main-nav" aria-label="Hlavní navigace" data-i18n-aria><div><a href="#news" id="news-nav" aria-current="page" data-i18n>Novinky</a><button data-nav-category="info" data-i18n>Informace</button><a href="#videos" id="videos-nav" data-i18n>Videa</a><a href="#roadmap" id="roadmap-nav" data-i18n>Plán vývoje</a><a href="#community" id="community-nav" data-i18n>Komunita</a><a href="./#top5">TOP 5 <span aria-hidden="true">↗</span></a></div></nav>
-  <main id="main" tabindex="-1">
-    
-    <div id="news-view">
-      <div class="headline-strip"><span data-i18n>Z vývoje</span><a id="latest-headline" href="#post=posily-v-hangaru"></a><span aria-hidden="true">→</span></div>
-      <section class="lead-layout" aria-label="Hlavní zpráva a důležité informace" data-i18n-aria>
-        <div id="featured-story"></div>
-        <aside class="news-rail"><section class="briefing" aria-labelledby="briefing-title"><h2 id="briefing-title" data-i18n>Krátce ze hry</h2><div id="briefing-list"></div></section></aside>
-      </section>
-      <section class="dispatches" aria-labelledby="dispatches-title">
-        <div class="section-heading"><h2 id="dispatches-title" data-i18n>Další zprávy</h2><span id="post-count" class="count"></span></div>
-        <div class="filter-bar"><div class="filters" role="group" aria-label="Kategorie zpráv" data-i18n-aria><button data-category="all" aria-pressed="true" data-i18n>Vše</button><button data-category="news" aria-pressed="false" data-i18n>Novinky</button><button data-category="info" aria-pressed="false" data-i18n>Informace</button></div><label class="search"><span aria-hidden="true">⌕</span><input id="post-search" type="search" placeholder="Hledat ve zprávách…" aria-label="Hledat ve zprávách" data-i18n-placeholder data-i18n-aria></label></div>
-        <div id="post-list" class="post-grid" aria-live="polite"></div>
-        <noscript><p>Pro procházení článků a hlasování zapni JavaScript. / Enable JavaScript to read articles and use the community.</p></noscript>
-      </section>
-      
-      <section class="community-banner"><div><span class="eyebrow" data-i18n>Komunita Hard Steel War</span><h2 data-i18n>Další nápad může být tvůj.</h2><p data-i18n>Navrhni vlastní tank nebo funkci. K odeslání stačí e-mail.</p></div><a class="button" href="#community"><span data-i18n>Prohlédnout návrhy</span> <span aria-hidden="true">→</span></a></section>
+
+  <header class="top">
+    <div class="top-inner">
+      <a href="#news" class="wordmark" aria-label="Hard Steel News"><img src="icons/icon-192.png" width="32" height="32" alt="">Hard Steel <span>News</span></a>
+      <nav class="tabs" aria-label="Hlavní navigace" data-i18n-aria>
+        <a href="#news" id="news-nav" aria-current="page" data-i18n>Novinky</a>
+        <a href="#roadmap" id="roadmap-nav" data-i18n>Plán vývoje</a>
+        <a href="#community" id="community-nav" data-i18n>Návrhy</a>
+        <a href="#videos" id="videos-nav" data-i18n>Videa</a>
+      </nav>
+      <div class="top-actions">
+        <div class="language-switch" role="group" aria-label="Jazyk / Language"><button type="button" data-language="cs" lang="cs" aria-label="Čeština" aria-pressed="true">CZ</button><button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+        <button type="button" id="news-account-button" class="button quiet" data-i18n>Přihlásit se</button>
+        <a class="button" href="https://hswar.cz/" data-i18n>Hrát</a>
+      </div>
     </div>
-    <section id="article-view" hidden aria-labelledby="article-title"><div class="article-layout"><div class="article-main"><a class="back-link" href="#news" data-i18n>← Všechny zprávy</a><article id="article-content"></article>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <div id="news-view">
+      <div class="page-head">
+        <h1 data-i18n>Novinky</h1>
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Kategorie zpráv" data-i18n-aria><button type="button" data-category="all" aria-pressed="true" data-i18n>Vše</button><button type="button" data-category="news" aria-pressed="false" data-i18n>Novinky</button><button type="button" data-category="info" aria-pressed="false" data-i18n>Informace</button></div>
+          <input id="post-search" class="search" type="search" placeholder="Hledat ve zprávách…" aria-label="Hledat ve zprávách" data-i18n-placeholder data-i18n-aria>
+        </div>
+      </div>
+      <div class="news-layout">
+        <div>
+          <p id="post-count" class="result-count" role="status"></p>
+          <div id="post-list"></div>
+          <noscript><p class="empty-state">Pro procházení článků a hlasování zapni JavaScript. / Enable JavaScript to read articles and use the community.</p></noscript>
+        </div>
+        <aside class="join" aria-labelledby="join-title">
+          <h2 id="join-title" data-i18n>Rozhoduj o hře s námi</h2>
+          <a href="#roadmap"><strong data-i18n>Hlasuj o plánu vývoje</strong><span data-i18n>Řekni nám, co máme udělat jako první.</span></a>
+          <a href="#community"><strong data-i18n>Pošli vlastní návrh</strong><span data-i18n>Nový tank nebo funkce. Stačí e-mail.</span></a>
+          <a href="https://hswar.cz/#top5"><strong data-i18n>Podívej se na TOP 5</strong><span data-i18n>Nejlepší hráči tohoto měsíce.</span></a>
+        </aside>
+      </div>
+    </div>
+
+    <section id="article-view" class="reading" hidden aria-labelledby="article-title">
+      <a class="back-link" href="#news" data-i18n>← Všechny zprávy</a>
+      <article id="article-content"></article>
+      <button type="button" class="button quiet" id="share-post" data-i18n>Kopírovat odkaz</button>
       <section id="comments-section" class="comments-section" aria-labelledby="comments-title" hidden>
-        <div class="section-heading"><h2 id="comments-title"><span data-i18n>Komentáře</span> <span id="comments-count" class="count"></span></h2><button class="text-button" id="refresh-comments" type="button" data-i18n>Obnovit ↻</button></div>
-        <p id="comments-status" class="comments-status" role="status"></p><div id="comment-list" aria-live="polite"></div>
-        <form id="comment-form" class="comment-form"><h3 data-i18n>Přidej komentář</h3><p class="form-hint" data-i18n>Stačí e-mail, bez registrace. E-mail zůstane neveřejný. Komentář a přezdívku uvidí ostatní čtenáři.</p><div class="comment-fields"><label><span data-i18n>E-mail</span><input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="tvuj@email.cz" data-i18n-placeholder></label><label><span data-i18n>Přezdívka (volitelné)</span><input name="name" autocomplete="nickname" maxlength="40" placeholder="Čtenář" data-i18n-placeholder></label></div><label><span data-i18n>Komentář</span><textarea name="body" required minlength="3" maxlength="2000" rows="4" placeholder="Co si o tom myslíš?" data-i18n-placeholder></textarea></label><p id="comment-form-status" role="status"></p><button class="button" type="submit" id="submit-comment"><span data-i18n>Přidat komentář</span> <span aria-hidden="true">→</span></button></form>
-      </section><div class="article-footer"><a href="#community" data-i18n>Zapoj se do komunity →</a><button class="text-button" id="share-post" data-i18n>Kopírovat odkaz ↗</button></div></div><aside class="article-rail"><section class="briefing"><h2 data-i18n>Čtěte také</h2><div id="read-next"></div></section></aside></div></section>
-    <section id="community-view" hidden aria-labelledby="community-title">
-      <div class="section-heading community-heading"><div><span class="eyebrow" data-i18n>Komunitní dílna</span><h2 id="community-title" tabindex="-1" data-i18n>Nápady hráčů pro další kapitolu hry</h2><p data-i18n>Navrhni custom tank nebo vlastní funkci. Podpoř tolik návrhů, kolik chceš — každý jedním hlasem.</p></div><button class="button" id="new-proposal" data-i18n>+ Přidat návrh</button></div>
-      <div class="community-rules"><strong data-i18n>Jak to funguje</strong><p data-i18n>Návrh → hlasy komunity → posouzení vývojářem. Počet hlasů pomáhá určit zájem; přidání do hry není automatické. Hlasy jsou společné pro všechny hráče a můžeš je vzít zpět.</p></div>
-      <div class="filter-bar"><div class="filters" role="group" aria-label="Typ návrhů" data-i18n-aria><button data-kind="all" aria-pressed="true" data-i18n>Všechny návrhy</button><button data-kind="tank" aria-pressed="false" data-i18n>Custom tanky</button><button data-kind="feature" aria-pressed="false" data-i18n>Custom funkce</button></div><label class="sort-label"><span data-i18n>Řadit</span><select id="proposal-sort"><option value="popular" data-i18n>Nejvíc hlasů</option><option value="newest" data-i18n>Nejnovější</option></select></label></div>
-      <div id="community-status" class="notice" role="status"></div><div id="proposal-list" class="proposal-grid"></div><button class="text-button" id="refresh-community" data-i18n>Obnovit návrhy ↻</button>
-      <p class="account-help"><span id="account-help" data-i18n>Pro návrh stačí e-mail bez registrace. Pro hlasování použij svůj hráčský účet.</span> <a href="./#account" target="_blank" rel="noopener" data-i18n>Otevřít přihlášení ve hře ↗</a></p>
+        <div class="section-head"><h2 id="comments-title"><span data-i18n>Komentáře</span> <span id="comments-count" class="count"></span></h2><button class="text-button" id="refresh-comments" type="button" data-i18n>Obnovit</button></div>
+        <p id="comments-status" class="muted" role="status"></p><div id="comment-list" aria-live="polite"></div>
+        <form id="comment-form" class="comment-form">
+          <h3 data-i18n>Přidej komentář</h3>
+          <label><span data-i18n>Komentář</span><textarea name="body" required minlength="3" maxlength="2000" rows="4" placeholder="Co si o tom myslíš?" data-i18n-placeholder></textarea></label>
+          <div class="field-pair"><label><span data-i18n>Přezdívka (volitelné)</span><input name="name" autocomplete="nickname" maxlength="40" placeholder="Čtenář" data-i18n-placeholder></label><label><span data-i18n>E-mail (nezveřejníme ho)</span><input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="tvuj@email.cz" data-i18n-placeholder></label></div>
+          <p id="comment-form-status" class="form-status" role="status"></p>
+          <button class="button" type="submit" id="submit-comment" data-i18n>Přidat komentář</button>
+        </form>
+      </section>
+      <section class="read-next" aria-labelledby="read-next-title"><h2 id="read-next-title" data-i18n>Čtěte také</h2><div id="read-next"></div></section>
     </section>
-    <section id="roadmap-view" hidden aria-labelledby="roadmap-title"><div class="section-heading community-heading"><div><span class="eyebrow" data-i18n>Budoucnost hry</span><h2 id="roadmap-title" tabindex="-1" data-i18n>Plán vývoje</h2><p data-i18n>Co chceme přidat, na čem pracujeme a co už je hotové. Dej nám vědět, co chceš a na co se těšíš.</p></div><button id="roadmap-new" class="button" hidden data-i18n>+ Přidat úkol</button></div><p class="notice" data-i18n>Hlasuj pro nápady, které chceš ve hře. Každý účet má u úkolu jeden hlas.</p><div id="roadmap-status" class="notice" role="status"></div><div id="roadmap-board" class="roadmap-board"></div><button id="roadmap-refresh" class="text-button" data-i18n>Obnovit plán ↻</button></section>
-    <section id="videos-view" hidden aria-labelledby="videos-title"><div class="section-heading community-heading"><div><span class="eyebrow">@hswar.game</span><h2 id="videos-title" data-i18n>Videa ze hry</h2><p data-i18n>Videa z Instagramu a TikToku. Povolíš-li přehrávač, daná služba získá tvou IP adresu a údaje prohlížeče a může používat cookies.</p></div><a class="button" href="https://www.instagram.com/hswar.game/reels/" target="_blank" rel="noopener" data-i18n>Všechna videa na Instagramu ↗</a></div><div id="video-gallery" class="video-grid"></div></section>
+
+    <section id="roadmap-view" hidden aria-labelledby="roadmap-title">
+      <div class="page-head">
+        <div class="title-row"><h1 id="roadmap-title" tabindex="-1" data-i18n>Plán vývoje</h1><button type="button" id="roadmap-new" class="button" hidden data-i18n>+ Přidat úkol</button></div>
+        <p class="intro"><span data-i18n>Na čem pracujeme a co přijde dál. U každého úkolu nám řekni, jestli ho ve hře chceš.</span> <a href="#community" data-i18n>Chybí ti tu něco? Pošli návrh.</a></p>
+      </div>
+      <p id="roadmap-status" class="notice" role="status"></p>
+      <div id="roadmap-board"></div>
+      <button type="button" id="roadmap-refresh" class="text-button" data-i18n>Obnovit plán</button>
+    </section>
+
+    <section id="community-view" class="list-view" hidden aria-labelledby="community-title">
+      <div class="page-head">
+        <div class="title-row"><h1 id="community-title" tabindex="-1" data-i18n>Návrhy hráčů</h1><button type="button" class="button" id="new-proposal" data-i18n>+ Přidat návrh</button></div>
+        <p class="intro" id="account-help" data-i18n>Pro návrh stačí e-mail bez registrace. Pro hlasování použij svůj hráčský účet.</p>
+        <details class="rules"><summary data-i18n>Jak to funguje</summary><p data-i18n>Návrh → hlasy komunity → posouzení vývojářem. Počet hlasů pomáhá určit zájem; přidání do hry není automatické. Hlasy jsou společné pro všechny hráče a můžeš je vzít zpět.</p></details>
+        <div class="toolbar">
+          <div class="chips" role="group" aria-label="Typ návrhů" data-i18n-aria><button type="button" data-kind="all" aria-pressed="true" data-i18n>Vše</button><button type="button" data-kind="tank" aria-pressed="false" data-i18n>Tanky</button><button type="button" data-kind="feature" aria-pressed="false" data-i18n>Funkce</button></div>
+          <label class="sort-label"><span data-i18n>Řadit</span><select id="proposal-sort"><option value="popular" data-i18n>Nejvíc hlasů</option><option value="newest" data-i18n>Nejnovější</option></select></label>
+        </div>
+      </div>
+      <p id="community-status" class="notice" role="status" hidden></p>
+      <div id="proposal-list"></div>
+      <button type="button" class="text-button" id="refresh-community" data-i18n>Obnovit návrhy</button>
+    </section>
+
+    <section id="videos-view" class="list-view" hidden aria-labelledby="videos-title">
+      <div class="page-head">
+        <div class="title-row"><h1 id="videos-title" data-i18n>Videa ze hry</h1><a class="button quiet" href="https://www.instagram.com/hswar.game/reels/" target="_blank" rel="noopener" data-i18n>Všechna videa na Instagramu ↗</a></div>
+        <p class="intro" id="video-consent" data-i18n>Spuštěním videa se připojíš k Instagramu nebo TikToku. Daná služba získá tvou IP adresu a údaje prohlížeče a může používat cookies.</p>
+      </div>
+      <div id="video-gallery" class="video-list"></div>
+    </section>
   </main>
-  <footer><div><a class="footer-brand" href="#news">Hard Steel <span>NEWS</span></a><p data-i18n>Novinky, aktualizace a komunita Hard Steel War.</p></div><div class="footer-links"><a href="./" data-i18n>Hrát Hard Steel War ↗</a><button type="button" class="text-button" data-cookie-settings data-i18n>Nastavit cookies</button><a href="./#cookies" data-i18n>Soukromí</a></div></footer>
-  <dialog id="proposal-dialog" aria-labelledby="proposal-title"><form id="proposal-form"><div class="dialog-header"><span class="eyebrow" data-i18n>Komunitní dílna</span><button type="button" class="close-button" id="close-proposal" aria-label="Zavřít návrh" data-i18n-aria>×</button></div><h2 id="proposal-title" data-i18n>Co ve hře chybí?</h2><p data-i18n>Popiš svůj nápad tak, aby mu ostatní hráči rozuměli. Stačí tvůj e-mail, bez registrace. E-mail nebude veřejný; název a popis návrhu ano.</p><label><span data-i18n>E-mail</span><input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="tvuj@email.cz" data-i18n-placeholder></label><label><span data-i18n>Typ návrhu</span><select name="kind" id="proposal-kind"><option value="tank" data-i18n>Custom tank</option><option value="feature" data-i18n>Custom funkce</option></select></label><label><span data-i18n>Název</span><input name="title" required minlength="5" maxlength="100" placeholder="Např. vlastní průzkumný tank" data-i18n-placeholder></label><label><span data-i18n>Popis a přínos pro hru</span><textarea name="description" required minlength="30" maxlength="3000" rows="5" placeholder="Jak by návrh fungoval? Čím by hru obohatil? Jak zachovat vyváženost?" data-i18n-placeholder></textarea></label><label id="tank-specs-label"><span data-i18n>Specifikace tanku (volitelné)</span><textarea name="specs" maxlength="1200" rows="3" placeholder="Národ, role, výzbroj, pancíř, rychlost a slabiny…" data-i18n-placeholder></textarea></label><p class="form-hint" data-i18n>Do popisu nevkládej osobní údaje ani obsah, ke kterému nemáš práva. Nahrávání 3D modelů patří do dílny ve hře.</p><p id="proposal-form-status" role="status"></p><button class="button" type="submit" id="submit-proposal"><span data-i18n>Odeslat návrh</span> <span aria-hidden="true">→</span></button></form></dialog>
-  <dialog id="roadmap-dialog" aria-labelledby="roadmap-edit-title"><form id="roadmap-form"><div class="dialog-header"><h2 id="roadmap-edit-title" data-i18n>Upravit úkol</h2><button id="roadmap-close" type="button" class="close-button" aria-label="Zavřít návrh" data-i18n-aria>×</button></div><label><span data-i18n>Název</span><input name="title" required minlength="3" maxlength="120"></label><label><span data-i18n>Popis</span><textarea name="description" required minlength="10" maxlength="3000" rows="5"></textarea></label><label><span data-i18n>Stav</span><select name="status"><option value="todo" data-i18n>Chceme udělat</option><option value="doing" data-i18n>Právě děláme</option><option value="done" data-i18n>Hotovo</option></select></label><label><span data-i18n>Pořadí</span><input name="position" type="number" min="0" max="10000" step="1" value="0" required></label><p id="roadmap-form-status" role="status"></p><div class="roadmap-form-actions"><button id="roadmap-save" type="submit" class="button" data-i18n>Uložit úkol</button><button id="roadmap-delete" type="button" class="text-button roadmap-delete" hidden data-i18n>Smazat úkol</button></div></form></dialog>
-  <dialog id="news-login-dialog" aria-labelledby="news-login-title"><div class="dialog-header"><h2 id="news-login-title" data-i18n>Přihlášení</h2><button id="news-login-close" class="close-button" type="button" aria-label="Zavřít návrh" data-i18n-aria>×</button></div><form id="news-login-form"><p data-i18n>Použij stejný účet jako ve hře Hard Steel War.</p><label><span data-i18n>E-mail</span><input name="email" type="email" autocomplete="username" required maxlength="254"></label><label><span data-i18n>Heslo</span><input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label><p id="news-login-status" role="status"></p><button id="news-login-submit" class="button" type="submit" data-i18n>Přihlásit se</button><p><a class="text-button" href="./#account" target="_blank" rel="noopener" data-i18n>Vytvořit účet nebo obnovit heslo ↗</a></p></form><section id="news-login-profile" hidden><p id="news-login-name"></p><button id="news-signout" class="button" type="button" data-i18n>Odhlásit se</button></section></dialog>
+
+  <footer><div class="footer-inner"><p data-i18n>Novinky, aktualizace a komunita Hard Steel War.</p><div class="footer-links"><a href="https://hswar.cz/" data-i18n>Hrát Hard Steel War</a><a href="https://hswar.cz/#top5">TOP 5</a><button type="button" class="text-button" data-cookie-settings data-i18n>Nastavit cookies</button><a href="https://hswar.cz/#cookies" data-i18n>Soukromí</a></div></div></footer>
+
+  <dialog id="proposal-dialog" aria-labelledby="proposal-title"><form id="proposal-form">
+    <div class="dialog-head"><h2 id="proposal-title" data-i18n>Nový návrh</h2><button type="button" class="close-button" id="close-proposal" aria-label="Zavřít" data-i18n-aria>×</button></div>
+    <fieldset id="proposal-kind" class="choice"><legend data-i18n>Co navrhuješ?</legend><label><input type="radio" name="kind" value="tank" checked><span data-i18n>Custom tank</span></label><label><input type="radio" name="kind" value="feature"><span data-i18n>Custom funkce</span></label></fieldset>
+    <label><span data-i18n>Název</span><input name="title" required minlength="5" maxlength="100" placeholder="Např. vlastní průzkumný tank" data-i18n-placeholder></label>
+    <label><span data-i18n>Popis (aspoň 30 znaků)</span><textarea name="description" required minlength="30" maxlength="3000" rows="5" placeholder="Jak by návrh fungoval? Čím by hru obohatil? Jak zachovat vyváženost?" data-i18n-placeholder></textarea></label>
+    <label id="tank-specs-label"><span data-i18n>Specifikace tanku (volitelné)</span><textarea name="specs" maxlength="1200" rows="3" placeholder="Národ, role, výzbroj, pancíř, rychlost a slabiny…" data-i18n-placeholder></textarea></label>
+    <label><span data-i18n>E-mail (nezveřejníme ho)</span><input type="email" name="email" autocomplete="email" required maxlength="254" placeholder="tvuj@email.cz" data-i18n-placeholder></label>
+    <p class="muted" data-i18n>Do popisu nevkládej osobní údaje ani obsah, ke kterému nemáš práva. Nahrávání 3D modelů patří do dílny ve hře.</p>
+    <p id="proposal-form-status" class="form-status" role="status"></p>
+    <button class="button wide" type="submit" id="submit-proposal" data-i18n>Odeslat návrh</button>
+  </form></dialog>
+
+  <dialog id="roadmap-dialog" aria-labelledby="roadmap-edit-title"><form id="roadmap-form">
+    <div class="dialog-head"><h2 id="roadmap-edit-title" data-i18n>Upravit úkol</h2><button id="roadmap-close" type="button" class="close-button" aria-label="Zavřít" data-i18n-aria>×</button></div>
+    <label><span data-i18n>Název</span><input name="title" required minlength="3" maxlength="120"></label>
+    <label><span data-i18n>Popis</span><textarea name="description" required minlength="10" maxlength="3000" rows="5"></textarea></label>
+    <div class="field-pair"><label><span data-i18n>Stav</span><select name="status"><option value="todo" data-i18n>Chceme udělat</option><option value="doing" data-i18n>Právě děláme</option><option value="done" data-i18n>Hotovo</option></select></label><label><span data-i18n>Pořadí</span><input name="position" type="number" min="0" max="10000" step="1" value="0" required></label></div>
+    <p id="roadmap-form-status" class="form-status" role="status"></p>
+    <div class="form-actions"><button id="roadmap-save" type="submit" class="button" data-i18n>Uložit úkol</button><button id="roadmap-delete" type="button" class="text-button danger" hidden data-i18n>Smazat úkol</button></div>
+  </form></dialog>
+
+  <dialog id="news-login-dialog" aria-labelledby="news-login-title">
+    <div class="dialog-head"><h2 id="news-login-title" data-i18n>Přihlášení</h2><button id="news-login-close" class="close-button" type="button" aria-label="Zavřít" data-i18n-aria>×</button></div>
+    <form id="news-login-form">
+      <p id="news-login-reason" class="login-reason" hidden></p>
+      <p class="muted" data-i18n>Použij stejný účet jako ve hře Hard Steel War.</p>
+      <label><span data-i18n>E-mail</span><input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+      <label><span data-i18n>Heslo</span><input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
+      <p id="news-login-status" class="form-status" role="status"></p>
+      <button id="news-login-submit" class="button wide" type="submit" data-i18n>Přihlásit se</button>
+      <p><a href="https://hswar.cz/#account" target="_blank" rel="noopener" data-i18n>Vytvořit účet nebo obnovit heslo ↗</a></p>
+    </form>
+    <section id="news-login-profile" hidden><p id="news-login-name"></p><button id="news-signout" class="button quiet" type="button" data-i18n>Odhlásit se</button></section>
+  </dialog>
+
+  <dialog id="video-dialog" class="video-dialog" aria-labelledby="video-dialog-title">
+    <div class="dialog-head"><h2 id="video-dialog-title"></h2><button id="video-close" class="close-button" type="button" aria-label="Zavřít přehrávač" data-i18n-aria>×</button></div>
+    <div id="video-frame-box"></div>
+    <a id="video-original" target="_blank" rel="noopener" data-i18n>Otevřít původní video ↗</a>
+  </dialog>
+
   <div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>

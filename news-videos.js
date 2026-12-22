@@ -88,31 +88,25 @@
  let renderedLanguage=null;
  function render(){
   if(renderedLanguage===api.getLanguage())return;renderedLanguage=api.getLanguage();
-  $('#video-gallery').innerHTML=videos.map(v=>'<article class="video-card"><span class="tag">'+(v.platform==='tiktok'?'TikTok':'Instagram')+'</span><time datetime="'+v.date+'">'+esc(new Intl.DateTimeFormat(api.getLanguage()==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'long',year:'numeric'}).format(new Date(v.date+'T12:00:00Z')))+'</time><h3>'+esc(v[api.getLanguage()])+'</h3><div data-video-container="'+v.code+'"></div><a class="text-button" href="'+permalink(v)+'" target="_blank" rel="noopener">'+esc(t('Otevřít původní video ↗'))+'</a></article>').join('');
-  for(const video of videos){
-   const url=embedUrl(video.code,video.platform);
-   if(!url)continue;
-   const box=document.querySelector('[data-video-container="'+video.code+'"]');
-   const button=document.createElement('button');
-   const label=t('Povolit jednou')+' · '+(video.platform==='tiktok'?'TikTok':'Instagram');
-   button.type='button';
-   button.className='button';
-   button.textContent=label;
-   box.append(button);
-   button.addEventListener('click',()=>{
-    const active=box.querySelector('iframe');
-    if(active){active.remove();button.textContent=label;return;}
-    const frame=document.createElement('iframe');
-    frame.src=url;
-    frame.title=video[api.getLanguage()];
-    frame.className='video-frame';
-    frame.allow='encrypted-media; fullscreen; picture-in-picture';
-    frame.referrerPolicy='no-referrer';
-    box.prepend(frame);
-    button.textContent=t('Zavřít přehrávač');
-   });
-  }
+  const day=new Intl.DateTimeFormat(api.getLanguage()==='en'?'en-GB':'cs-CZ',{day:'numeric',month:'long',year:'numeric'});
+  $('#video-gallery').innerHTML=videos.map((v,index)=>'<button type="button" class="video-item" data-video="'+index+'" aria-describedby="video-consent"><span class="play" aria-hidden="true">▶</span><span><strong>'+esc(v[api.getLanguage()])+'</strong><small>'+(v.platform==='tiktok'?'TikTok':'Instagram')+' · '+esc(day.format(new Date(v.date+'T12:00:00Z')))+'</small></span></button>').join('');
  }
- function route(){const visible=location.hash==='#videos';$('#videos-view').hidden=!visible;$('#videos-nav').setAttribute('aria-current',visible?'page':'false');if(visible)render();else if(renderedLanguage){renderedLanguage=null;$('#video-gallery').replaceChildren();}}
+ // The provider is contacted only by this click, and closing the dialog removes its frame.
+ function play(video){
+  const url=embedUrl(video.code,video.platform);if(!url)return;
+  const frame=document.createElement('iframe');
+  frame.src=url;
+  frame.title=video[api.getLanguage()];
+  frame.allow='encrypted-media; fullscreen; picture-in-picture';
+  frame.referrerPolicy='no-referrer';
+  $('#video-dialog-title').textContent=frame.title;
+  $('#video-original').href=permalink(video);
+  $('#video-frame-box').replaceChildren(frame);
+  $('#video-dialog').showModal();
+ }
+ $('#video-gallery').addEventListener('click',e=>{const button=e.target.closest('[data-video]');if(button)play(videos[button.dataset.video]);});
+ $('#video-close').addEventListener('click',()=>$('#video-dialog').close());
+ $('#video-dialog').addEventListener('close',()=>$('#video-frame-box').replaceChildren());
+ function route(){const visible=location.hash==='#videos';$('#videos-view').hidden=!visible;$('#videos-nav').setAttribute('aria-current',visible?'page':'false');if(visible)render();else if(renderedLanguage){renderedLanguage=null;$('#video-dialog').close();$('#video-gallery').replaceChildren();}}
  addEventListener('hashchange',route);addEventListener('news-language-change',()=>{if(location.hash==='#videos')render();});route();
 })();

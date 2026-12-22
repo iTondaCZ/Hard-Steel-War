@@ -1,5 +1,6 @@
 /* One optional, coarse entry record per tab and 30-minute window. */
 window.HSWVisitTracker = (() => {
+  const HOSTS = ['hswar.cz', 'news.hswar.cz'];
   const KEY = 'hsw-visit-v2', WINDOW_MS = 30 * 60 * 1000;
   let cancel, expiry;
   const privacySignal = () => navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
@@ -7,7 +8,7 @@ window.HSWVisitTracker = (() => {
   function source() {
     let host;
     try { host = new URL(document.referrer).hostname; } catch { return ['direct', 'none']; }
-    if (host === location.hostname) return ['internal', 'none'];
+    if (host === location.hostname || HOSTS.includes(host)) return ['internal', 'none'];
     const search = host.match(/(?:^|\.)(google|bing|seznam|duckduckgo|yahoo)\.(?:cz|sk|com|de|pl|co\.uk|fr|at|it|es)$/);
     if (search) return ['search', search[1]];
     const social = host.match(/(?:^|\.)(facebook|instagram|tiktok|youtube|discord|reddit|x|twitter)\.com$/);
@@ -24,7 +25,7 @@ window.HSWVisitTracker = (() => {
       : /Macintosh/.test(ua) ? 'macos' : /CrOS/.test(ua) ? 'chromeos' : /Linux/.test(ua) ? 'linux' : 'other';
     const [visit_source, visit_provider] = source();
     const lang = (navigator.language || '').toLowerCase().split('-')[0];
-    const news = location.pathname.endsWith('/news.html');
+    const news = location.hostname === 'news.hswar.cz' || location.pathname.endsWith('/news.html');
     const page = news ? (['#videos','#roadmap','#community'].includes(location.hash) ? location.hash.slice(1)
       : location.hash.startsWith('#post=') ? 'article' : 'news') : location.hash === '#top5' ? 'scores' : 'game';
     const width = window.innerWidth;
@@ -45,7 +46,7 @@ window.HSWVisitTracker = (() => {
   }
 
   function start(config, consent) {
-    if (!consent?.allowed() || privacySignal() || location.hostname !== 'hswar.cz' || location.protocol !== 'https:') return stop();
+    if (!consent?.allowed() || privacySignal() || !HOSTS.includes(location.hostname) || location.protocol !== 'https:') return stop();
     if (typeof globalThis.crypto?.randomUUID !== 'function' || typeof matchMedia !== 'function') return stop();
     cancel?.();
     clearTimeout(expiry);

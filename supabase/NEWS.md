@@ -1,8 +1,12 @@
 # Hard Steel News
 
-`news.html` is a static page linked from the game. Articles, categories, publication dates and plain-text sections live in `news-data.js`. Add new entries there; keep the featured article and briefing links in `news.html` in sync when replacing them. Each article has a shareable `news.html#post=<id>` URL. The community lives at `news.html#community`.
+`news.html` is a static page linked from the game. Articles, categories, publication dates and plain-text sections live in `news-data.js`. Add new entries there; the newest one automatically becomes the lead story and the rest are grouped by month. Each article has a shareable `https://news.hswar.cz/#post=<id>` URL. The community lives at `https://news.hswar.cz/#community`.
 
-The portal has its original dark olive/gold appearance and complete CZ/EN translations in `news-i18n.js`. Lead story and related links are rendered from localized article data in `news.js`. No advertising network is connected.
+The portal keeps the game's dark olive/gold palette and has complete CZ/EN translations in `news-i18n.js`. It has four sections: News, Roadmap, Suggestions (`#community`) and Videos. A guest who clicks a vote button signs in first and the vote is then sent. No advertising network is connected.
+
+## news.hswar.cz
+
+The subdomain is served by Endora from the FTP folder `/_sub/news`; hswar.cz itself stays on GitHub Pages. Pushing to GitHub does not update the subdomain. Run `scripts/build-news-site.ps1`, upload `output/news-site.zip` and `output/unpack.php` to that folder in Endora's file manager with overwrite selected, then open `https://news.hswar.cz/unpack.php` once. It unpacks the site (`news.html` becomes `index.html`) and deletes both uploaded files. The subdomain has its own free, self-renewing Let's Encrypt certificate at Endora and redirects http to https. `hswar.cz/news.html` forwards to the subdomain and keeps article links working. Links to the game are absolute. Browser storage is separate for each address, so players sign in and choose cookies once on each.
 
 ## Roadmap / to-do list
 
@@ -20,9 +24,13 @@ Done tasks disappear from the public feed seven days after completion, including
 
 See [SECURITY-ROADMAP.md](SECURITY-ROADMAP.md) for executable adversarial checks and their limits. All four News migrations were applied to the live Hard Steel War EU project (`qbgneskwttgxmcktqkfr`) on 2026-12-12 in one transaction and recorded in `supabase_migrations.schema_migrations`. Both designated editor accounts were confirmed and active. Guest edit/vote access and direct task writes were verified disabled, and the public roadmap, proposal feed and comments RPCs returned HTTP 200. `202612130001_roadmap_delete.sql` was applied to the same project on 2026-12-13 (recorded as version `20261213205500`); `hsw_roadmap_delete` is executable only by `authenticated`, refuses non-editors with `roadmap_editor_required`, and no existing tasks were changed.
 
+### Automatic translation
+
+The roadmap shows every task in the visitor's chosen language, with a switch to the original. `scripts/news-translate.php` runs on Endora as `https://news.hswar.cz/translate.php`. It reads the public roadmap, detects the language (its own check for Czech, otherwise the service's), translates through the free MyMemory API and keeps the result in `cache/`, so each text is sent once. Editing a task translates it again. Visitors choose only the language; no visitor data and no arbitrary text reaches the service. If it is unavailable or its daily limit is used up, the original stays visible and is retried after ten minutes.
+
 ## Instagram and TikTok videos
 
-`news.html#videos` contains three published Instagram Reels from hswar.game and eight game-related TikToks from the connected neplytegr.cz profile. Actual published IDs and dates are in `news-videos.js`. Each embed connects only after the visitor explicitly allows that player once. Closing the player or leaving the video section removes the frame. Visit analytics consent does not enable external embeds. Original video links remain available if a provider blocks embedding or requires login. The Instagram profile returned unavailable during the 2026-12-12 check, so playback availability cannot be guaranteed.
+`news.html#videos` contains three published Instagram Reels from hswar.game and eight game-related TikToks from the connected neplytegr.cz profile. Actual published IDs and dates are in `news-videos.js`. Each embed connects only after the visitor plays that video; the notice above the list says what the provider receives. Closing the player window or leaving the video section removes the frame. Visit analytics consent does not enable external embeds. Original video links remain available if a provider blocks embedding or requires login. The Instagram profile returned unavailable during the 2026-12-12 check, so playback availability cannot be guaranteed.
 
 This is the verified connected archive, not an automatic future sync. Add verified new published permalinks to the array as they are posted. No Buffer credentials or private asset URLs are shipped to the browser. TikTok uses its [official embed player](https://developers.tiktok.com/docs/en/embed-player).
 

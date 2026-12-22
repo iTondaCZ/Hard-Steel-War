@@ -136,6 +136,14 @@ test('referrer is categorized without sending its URL, and storage failure does 
   assert.ok(!run.requests[0].body.includes('private-slug'));
   assert.ok(!run.requests[0].body.includes('private-query'));
 });
+test('the News subdomain counts as News and links from the game stay internal', async () => {
+  const run = tracker({ host: 'news.hswar.cz', referrer: 'https://hswar.cz/' });
+  await settle();
+  const payload = JSON.parse(run.requests[0].body);
+  assert.equal(payload.visit_page, 'article');
+  assert.equal(payload.visit_source, 'internal');
+  assert.equal(tracker({ host: 'other.hswar.cz' }).requests.length, 0);
+});
 test('network retries keep the same ID and stop after three attempts', async () => {
   const run = tracker({ fail: true }); await settle();
   await run.timers.find(t => t.ms === 15000).f();

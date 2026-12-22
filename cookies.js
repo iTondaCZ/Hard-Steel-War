@@ -81,7 +81,7 @@ window.HSWCookies = (() => {
         <p>${t('Pomůžeš nám zlepšit hru a novinky? S tvým souhlasem uložíme na 30 minut náhodné ID návštěvy. Do Supabase pošleme ID, čas, zdroj, vstupní stránku, jazyky a základní údaje o zařízení, systému, prohlížeči a zobrazení.','Help us improve the game and News. With your permission we store a random visit ID for 30 minutes and send it to Supabase with the time, source, entry page, languages and basic device, system, browser and display categories.')}</p>
         <p>${t('Statistiky uchováváme 90 dní. I bez nich můžeš hrát a založit si účet. Souhlas platí rok. Po odmítnutí se při každém načtení stránky zeptáme znovu. Volbu kdykoli změníš v nastavení nebo v patičce.','We keep statistics for 90 days. You can play and register either way. Consent lasts a year. If you decline, we’ll ask again each time the page loads. Change your choice anytime in settings or the footer.')}</p>
       </div>
-      <a href="./#cookies" target="_blank" rel="noopener">${t('Zásady ochrany soukromí ↗','Privacy policy ↗')}</a>
+      <a href="https://hswar.cz/#cookies" target="_blank" rel="noopener">${t('Zásady ochrany soukromí ↗','Privacy policy ↗')}</a>
       <p role="status">${signal ? t('Prohlížeč žádá o nesledování. Měření zůstane vypnuté.','Your browser requests no tracking. Analytics will stay off.') : choice ? (choice.analytics ? t('Statistika je povolená.','Analytics allowed.') : t('Statistika je odmítnutá.','Analytics declined.')) : ''}</p>
       <div class="hsw-cookie-actions">
         <button type="button" value="no">${choice?.analytics ? t('Odvolat souhlas','Withdraw consent') : t('Odmítnout','Decline')}</button>
