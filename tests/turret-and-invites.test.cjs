@@ -32,10 +32,32 @@ test('broken traverse locks the turret at its current angle relative to the turn
   assert.ok(tank.angle<0,'hull turned through the angle wrap');
   assertAngle(tank.turretAngle-tank.angle,.7);
 
+  // A working turret rides on the hull too; its own drive turns it from there.
   tank.modules.turret=100;
-  const heading=tank.turretAngle;
   game._move(tank,.2,0,1);
-  assertAngle(tank.turretAngle,heading);
+  assertAngle(tank.turretAngle-tank.angle,.7);
+});
+
+test('an online guest\'s gun stays with its predicted hull instead of the delayed host state',()=>{
+  const modules=loadModules([...simulationModules,'appearance.js','leaderboard.js','multiplayer-game.js']);
+  const {ReplicaBattle}=modules['multiplayer-game.js'];
+  for(const type of ['jagdpanther','tigerh1']){
+    const game=Object.create(ReplicaBattle.prototype);
+    const tank={id:'player',type,isHuman:true,alive:true,team:0,x:0,y:0,z:0,angle:0,turretAngle:0,
+      speed:0,yawVelocity:0,gunPitch:0,modules:{engine:100,tracks:100,turret:100,crew:100,breech:100}};
+    const snapshot={time:1,tanks:[tank],shells:[],smokeClouds:[],tickets:[10,10],stats:{player:{}}};
+    Object.assign(game,{localId:'player',localTeam:0,tanks:[{...tank}],zones:[],
+      map:modules['data.js'].getMap('plains'),descriptor:{host:{},guest:{}},_authority:snapshot,snapshots:[{state:snapshot,at:1000}]});
+    // Turning the hull towards a target far to the same side.
+    let last=0;
+    for(let i=0;i<12;i++){
+      game.advance(1/60,{steer:-1,aimX:-300,aimY:0,aimZ:10},1000);
+      const p=game.player,off=Math.atan2(Math.sin(p.turretAngle-p.angle),Math.cos(p.turretAngle-p.angle));
+      assert.ok(Math.sign(p.angle)*off>=last-1e-9,type+' gun leads the hull and never falls behind it');
+      last=Math.sign(p.angle)*off;
+    }
+    assert.ok(Math.abs(game.player.angle)>.005&&last>.02,type+' turned both hull and gun');
+  }
 });
 
 test('multiplayer steering and host corrections preserve a broken turret’s hull-relative angle',()=>{

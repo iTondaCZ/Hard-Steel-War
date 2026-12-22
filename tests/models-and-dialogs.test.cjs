@@ -35,6 +35,28 @@ test('tank models build with finite geometry and distinct variant shapes',()=>{
     assert.deepEqual([m.width,m.length],[spec(id).width,spec(id).length],id+' model matches its hit box');
     assert.equal(m.wheels?.length||0,id==='puma'?8:0,id==='puma'?'the Puma rolls on eight wheels':id+' runs on tracks');
   }
+  // The detailed vehicles: size, muzzle, seamless normals and a triangle budget.
+  const geometryOf=id=>vm.runInContext(`MODULES['ballistics.js'].weaponGeometry('${id}')`,ctx);
+  for(const id of ['jagdpanther','jagdtiger','sturer','t28','su152','su12254','m4a3e2','m103']){
+    const m=byId.get(id),gun=m.barrels[0],geo=geometryOf(id);
+    assert.deepEqual([m.width,m.length,!!m.fixed],[spec(id).width,spec(id).length,!!spec(id).casemate],id);
+    assert.deepEqual([gun.position.y,gun.position.z],[geo.gunY,geo.mantletZ],id+' gun pivot');
+    const reach=Math.max(...gun.children.map(c=>{c.geometry.computeBoundingBox();return c.geometry.boundingBox.max.z;}));
+    assert.ok(Math.abs(reach-geo.barrelLength)<.03,`${id} barrel ends at its muzzle (${reach})`);
+    let triangles=0,half=0;
+    m.hull.traverse(c=>{
+      if(!c.isMesh)return;
+      const {position,normal}=c.geometry.attributes;
+      if(!c.isInstancedMesh){c.geometry.computeBoundingBox();if(c.material.transparent!==true)half=Math.max(half,c.geometry.boundingBox.max.x,-c.geometry.boundingBox.min.x);}
+      for(let i=0;i<normal.count;i++)assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<.01,id+' has unit normals');
+      triangles+=(c.geometry.index?.count??position.count)/3*(c.isInstancedMesh?c.count:1);
+    });
+    assert.ok(half<=spec(id).width/2+.06,`${id} hull fits its width (${half})`);
+    assert.ok(triangles<70000,`${id} stays within budget (${triangles})`);
+    const again=vm.runInContext(`MODULES['renderer.js'].makeTankBase('${id}')`,ctx);
+    assert.equal(again.hull.children[0].geometry,m.hull.children[0].geometry,id+' shares its shapes between copies');
+    assert.notEqual(again.skinMaterials[0],m.skinMaterials[0],id+' has its own paint');
+  }
   for(const [a,b] of [['pz4f2','pz4h'],['tigerh1','tigere'],['m4a1','m4a2'],['m4a2','m4a376'],['t341941','t341942'],['t341942','t3485'],['is1','is2'],
     ['m24','m36'],['m36','m18'],['puma','btr80a'],['panther','pz4h'],['pt76','m24']]){
     assert.notEqual(signatures.get(a),signatures.get(b),a+' differs from '+b);
