@@ -2074,6 +2074,7 @@ const MULTIPLAYER_TRANSLATIONS=[
  ['Načítám společné bojiště…','Loading the shared battlefield…'],
  ['Jsi připraven. Čekám na spuštění hostitelem.','You are ready. Waiting for the host to start.'],['Potvrď připravenost a hostitel spustí bitvu.','Confirm you are ready so the host can start the battle.'],
  ['SPUSTIT BITVU →','START BATTLE →'],['JSEM PŘIPRAVEN →','READY →'],['ZRUŠIT PŘIPRAVENOST','CANCEL READY'],['OPUSTIT MÍSTNOST','LEAVE ROOM'],
+ ['V soukromé místnosti se hra každého hráče spojí přímo s hostitelem. Hostitel tak může zjistit IP adresu ostatních a oni jeho, proto hraj jen s lidmi, které znáš.','In a private room, each player’s game connects directly to the host. The host can find out the other players’ IP addresses and they can find out the host’s, so only play with people you know.'],
  ['Hostitel počítá bitvu. Jeho zavření místnosti ukončí spojení. Při přepnutí jeho hry na pozadí se bitva pozastaví.','The host runs the simulation. Closing their room ends the connection. Switching their game to the background pauses the battle.'],
  ['Kód místnosti zkopírován.','Room code copied.'],['Zkopíruj zobrazený kód místnosti.','Copy the room code shown above.'],
  ['ČEKÁM NA HOSTITELE · OTEVŘI JEHO OKNO HRY','WAITING FOR HOST · OPEN THEIR GAME WINDOW'],['ONLINE · HOSTITEL','ONLINE · HOST'],['ONLINE · HRÁČ','ONLINE · PLAYER'],
@@ -2551,6 +2552,7 @@ pairs.push(...[["Vlastní 3D modely","Custom 3D models"],["Import zdarma, bez li
 ["Právní základ: plnění smlouvy, tedy služby, o kterou žádáš. Údaje držíme, dokud účet nesmažeš; smazaný účet je 7 dní zablokovaný a pak ho smažeme natrvalo. Nepotvrzenou registraci mažeme po jednom dni.","Legal basis: performance of a contract, i.e. the service you ask for. We keep the data until you delete the account; a deleted account stays blocked for 7 days and is then erased for good. Unconfirmed sign-ups are deleted after one day."],
 ["Instagram, Discord nebo kontaktní e-mail (výchozí je přihlašovací e-mail) použijeme jen k oslovení výherce. Nejsou veřejné a změnit je můžeš v nastavení účtu. Právní základ: plnění smlouvy, tedy účast v soutěži.","We use your Instagram, Discord or contact email (by default your sign-in email) only to contact the winner. They are not public and you can change them in account settings. Legal basis: performance of a contract, i.e. taking part in the contest."],
 ["Online hra","Online play"],
+["V soukromé místnosti se hra každého hráče pokusí spojit přímo s hostitelem. Hostitel a hráč tak navzájem uvidí svou IP adresu; ostatní hráči ne. K navázání spojení se použije server STUN společnosti Cloudflare, který při tom také uvidí IP adresu. Když přímé spojení nejde navázat, data jdou přes Supabase. Na veřejném serveru se přímé spojení nepoužívá.","In a private room, each player’s game tries to connect directly to the host. The host and that player can then see each other’s IP address; the other players cannot. A Cloudflare STUN server is used to set up the connection and also sees the IP address. If a direct connection is not possible, the data goes through Supabase. The public server does not use direct connections."],
 ["Při online hře se tvoje přezdívka, pohyb tanku a zprávy v chatu posílají ostatním hráčům v místnosti, a to přes Supabase Realtime nebo přes vlastní herní server, ke kterému se připojíš. My je neukládáme; vlastní servery provozují jejich správci podle svých pravidel.","In online play, your nickname, tank movement and chat messages are sent to the other players in the room, either through Supabase Realtime or through the custom game server you join. We do not store them; custom servers are run by their operators under their own rules."],
 ["Hosting a zabezpečení","Hosting and security"],
 ["Web běží na GitHub Pages. GitHub jako každý server vidí tvou IP adresu a uchovává ji v záznamech kvůli bezpečnosti. Účty, skóre a statistika leží u Supabase v datacentru ve Frankfurtu (EU); Supabase při přihlášení zaznamenává IP adresu kvůli ochraně účtu. Právní základ: oprávněný zájem na bezpečném provozu.","The site runs on GitHub Pages. Like any server, GitHub sees your IP address and keeps it in its logs for security. Accounts, scores and statistics are stored with Supabase in a Frankfurt (EU) data centre; Supabase logs the IP address at sign-in to protect your account. Legal basis: legitimate interest in running the service securely."],
@@ -2571,7 +2573,7 @@ pairs.push(...[["Vlastní 3D modely","Custom 3D models"],["Import zdarma, bez li
 ["Abychom mohli upravit hru a novinky pro používaná zařízení a zjistit, odkud přicházíš, měříme na hswar.cz čas, kategorii zdroje a známou platformu, vstupní sekci, jazyk prohlížeče a webu, typ zařízení, rodinu systému a prohlížeče, pásmo šířky okna a režim webu nebo aplikace. V sessionStorage používáme náhodné ID návštěvy (hsw-visit-v2) po dobu 30 minut pro jednu kartu. Do statistiky v Supabase ukládáme také verzi a den souhlasu. Neukládáme do ní IP, celou URL, otisk zařízení ani údaje z účtu. Při Do Not Track nebo Global Privacy Control měření vypínáme.","To adapt the game and News to devices and understand traffic sources, hswar.cz measures time, source category and known platform, entry section, browser and site languages, device type, OS and browser families, window width range and web or app mode. We use a random visit ID in sessionStorage (hsw-visit-v2) for 30 minutes per tab. Supabase statistics include the consent version and day. We exclude IP addresses, full URLs, device fingerprints and account details. Do Not Track and Global Privacy Control disable analytics."],
 ["Jak data smazat","How to delete the data"],
 ["Úložiště tohoto webu smažeš v nastavení prohlížeče (Vymazat data webu). Přijdeš tím o postup, který nemáš zálohovaný ani uložený k účtu.","You can delete this site's storage in your browser settings (Clear site data). You will lose any progress that is not backed up or saved to an account."],
-["Aktualizováno 16. 12. 2026","Updated 16 Dec 2026"]]);
+["Aktualizováno 28. 12. 2026","Updated 28 Dec 2026"]]);
 // Battle lineup and the in-battle deploy panel.
 pairs.push(...[["Sestava","Lineup"],["Sestava do bitvy","Battle lineup"],["Nejvyšší úroveň","Highest rank"],
 ["Odebrat ze sestavy","Remove from lineup"],["+ Přidat stroj","+ Add vehicle"],["+ Přidat","+ Add"],["Vyber stroj níže","Pick a vehicle below"],
@@ -2657,7 +2659,7 @@ function matchesDevCode(input,ssid,date=new Date()){
 return {foldNetwork,matchesDevCode};
 })();
 MODULES["realtime.js"]=(()=>{
-const MULTIPLAYER_VERSION=36;
+const MULTIPLAYER_VERSION=37;
 const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function roomCode(){
   const a=new Uint8Array(8);
@@ -2670,12 +2672,40 @@ function normalizeRoomCode(value){
   return code;
 }
 
+// Battle updates are long, repetitive JSON. Compressed they are about five times
+// smaller, which saves the same share of the data Supabase transfers to players.
+const CAN_ZIP=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+async function zip(text){
+ const bytes=new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+ let binary='';
+ for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ return btoa(binary);
+}
+// Null for anything broken or unpacking to more than a battle could ever need.
+async function unzip(value){
+ try{
+  const bytes=Uint8Array.from(atob(value),c=>c.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(),decoder=new TextDecoder();
+  let text='',size=0;
+  for(;;){
+   const {done,value:chunk}=await reader.read();
+   if(done)break;
+   size+=chunk.length;
+   if(size>400000){reader.cancel().catch(()=>{});return null;}
+   text+=decoder.decode(chunk,{stream:true});
+  }
+  return JSON.parse(text+decoder.decode());
+ }catch{return null;}
+}
+
 // The documented Supabase/Phoenix JSON protocol. No SDK or game-server install
 // is needed; the public project key only opens an ephemeral Broadcast channel.
+// Supabase bills every message once for the sender and once for each receiver, so
+// messages between one guest and the host use that guest's own direct channel.
 class RealtimeTransport{
  constructor(config,code,{WebSocketImpl=globalThis.WebSocket,onMessage=()=>{},onClose=()=>{},presenceKey,onPresence=()=>{}}={}){
   Object.assign(this,{config,code:normalizeRoomCode(code),WebSocketImpl,onMessage,onClose,joined:false,closed:false,serial:0});
-  this.presenceKey=presenceKey;this.onPresence=onPresence;this.people=new Map();
+  this.presenceKey=presenceKey;this.onPresence=onPresence;this.people=new Map();this.direct=new Map();
+  this.zipping=this.unzipping=Promise.resolve();
   this.topic='realtime:hsw-pvp-v'+MULTIPLAYER_VERSION+':'+this.code;
  }
  connect(){
@@ -2716,7 +2746,15 @@ class RealtimeTransport{
      },20000);
      resolve(this);
     }else if(m.topic===this.topic&&m.event==='broadcast'&&m.payload?.event==='hsw'&&m.payload.payload?.v===MULTIPLAYER_VERSION){
-      this.onMessage(m.payload.payload);
+      this.deliver(m.payload.payload);
+    }else if(typeof m.topic==='string'&&m.topic.startsWith(this.topic+':')){
+     const id=m.topic.slice(this.topic.length+1),channel=this.direct.get(id);
+     if(!channel)return;
+     if(m.event==='phx_reply'&&m.ref===channel.ref){
+       if(m.payload?.status==='ok')channel.ready=true;else this.direct.delete(id);
+     }else if(['phx_error','phx_close'].includes(m.event)){
+       if(!m.ref||m.ref===channel.ref)this.direct.delete(id);
+     }else if(m.event==='broadcast'&&m.payload?.event==='hsw'&&m.payload.payload?.v===MULTIPLAYER_VERSION)this.deliver(m.payload.payload,id);
     }
     else if(this.presenceKey&&m.topic===this.topic&&['presence_state','presence_diff'].includes(m.event)){
      if(m.event==='presence_state')this.people.clear();
@@ -2732,13 +2770,44 @@ class RealtimeTransport{
  }
  push(event,payload,ref=null,topic=this.topic){
   if(this.socket?.readyState!==1)return false;
-  this.socket.send(JSON.stringify({topic,event,payload,ref:ref||String(++this.serial),...(topic===this.topic?{join_ref:this.joinRef}:{})}));
+  const joinRef=topic===this.topic?this.joinRef:this.direct.get(topic.slice(this.topic.length+1))?.ref;
+  this.socket.send(JSON.stringify({topic,event,payload,ref:ref||String(++this.serial),...(joinRef?{join_ref:joinRef}:{})}));
   return true;
  }
- send(message){
-  if(!this.joined||this.closed||this.socket.bufferedAmount>200000)return false;
+ // The guest and the host both open the guest's direct channel. Until it is ready,
+ // send() falls back to the shared room channel.
+ openDirect(id){
+  if(!this.joined||this.closed||this.direct.has(id))return;
+  const ref=String(++this.serial);
+  this.direct.set(id,{ref,ready:false});
+  this.push('phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},private:false}},ref,this.topic+':'+id);
+ }
+ closeDirect(id){
+  if(!this.direct.has(id))return;
+  this.push('phx_leave',{},null,this.topic+':'+id);
+  this.direct.delete(id);
+ }
+ directReady(){return [...this.direct].filter(([,channel])=>channel.ready).map(([id])=>id);}
+ // Compressed messages are unpacked one after another, so they keep their order.
+ deliver(message,id){
+  if(typeof message.z!=='string'){this.onMessage(message,id);return;}
+  if(!CAN_ZIP)return;
+  this.unzipping=this.unzipping.then(()=>unzip(message.z)).then(m=>{
+   if(m&&!this.closed&&m.v===MULTIPLAYER_VERSION)this.onMessage(m,id);
+  }).catch(error=>console.error(error));
+ }
+ // Pass compress only when every receiver has said it can unpack.
+ send(message,directId,compress=false){return this.ready&&this.encode(message,compress,payload=>this.post(payload,directId));}
+ get ready(){return this.joined&&!this.closed&&this.socket.bufferedAmount<=200000;}
+ post(payload,directId){
+  return this.push('broadcast',{type:'broadcast',event:'hsw',payload},null,this.direct.get(directId)?.ready?this.topic+':'+directId:this.topic);
+ }
+ encode(message,compress,push){
   const payload={...message,v:MULTIPLAYER_VERSION};
-  return this.push('broadcast',{type:'broadcast',event:'hsw',payload});
+  if(!compress||!CAN_ZIP)return push(payload);
+  const text=JSON.stringify(payload);
+  this.zipping=this.zipping.then(()=>zip(text)).then(z=>({v:MULTIPLAYER_VERSION,z}),()=>JSON.parse(text)).then(packed=>{if(!this.closed)push(packed);});
+  return true;
  }
  fail(message){if(this.closed)return;this.rejectJoin?.(Error(message));this.close();this.onClose(message);}
  close(){
@@ -2753,8 +2822,58 @@ class RealtimeTransport{
  }
 }
 
+// A connection straight between the host and one guest of a private room. The two
+// find each other through the room channel and then play without using Supabase.
+// Both sides keep telling the other whether they hear it; when either stops, the
+// link is not usable and the room goes back to Supabase by itself.
+const CAN_LINK=typeof RTCPeerConnection==='function';
+class DirectLink{
+ constructor({serial,signal,onMessage,now=()=>performance.now()}){
+  Object.assign(this,{serial,signal,onMessage,now,createdAt:now(),heardAt:-Infinity,beatAt:-Infinity,peerHears:false,opened:false,closed:false});
+  // The STUN server only tells each side its public address.
+  this.pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]});
+  this.channel=this.pc.createDataChannel('hsw',{negotiated:true,id:0});
+  this.channel.onopen=()=>{this.opened=true;this.beat();};
+  this.channel.onmessage=e=>{
+   if(this.closed||typeof e.data!=='string'||e.data.length>180000)return;
+   let m;try{m=JSON.parse(e.data);}catch{return;}
+   this.heardAt=this.now();
+   if(m?.beat){this.peerHears=m.hears===true;return;}
+   if(m?.v===MULTIPLAYER_VERSION)this.onMessage(m);
+  };
+ }
+ get hears(){return this.now()-this.heardAt<2000;}
+ get usable(){return !this.closed&&this.channel.readyState==='open'&&this.hears&&this.peerHears&&this.channel.bufferedAmount<200000;}
+ get dead(){
+  return this.closed||['failed','closed'].includes(this.pc.connectionState)||['closing','closed'].includes(this.channel.readyState)||!this.opened&&this.now()-this.createdAt>20000;
+ }
+ beat(){
+  if(this.closed||this.channel.readyState!=='open'||this.now()-this.beatAt<500)return;
+  this.beatAt=this.now();
+  this.write({beat:1,hears:this.hears});
+ }
+ write(value){try{this.channel.send(JSON.stringify(value));return true;}catch{return false;}}
+ // One message each way: every address is collected before the description is sent.
+ async describe(description){
+  await this.pc.setLocalDescription(description);
+  if(this.pc.iceGatheringState!=='complete')await new Promise(resolve=>{
+   const timer=setTimeout(resolve,2500);
+   this.pc.addEventListener('icegatheringstatechange',()=>{if(this.pc.iceGatheringState==='complete'){clearTimeout(timer);resolve();}});
+  });
+  if(!this.closed)this.signal({type:this.pc.localDescription.type,sdp:this.pc.localDescription.sdp});
+ }
+ async run(step){try{await step();}catch{this.close();}}
+ offer(){return this.run(async()=>this.describe(await this.pc.createOffer()));}
+ accept(offer){return this.run(async()=>{await this.pc.setRemoteDescription(offer);await this.describe(await this.pc.createAnswer());});}
+ answered(answer){return this.run(()=>this.pc.setRemoteDescription(answer));}
+ close(){
+  if(this.closed)return;
+  this.closed=true;
+  this.pc.close();
+ }
+}
 
-return {MULTIPLAYER_VERSION,roomCode,normalizeRoomCode,RealtimeTransport};
+return {MULTIPLAYER_VERSION,CAN_ZIP,CAN_LINK,roomCode,normalizeRoomCode,RealtimeTransport,DirectLink};
 })();
 MODULES["online-config.js"]=(()=>{
 // Public browser credentials only. Never put a secret/service_role key here.
@@ -5305,7 +5424,7 @@ class Game {
           this._event({type:'repair',text:'Oprava dokončena',x:t.x,z:t.z,team:t.team,targetId:t.id,playerRelated:t.isPlayer});
         }
       }
-      if(t.drone)this.flyDrone(t,dt,t.isPlayer?input:this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else if(t.isPlayer)this._playerControl(t,dt,input);else if(t.isHuman)this._playerControl(t,dt,this.time-(t._lastNetworkInput??-10)<.35?t._remoteInput||{}:{});else this._botControl(t,dt);
+      if(t.drone)this.flyDrone(t,dt,t.isPlayer?input:this.time-(t._lastNetworkInput??-10)<1.5?t._remoteInput||{}:{});else if(t.isPlayer)this._playerControl(t,dt,input);else if(t.isHuman)this._playerControl(t,dt,this.time-(t._lastNetworkInput??-10)<1.5?t._remoteInput||{}:{});else this._botControl(t,dt);
       t.y=tankGround(this.map.id,t.type,t.x,t.z,t.y);t.health=t.modules.crew;
       // Measure from the current support surface, including bridge decks.
       if(!t.flight&&!t.developer&&!hasSnorkel(t.type)&&!getTank(t.type).draft&&
@@ -6605,6 +6724,17 @@ function sanitizeInput(input={}){
  const number=(k,a,b,fallback=0)=>finite(input[k],a,b)?input[k]:fallback;
  return {lift:number('lift',-1,1),flyYaw:Number.isFinite(input.flyYaw)?input.flyYaw%(2*Math.PI):undefined,flyPitch:number('flyPitch',-1.55,1.55),throttle:number('throttle',-1,1),steer:number('steer',-1,1),aimX:number('aimX',-4000,4000),aimZ:number('aimZ',-4000,4000),aimY:finite(input.aimY,-200,1500)?input.aimY:null,fire:input.fire===true,secondaryFire:input.secondaryFire===true,machineGun:input.machineGun===true};
 }
+// Online controls are sent when they change instead of on every frame: buttons and
+// driving at once, small aim movements about seven times a second, and an unchanged
+// state twice a second so the host knows the player is still there.
+function inputDue(sent,next,elapsed){
+ if(elapsed<50)return false;
+ if(!sent||elapsed>=500)return true;
+ const moved=(k,step)=>Math.abs((next[k]||0)-(sent[k]||0))>step;
+ if(['fire','secondaryFire','machineGun'].some(k=>next[k]!==sent[k]))return true;
+ if(['throttle','steer','lift'].some(k=>Math.sign(next[k])!==Math.sign(sent[k])||moved(k,.3)))return true;
+ return elapsed>=140&&(['throttle','steer','lift'].some(k=>moved(k,.02))||['aimX','aimY','aimZ'].some(k=>moved(k,.05))||['flyYaw','flyPitch'].some(k=>moved(k,.002)));
+}
 function publicAppearance(value,tankId){
  const a=normalizeAppearance({...value,decals:[],decal:'',model:null,brush:[]},tankId);
  // Send only the small settings used to render the shared vehicle.
@@ -6753,7 +6883,7 @@ function validInternals(t){
 }
 function makeSnapshot(game,sequence,ack=0,paused=false){
  return {match:game.descriptor.id,sequence,ack,paused:!!paused,time:rounded(game.time),remaining:rounded(game.remaining),duration:game.duration,initialTickets:game.initialTickets,tickets:game.tickets.map(rounded),
-  sahurs:game.sahurs.map(({id,kind,x,y,z,angle})=>({id,kind,x,y,z,angle})),brokenBridges:[...game.brokenBridges],demolished:[...(game.demolished||[])],treeFalls:{...(game.treeFalls||{})},tanks:game.tanks.map(t=>({id:t.id,type:t.type,flight:t.flight?{...t.flight}:null,drone:t.drone?{...t.drone}:null,developer:!!t.developer,team:t.team,alive:t.alive,isHuman:!!t.isHuman,nick:t.nick||'',...Object.fromEntries(tankFields.map(k=>[k,rounded(t[k]||0)])),modules:{...t.modules},...snapshotInternals(t),mgOverheated:!!t.mgOverheated,lastKiller:t.lastKiller?{...t.lastKiller}:null,_aimX:t._aimX,_aimY:t._aimY,_aimZ:t._aimZ})),
+  sahurs:game.sahurs.map(({id,kind,x,y,z,angle})=>({id,kind,x,y,z,angle})),brokenBridges:[...game.brokenBridges],demolished:[...(game.demolished||[])],treeFalls:{...(game.treeFalls||{})},tanks:game.tanks.map(t=>({id:t.id,type:t.type,flight:t.flight?{...t.flight}:null,drone:t.drone?{...t.drone}:null,developer:!!t.developer,team:t.team,alive:t.alive,isHuman:!!t.isHuman,nick:t.nick||'',...Object.fromEntries(tankFields.map(k=>[k,rounded(t[k]||0)])),modules:{...t.modules},...snapshotInternals(t),mgOverheated:!!t.mgOverheated,lastKiller:t.lastKiller?{...t.lastKiller}:null,...Object.fromEntries(['_aimX','_aimY','_aimZ'].map(k=>[k,Number.isFinite(t[k])?rounded(t[k]):t[k]]))})),
   shells:game.shells.slice(-192).map(s=>({id:s.id,developer:!!s.developer,team:s.team,shooterId:s.shooterId,weapon:s.weapon||'cannon',missile:!!s.missile,age:s.age||0,...Object.fromEntries(['x','y','z','vx','vy','vz'].map(k=>[k,rounded(s[k]||0)]))})),
   smokeClouds:game.smokeClouds.slice(-16).map(c=>({id:c.id,x:c.x,z:c.z,radius:c.radius,life:c.life})),zones:game.zones.map(z=>({id:z.id,owner:z.owner,progress:z.progress,contested:!!z.contested})),stats:structuredClone(game.humanStats),
   nuke:{state:game.nuke.state==='ready'?'locked':game.nuke.state,timer:rounded(game.nuke.timer||0),team:game.nuke.team??0},
@@ -6933,7 +7063,7 @@ class ReplicaBattle extends Game{
  abandon(){return this.finished={winner:1,reason:'Multiplayer ukončen.',xp:0,abandoned:true,...this.stats};}
 }
 
-return {sanitizeInput,publicAppearance,normalizeProfile,normalizeMatch,memberTankId,HostedBattle,makeSnapshot,validSnapshot,localEvent,ReplicaBattle,PLAYER_COMMANDS,DEV_COMMANDS};
+return {sanitizeInput,inputDue,publicAppearance,normalizeProfile,normalizeMatch,memberTankId,HostedBattle,makeSnapshot,validSnapshot,localEvent,ReplicaBattle,PLAYER_COMMANDS,DEV_COMMANDS};
 })();
 MODULES["public-server.js"]=(()=>{
 const {ReplicaBattle,normalizeProfile,normalizeMatch,sanitizeInput,localEvent} = MODULES["multiplayer-game.js"];
@@ -7011,6 +7141,7 @@ class PublicServerRoom{
   if(this.send({type:'input',match:this.game.descriptor.id,sequence:++this.inputSequence,input:{...this.latestInput,fire:this.latestInput.fire||this.pendingFire,machineGun:this.latestInput.machineGun||this.pendingMG,secondaryFire:this.latestInput.secondaryFire||this.pendingSecondary},commands:this.commands})){
     this.lastInput=now;
     this.pendingFire=this.pendingMG=this.pendingSecondary=false;
+    return true;
   }
  }
  update(dt,input){
@@ -7129,11 +7260,11 @@ class PublicBattle extends HostedBattle {
 return {PublicBattle};
 })();
 MODULES["cloud-room.js"]=(()=>{
-const {RealtimeTransport} = MODULES["realtime.js"];
+const {RealtimeTransport,CAN_ZIP} = MODULES["realtime.js"];
 const {ONLINE_CONFIG} = MODULES["online-config.js"];
 const {PublicServerRoom} = MODULES["public-server.js"];
 const {PublicBattle} = MODULES["public-battle.js"];
-const {ReplicaBattle,normalizeProfile,makeSnapshot,localEvent,DEV_COMMANDS} = MODULES["multiplayer-game.js"];
+const {ReplicaBattle,normalizeProfile,makeSnapshot,localEvent,inputDue,DEV_COMMANDS} = MODULES["multiplayer-game.js"];
 const PUBLIC_CHANNEL='PUBMATCH';
 // Developer actions are accepted from anyone; the authority only applies them to a developer Maus.
 const devActions=DEV_COMMANDS;
@@ -7141,14 +7272,32 @@ function roster(people){
  const result=[];
  for(const [id,meta] of people){
   try{
-    if(Number.isFinite(meta?.entered))result.push({...normalizeProfile({...meta.profile,id}),entered:meta.entered});
+    if(Number.isFinite(meta?.entered))result.push({...normalizeProfile({...meta.profile,id}),entered:meta.entered,zip:meta.zip===true});
   }catch{}
  }
  return result.sort((a,b)=>a.entered-b.entered||a.id.localeCompare(b.id));
 }
+// Staying in the channel would also deliver the whole running battle to the menu,
+// so the menu only looks in for the player count and leaves again.
 function watchPublicLobby(change,fail){
- const transport=new RealtimeTransport(ONLINE_CONFIG,PUBLIC_CHANNEL,{presenceKey:crypto.randomUUID(),onPresence:people=>change(Math.min(8,roster(people).length)),onClose:fail});
- transport.connect().catch(()=>fail());return transport;
+ let transport,timer,shown=null,closed=false;
+ const close=()=>{closed=true;clearTimeout(timer);transport?.close();};
+ let counted=false;
+ const failed=()=>{if(!closed&&!counted){close();fail();}};
+ const look=()=>{
+  if(closed)return;
+  if(document.hidden){timer=setTimeout(look,20000);return;}
+  counted=false;
+  transport=new RealtimeTransport(ONLINE_CONFIG,PUBLIC_CHANNEL,{presenceKey:crypto.randomUUID(),onPresence:people=>{
+   const count=Math.min(8,roster(people).length);
+   counted=true;transport.close();clearTimeout(timer);
+   if(closed)return;
+   timer=setTimeout(look,20000);
+   if(count!==shown)change(shown=count);
+  },onClose:failed});
+  transport.connect().catch(failed);
+ };
+ look();return {close};
 }
 class CloudRoom extends PublicServerRoom{
  constructor(options){
@@ -7158,21 +7307,25 @@ class CloudRoom extends PublicServerRoom{
  async connect(){
   this.transport=new RealtimeTransport(ONLINE_CONFIG,PUBLIC_CHANNEL,{presenceKey:this.id,onPresence:people=>this.membersChanged(roster(people)),onMessage:m=>this.receive(m),onClose:reason=>this.fail(reason)});
   await this.transport.connect();
+  this.transport.openDirect(this.id);
   const ready=new Promise((resolve,reject)=>{this.resolve=resolve;this.reject=reject;});
   this.timeout=setTimeout(()=>this.fail('Připojení k bitvě vypršelo.'),20000);
-  this.transport.push('presence',{type:'presence',event:'track',payload:{entered:Date.now(),profile:this.profile}});
+  this.transport.push('presence',{type:'presence',event:'track',payload:{entered:Date.now(),zip:CAN_ZIP,profile:this.profile}});
   this.timer=setInterval(()=>this.tick(),50);
   return ready;
  }
  membersChanged(all){
   const i=all.findIndex(p=>p.id===this.id);
   if(i>=8){this.fail('Server je plný.');return;}
+  if(all[0]?.id!==this.peers[0]?.id)this.directOpen=false;
   this.peers=all.slice(0,8);
   if(i<0)return;
   if(this.peers[0].id!==this.id){this.authority=null;return;}
   if(!this.authority)this.createAuthority(this.frame);
   for(const id of this.authority.members.keys())if(!this.peers.some(p=>p.id===id))this.authority.remove(id);
   for(const p of this.peers)this.authority.add(p.id,p);
+  for(const id of [...this.transport.direct.keys()])if(!this.peers.some(p=>p.id===id))this.transport.closeDirect(id);
+  for(const p of this.peers)this.transport.openDirect(p.id);
  }
  createAuthority(frame){
   const game=new PublicBattle(frame?.descriptor||{});
@@ -7213,8 +7366,10 @@ class CloudRoom extends PublicServerRoom{
   }
   if(now-this.lastFrame<120)return;
   this.lastFrame=now;
-  const frame={type:'frame',sender:this.id,descriptor:g.descriptor,serial:g.serial,objectSerial:g._serial,commandCounts:[...this.commandCounts].filter(([key])=>g.members.has(key)),state:makeSnapshot(g,++this.sequence),members:[...g.members].map(([id,m])=>[id,m.profile,g.tanks.indexOf(m.tank)]),events:g.networkEvents.splice(0,48),shells:g.shells.slice(-96),history:this.history};
-  this.transport.send(frame);this.receive(frame);
+  const frame={type:'frame',sender:this.id,direct:this.transport.directReady(),descriptor:g.descriptor,serial:g.serial,objectSerial:g._serial,commandCounts:[...this.commandCounts].filter(([key])=>g.members.has(key)),state:makeSnapshot(g,++this.sequence),members:[...g.members].map(([id,m])=>[id,m.profile,g.tanks.indexOf(m.tank)]),events:g.networkEvents.splice(0,48),shells:g.shells.slice(-96),history:this.history};
+  // Alone with bots there is nobody to send the battle to.
+  if(this.peers.length>1)this.transport.send(frame,undefined,this.peers.every(p=>p.zip));
+  this.receive(frame);
  }
  receive(m){
   if(this.closed||!this.peers.some(p=>p.id===m.sender))return;
@@ -7231,9 +7386,11 @@ class CloudRoom extends PublicServerRoom{
    const replica=fresh?new ReplicaBattle(view.descriptorFor(this.id),{onCommand:n=>this.action(n)}):this.game;
    if(!replica.receive(snapshot,this.now()))return;
    this.frame=m;this.history=m.history;this.lastStateAt=this.now();
+   this.directOpen=!!m.direct?.includes(this.id);
    if(fresh){
      this.game=replica;
      this.commands={};
+     this.sentInput=null;
      this.phase='battle';
      this.onChat(null,true);
      for(const entry of this.history)this.onChat(entry);
@@ -7261,12 +7418,18 @@ class CloudRoom extends PublicServerRoom{
   if(!this.game||this.game.finished)return false;
   this.commands[name]=(this.commands[name]||0)+1;this.sendInput(true);return true;
  }
+ sendInput(force=false){
+  if(this.authority)return super.sendInput(force);
+  const now=this.now(),next={...this.latestInput,fire:this.latestInput.fire||this.pendingFire,machineGun:this.latestInput.machineGun||this.pendingMG,secondaryFire:this.latestInput.secondaryFire||this.pendingSecondary};
+  if(!force&&!inputDue(this.sentInput,next,now-this.lastInput))return;
+  if(super.sendInput(true))this.sentInput=next;
+ }
  send(message){
   if(this.closed||!this.transport?.joined)return false;
   const packet={...message,sender:this.id};
   if(message.type==='input'&&this.authority){this.receive(packet);return true;}
   if(message.type==='chat')this.receive(packet);
-  return this.transport.send(packet);
+  return this.transport.send(packet,message.type==='input'&&this.directOpen?this.id:undefined);
  }
  close(){if(this.closed)return;super.close();this.transport?.close();this.authority=null;}
 }
@@ -7422,8 +7585,8 @@ class PublicServerUI{
 return {PublicServerUI};
 })();
 MODULES["multiplayer.js"]=(()=>{
-const {RealtimeTransport,roomCode,normalizeRoomCode} = MODULES["realtime.js"];
-const {HostedBattle,ReplicaBattle,normalizeProfile,normalizeMatch,memberTankId,makeSnapshot,localEvent,sanitizeInput,PLAYER_COMMANDS,DEV_COMMANDS} = MODULES["multiplayer-game.js"];
+const {RealtimeTransport,DirectLink,CAN_ZIP,CAN_LINK,roomCode,normalizeRoomCode} = MODULES["realtime.js"];
+const {HostedBattle,ReplicaBattle,normalizeProfile,normalizeMatch,memberTankId,makeSnapshot,localEvent,sanitizeInput,inputDue,PLAYER_COMMANDS,DEV_COMMANDS} = MODULES["multiplayer-game.js"];
 const {MAPS} = MODULES["data.js"];
 const randomId=()=>[...globalThis.crypto.getRandomValues(new Uint8Array(16))].map(v=>v.toString(16).padStart(2,'0')).join('');
 const actions=[...PLAYER_COMMANDS,...DEV_COMMANDS];
@@ -7445,48 +7608,98 @@ class MultiplayerRoom{
   this.code=code?normalizeRoomCode(code):roomCode();
   this.profile={...normalizeProfile({...profile,id:profile.id||randomId()}),team:0};
   this.settings=options(settings);
-  Object.assign(this,{onLobby,onBattle,onEvent,onClose,now,pollAutomatically,maxPlayers:8,maxTeamPlayers:4,members:[],peers:new Map(),revision:0,phase:'connecting',connected:false,closed:false,hidden:false,latency:null,sequence:0,inputSequence:0,eventSequence:0,lastEventSequence:-1,lastInput:-Infinity,lastSnapshot:-Infinity,lastEvents:-Infinity,lastHello:-Infinity,lastPing:-Infinity,lastPeerAt:now(),commandCounters:{},latestInput:sanitizeInput(),pendingFire:false,pendingMG:false,pendingSecondary:false,error:''});
+  Object.assign(this,{onLobby,onBattle,onEvent,onClose,now,pollAutomatically,maxPlayers:8,maxTeamPlayers:4,members:[],peers:new Map(),revision:0,phase:'connecting',connected:false,closed:false,hidden:false,latency:null,sequence:0,inputSequence:0,eventSequence:0,lastEventSequence:-1,lastInput:-Infinity,lastSnapshot:-Infinity,sentInput:null,direct:false,link:null,linkSerial:0,lastHello:-Infinity,lastPing:-Infinity,lastPeerAt:now(),commandCounters:{},latestInput:sanitizeInput(),pendingFire:false,pendingMG:false,pendingSecondary:false,error:''});
   if(this.host)this.members=[{...this.profile,host:true,ready:true}];
-  this.transport=transportFactory(config,this.code,{onMessage:m=>this.receive(m),onClose:message=>this.fail(message)});
+  this.transport=transportFactory(config,this.code,{onMessage:(m,direct)=>this.receive(m,direct),onClose:message=>this.fail(message)});
  }
  get host(){return this.role==='host';}
  get peer(){return this.host?this.members.find(m=>m.id!==this.profile.id):this.members.find(m=>m.host);}
  get peerReady(){return this.members.filter(m=>!m.host).every(m=>m.ready);}
  get ready(){return this.members.find(m=>m.id===this.profile.id)?.ready===true;}
  get canStart(){
-   return this.host&&this.phase==='lobby'&&this.members.length>=2&&this.peerReady&&(this.settings.bots||[0,1].every(team=>this.members.some(m=>m.team===team)))&&[...this.peers.values()].every(p=>this.now()-p.lastAt<6000);
+   return this.host&&this.phase==='lobby'&&this.members.length>=2&&this.peerReady&&(this.settings.bots||[0,1].every(team=>this.members.some(m=>m.team===team)))&&[...this.peers.values()].every(p=>this.now()-p.lastAt<8000);
  }
  get waiting(){
    return !this.host&&['starting','battle'].includes(this.phase)&&(this.game?._authority?.paused||this.now()-(this.lastStateAt??this.now())>1500);
  }
  async connect(){
   await this.transport.connect();if(this.closed)return;
+  if(!this.host)this.transport.openDirect(this.profile.id);
   this.connected=true;this.phase='lobby';this.lastPeerAt=this.now();this.onChat(null,true);
   if(this.pollAutomatically)this.timer=setInterval(()=>this.poll(),250);
   this.poll();this.notify();return this;
  }
- send(type,payload={}){return this.transport.send({type,from:this.profile.id,...payload});}
+ // Players with a working direct link get everything through it. The others get it
+ // from Supabase, on their own direct channels when that takes fewer messages.
+ send(type,payload={},compress=false){
+  const peers=!this.host?[this]:payload.to?[this.peers.get(payload.to)].filter(Boolean):[...this.peers.values()];
+  // Closing a link drops what it has not sent yet, so goodbyes always use Supabase.
+  const links=['rtc','leave','closed'].includes(type)?[]:peers.map(p=>p.link).filter(link=>link?.usable);
+  const rest=peers.filter(p=>!links.includes(p.link)),online=(rest.length||!links.length)&&this.transport.ready;
+  if(!links.length&&!online)return false;
+  let ids=[undefined];
+  if(!this.host)ids=[this.direct?this.profile.id:undefined];
+  else if(rest.length&&rest.every(p=>p.direct)&&rest.length*2<=this.peers.size+1)ids=rest.map(p=>p.id);
+  return this.transport.encode({type,from:this.profile.id,...payload},compress,packed=>{
+   let sent=false;
+   for(const link of links)sent=link.write(packed)||sent;
+   if(online)for(const id of ids)sent=this.transport.post(packed,id)||sent;
+   return sent;
+  });
+ }
+ newLink(id,serial){
+  return new DirectLink({serial,now:this.now,signal:sdp=>{if(!this.closed)this.send('rtc',{to:id,serial,sdp});},
+   onMessage:m=>this.transport.deliver(m,{linkedTo:id})});
+ }
+ // The host offers a link to each guest and tries again after a failure.
+ tendLinks(now){
+  if(!this.host){
+   if(this.link?.dead){this.link.close();this.link=null;}
+   this.link?.beat();
+   return;
+  }
+  for(const [id,p] of this.peers){
+   if(p.link?.usable)p.linkTries=0;
+   if(p.link?.dead){p.link.close();p.link=null;}
+   // Addresses go only over the guest's own channel, never to the whole room.
+   if(CAN_LINK&&p.rtc&&p.direct&&!p.link&&p.linkTries<3&&now-p.linkAt>=15000){
+    p.linkTries++;p.linkAt=now;
+    try{p.link=this.newLink(id,++this.linkSerial);p.link.offer();}catch{p.linkTries=3;}
+   }
+   p.link?.beat();
+  }
+ }
+ signalled(m,remote){
+  const {sdp,serial}=m;
+  if(!Number.isSafeInteger(serial)||typeof sdp?.sdp!=='string'||sdp.sdp.length>20000)return;
+  if(this.host){if(sdp.type==='answer'&&remote.link?.serial===serial)remote.link.answered(sdp);return;}
+  if(!CAN_LINK||sdp.type!=='offer'||serial<=this.linkSerial||!this.direct)return;
+  this.linkSerial=serial;this.link?.close();this.link=null;
+  try{this.link=this.newLink(m.from,serial);this.link.accept(sdp);}catch{}
+ }
+ get allZip(){return [...this.peers.values()].every(p=>p.zip);}
  notify(){this.onLobby(this);}
  welcome(){
-   if(this.host)this.send('welcome',{hostId:this.profile.id,members:this.members,settings:this.settings,revision:this.revision,phase:this.phase});
+   if(this.host)this.send('welcome',{hostId:this.profile.id,members:this.members,settings:this.settings,revision:this.revision,phase:this.phase,direct:this.transport.directReady()});
  }
  changed(){this.revision++;for(const m of this.members)m.ready=m.host;this.error='';this.welcome();this.notify();}
  reject(to,message){this.send('rejected',{to,message});}
- receive(m){
-  if(this.closed||!m||typeof m.type!=='string'||typeof m.from!=='string'||m.from===this.profile.id||m.to&&m.to!==this.profile.id)return;
+ receive(m,direct){
+  if(this.closed||!m||typeof m.type!=='string'||typeof m.from!=='string'||m.from===this.profile.id||m.to&&m.to!==this.profile.id||direct?.linkedTo&&m.from!==direct.linkedTo)return;
   const now=this.now();
   if(this.host&&m.type==='join'){
    let profile;try{profile=normalizeProfile(m.profile);}catch{return;}if(profile.id!==m.from)return;
    const known=this.peers.get(m.from);
    if(known){
      known.lastAt=now;
-     if(this.phase==='lobby')this.welcome();else if(this.phase==='starting')this.sendStart();
+     if(this.phase==='starting')this.sendStart();
      return;
    }
    if(this.phase!=='lobby'||this.members.length>=this.maxPlayers){this.send('busy',{to:m.from});return;}
    const counts=[0,1].map(team=>this.members.filter(p=>p.team===team).length),team=counts[0]<=counts[1]?0:1;
    this.members.push({...profile,team,ready:false,host:false});
-   this.peers.set(m.from,{lastAt:now,ack:0,commands:{},loaded:false});
+   this.peers.set(m.from,{lastAt:now,ack:0,commands:{},loaded:false,direct:false,zip:m.zip===true,id:m.from,rtc:m.rtc===true,link:null,linkTries:0,linkAt:-Infinity});
+   this.transport.openDirect(m.from);
    this.changed();
    return;
   }
@@ -7503,6 +7716,7 @@ class MultiplayerRoom{
    this.profile={...self};
    this.settings=options(m.settings);
    this.revision=m.revision;
+   this.direct=Array.isArray(m.direct)&&m.direct.includes(this.profile.id);
    this.lastPeerAt=now;
    this.error='';
    this.notify();
@@ -7510,7 +7724,8 @@ class MultiplayerRoom{
   }
   if(!this.host&&m.type==='busy'&&!this.peer){this.fail('Místnost je plná nebo už v ní běží bitva.');return;}
   const remote=this.host?this.peers.get(m.from):this.peer?.id===m.from?this.peer:null;if(!remote)return;
-  this.lastPeerAt=now;if(this.host)remote.lastAt=now;
+  this.lastPeerAt=now;if(this.host){remote.lastAt=now;if(direct===m.from)remote.direct=true;}
+  if(m.type==='rtc'){this.signalled(m,remote);return;}
   if(this.host&&m.type==='chat-request'&&this.phase==='battle'){
    const previous=this.chatPeers.get(m.from)||{sequence:0,at:-Infinity};
    if(!Number.isSafeInteger(m.sequence)||m.sequence<=previous.sequence||m.sequence>previous.sequence+10000)return;
@@ -7576,8 +7791,10 @@ class MultiplayerRoom{
     this.send('loaded',{to:this.peer.id,match:descriptor.id});
     return;
    }
-   if(m.type==='state'&&this.phase==='battle'&&this.game.receive(m.snapshot,now))this.lastStateAt=now;
-   if(m.type==='events'&&m.match===this.descriptor?.id&&this.phase==='battle'&&Number.isSafeInteger(m.sequence)&&m.sequence>this.lastEventSequence&&Array.isArray(m.events)&&m.events.length<=48){
+   if(m.type!=='state')return;
+   this.direct=Array.isArray(m.direct)&&m.direct.includes(this.profile.id);
+   if(this.phase==='battle'&&this.game.receive(m.snapshot,now))this.lastStateAt=now;
+   if(m.match===this.descriptor?.id&&this.phase==='battle'&&Number.isSafeInteger(m.sequence)&&m.sequence>this.lastEventSequence&&Array.isArray(m.events)&&m.events.length<=48){
     this.lastEventSequence=m.sequence;
     for(const e of m.events)if(validEvent(e))this.onEvent(localEvent(e,{localId:this.game.localId,team:this.game.localTeam}));
    }
@@ -7642,7 +7859,7 @@ class MultiplayerRoom{
    this.sendState(true);
  }
  sendStart(){
-   this.send('start',{descriptor:this.descriptor,snapshot:makeSnapshot(this.game,this.sequence++,0,true)});
+   this.send('start',{descriptor:this.descriptor,snapshot:makeSnapshot(this.game,this.sequence++,0,true)},this.allZip);
    this.lastStart=this.now();
  }
  action(name){
@@ -7659,28 +7876,29 @@ class MultiplayerRoom{
    if(!this.host&&this.phase==='battle')this.sendInput(true);
  }
  sendInput(force=false){
-  const now=this.now();if(!this.descriptor||!force&&now-this.lastInput<50)return;
+  const now=this.now();if(!this.descriptor)return;
   const input={...this.latestInput,fire:this.pendingFire||this.latestInput.fire,machineGun:this.pendingMG||this.latestInput.machineGun,secondaryFire:this.pendingSecondary||this.latestInput.secondaryFire};
+  if(!force&&(this.link?.usable?now-this.lastInput<50:!inputDue(this.sentInput,input,now-this.lastInput)))return;
   if(this.send('input',{to:this.peer.id,match:this.descriptor.id,sequence:++this.inputSequence,input,commands:{...this.commandCounters}})){
     this.lastInput=now;
+    this.sentInput=input;
     this.pendingFire=this.pendingMG=this.pendingSecondary=false;
   }
  }
+ // Shots, hits and other events travel inside the next state, not as messages of their own.
  sendState(force=false){
    const now=this.now();
    if(!force&&now-this.lastSnapshot<1000/12)return;
-   if(this.send('state',{snapshot:makeSnapshot(this.game,this.sequence++,0,this.hidden)}))this.lastSnapshot=now;
+   const events=this.game.networkEvents.slice(0,48);
+   if(!this.send('state',{snapshot:makeSnapshot(this.game,this.sequence++,0,this.hidden),direct:this.transport.directReady(),...(events.length?{match:this.descriptor.id,sequence:++this.eventSequence,events}:{})},this.allZip))return;
+   this.game.networkEvents.splice(0,events.length);
+   this.lastSnapshot=now;
  }
  update(dt,input={}){
   if(this.closed||this.phase!=='battle')return;
   this.latestInput=sanitizeInput(input);if(this.hidden)this.latestInput=this.idleInput();
   if(this.host){
    if(!this.hidden&&!this.game.finished)this.game.update(dt,this.latestInput);
-   if(this.game.networkEvents.length&&this.now()-this.lastEvents>=40){
-     const events=this.game.networkEvents.splice(0,48);
-     this.send('events',{match:this.descriptor.id,sequence:++this.eventSequence,events});
-     this.lastEvents=this.now();
-   }
    this.sendState(!!this.game.finished);
   }else{
    this.pendingFire||=this.latestInput.fire;
@@ -7706,7 +7924,7 @@ class MultiplayerRoom{
   if(sent)this.lastChatAt=this.now();return sent;
  }
  removePeer(id,message){
-  if(!this.peers.has(id))return;this.peers.delete(id);this.members=this.members.filter(m=>m.id!==id);
+  if(!this.peers.has(id))return;this.peers.get(id).link?.close();this.peers.delete(id);this.transport.closeDirect(id);this.members=this.members.filter(m=>m.id!==id);
   if(this.phase==='lobby'){this.changed();return;}
   this.game?.removeHuman(memberTankId(this.descriptor,id));
   if(!this.peers.size){this.fail(message);return;}
@@ -7714,15 +7932,18 @@ class MultiplayerRoom{
  }
  poll(){
   if(this.closed||!this.connected)return;const now=this.now();
-  if(now-this.lastHello>=1000){
+  this.tendLinks(now);
+  // A host that has gone quiet may no longer listen on the guest's own channel.
+  if(!this.host&&now-this.lastPeerAt>6000)this.direct=false;
+  if(now-this.lastHello>=(this.phase==='lobby'&&(this.host||this.peer)?3000:1000)){
     this.lastHello=now;
     if(this.phase==='lobby'){
-      if(this.host)this.welcome();else this.send('join',{profile:this.profile});
+      if(this.host){if(this.peers.size)this.welcome();}else this.send('join',{profile:this.profile,zip:CAN_ZIP,rtc:CAN_LINK});
     }else if(this.host&&this.phase==='battle'&&(this.hidden||this.game.finished))this.sendState(true);
   }
-  if(this.peer&&now-this.lastPing>=2000){
+  if(this.peer&&now-this.lastPing>=5000){
     this.lastPing=now;
-    this.send('ping',{...(this.host?{}:{to:this.peer.id}),at:now});
+    this.send('ping',{to:this.peer.id,at:now});
   }
   if(this.host){
    for(const [id,p] of this.peers)if(now-p.lastAt>(this.phase==='lobby'?12000:15000))this.removePeer(id,'Hráč se odpojil.');
@@ -7745,6 +7966,8 @@ class MultiplayerRoom{
    this.closed=true;
    this.connected=false;
    clearInterval(this.timer);
+   this.link?.close();
+   for(const p of this.peers.values())p.link?.close();
    this.transport.close();
  }
  fail(message){if(this.closed)return;this.close();this.onClose(message,this);}
@@ -7811,7 +8034,7 @@ class MultiplayerUI{
   this.openModal('multiplayer',`<span class="eyebrow">ONLINE / MULTIPLAYER BETA</span><h2>Vyraz do bitvy s přáteli.</h2><p class="modal-intro">Vyber veřejný server, soukromou místnost až pro osm hráčů nebo offline bitvu proti botům.</p>
    ${this.inviteCode?`<div class="mp-invitation" role="status"><strong>Pozvánka do místnosti</strong> <span translate="no">${esc(this.inviteCode)}</span><p>Vyber přezdívku a tank, potom se připoj tlačítkem níže.</p></div>`:''}
    <div class="mp-profile"><label>Přezdívka<input id="mp-nick" maxlength="20" minlength="3" autocomplete="nickname" value="${esc(p.multiplayerNick||p.nickname||'Velitel')}"></label><label>Tvůj tank<select id="mp-tank">${tankOptions(p,p.selected)}</select></label></div>
-   ${this.servers.markup()}<h3>Soukromá místnost · až 8 hráčů</h3><div class="mp-options"><section><span class="eyebrow">01 / ZALOŽIT</span><h3>Vlastní místnost</h3><label>Bojiště<select id="mp-map">${mapOptions(mapId)}</select></label><label class="mp-checkbox"><input id="mp-bots" type="checkbox" checked>Doplnit týmy boty do 6 proti 6</label><button class="primary-button" data-mp="create">ZALOŽIT MÍSTNOST →</button></section><section><span class="eyebrow">02 / PŘIPOJIT</span><h3>Ke kamarádovi</h3><label>Kód místnosti<input id="mp-code" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ABCDEFGH" value="${esc(this.inviteCode)}"></label><p>Hostitel ti pošle odkaz nebo osmimístný kód.</p><button class="secondary-button" data-mp="join">PŘIPOJIT SE →</button></section></div><p id="mp-status" role="status"></p><p class="mp-note">Tréninkový režim bez změn výzkumu a žebříčku. Hostitel musí nechat hru otevřenou na popředí. Vlastní malby, obrázky a modely vidíš jen ty.</p>`);
+   ${this.servers.markup()}<h3>Soukromá místnost · až 8 hráčů</h3><div class="mp-options"><section><span class="eyebrow">01 / ZALOŽIT</span><h3>Vlastní místnost</h3><label>Bojiště<select id="mp-map">${mapOptions(mapId)}</select></label><label class="mp-checkbox"><input id="mp-bots" type="checkbox" checked>Doplnit týmy boty do 6 proti 6</label><button class="primary-button" data-mp="create">ZALOŽIT MÍSTNOST →</button></section><section><span class="eyebrow">02 / PŘIPOJIT</span><h3>Ke kamarádovi</h3><label>Kód místnosti<input id="mp-code" maxlength="10" autocomplete="off" spellcheck="false" placeholder="ABCDEFGH" value="${esc(this.inviteCode)}"></label><p>Hostitel ti pošle odkaz nebo osmimístný kód.</p><button class="secondary-button" data-mp="join">PŘIPOJIT SE →</button></section></div><p id="mp-status" role="status"></p><p class="mp-note">Tréninkový režim bez změn výzkumu a žebříčku. Hostitel musí nechat hru otevřenou na popředí. Vlastní malby, obrázky a modely vidíš jen ty.</p><p class="mp-note">V soukromé místnosti se hra každého hráče spojí přímo s hostitelem. Hostitel tak může zjistit IP adresu ostatních a oni jeho, proto hraj jen s lidmi, které znáš.</p>`);
   this.servers.mount();
  }
  async copyInvite(link){
@@ -21613,13 +21836,13 @@ function showCookies(){
 <section><h3>Kdo za hrou stojí</h3><p>Správcem osobních údajů je provozovatel hry Hard Steel War. Se vším, co se týká tvých údajů, piš na:</p><p><a href="mailto:support@hswar.cz" translate="no">support@hswar.cz</a></p></section>
 <section><h3>Hráčský účet a žebříčky</h3><p>Účet je dobrovolný. Ukládáme přihlašovací e-mail, přezdívku, heslo (jen jako otisk, který neumíme převést zpět), herní postup a skóre s datem. Slouží k přihlášení, ukládání postupu do cloudu a žebříčkům TOP 5, kde je veřejně vidět přezdívka a skóre.</p><p>Právní základ: plnění smlouvy, tedy služby, o kterou žádáš. Údaje držíme, dokud účet nesmažeš; smazaný účet je 7 dní zablokovaný a pak ho smažeme natrvalo. Nepotvrzenou registraci mažeme po jednom dni.</p></section>
 <section><h3>Měsíční soutěž</h3><p>Instagram, Discord nebo kontaktní e-mail (výchozí je přihlašovací e-mail) použijeme jen k oslovení výherce. Nejsou veřejné a změnit je můžeš v nastavení účtu. Právní základ: plnění smlouvy, tedy účast v soutěži.</p></section>
-<section><h3>Online hra</h3><p>Při online hře se tvoje přezdívka, pohyb tanku a zprávy v chatu posílají ostatním hráčům v místnosti, a to přes Supabase Realtime nebo přes vlastní herní server, ke kterému se připojíš. My je neukládáme; vlastní servery provozují jejich správci podle svých pravidel.</p></section>
+<section><h3>Online hra</h3><p>Při online hře se tvoje přezdívka, pohyb tanku a zprávy v chatu posílají ostatním hráčům v místnosti, a to přes Supabase Realtime nebo přes vlastní herní server, ke kterému se připojíš. My je neukládáme; vlastní servery provozují jejich správci podle svých pravidel.</p><p>V soukromé místnosti se hra každého hráče pokusí spojit přímo s hostitelem. Hostitel a hráč tak navzájem uvidí svou IP adresu; ostatní hráči ne. K navázání spojení se použije server STUN společnosti Cloudflare, který při tom také uvidí IP adresu. Když přímé spojení nejde navázat, data jdou přes Supabase. Na veřejném serveru se přímé spojení nepoužívá.</p></section>
 <section><h3>Hosting a zabezpečení</h3><p>Web běží na GitHub Pages. GitHub jako každý server vidí tvou IP adresu a uchovává ji v záznamech kvůli bezpečnosti. Účty, skóre a statistika leží u Supabase v datacentru ve Frankfurtu (EU); Supabase při přihlášení zaznamenává IP adresu kvůli ochraně účtu. Právní základ: oprávněný zájem na bezpečném provozu.</p><p>Přenosy mimo EU (GitHub) se řídí rámcem EU-US Data Privacy Framework nebo standardními smluvními doložkami.</p></section>
 <section><h3>Úložiště v prohlížeči</h3><p>Pro přihlášení, herní postup a zvolené nastavení používáme localStorage. Service worker drží offline kopii hry. Volbu pro statistiku si v localStorage (hsw-consent-v1) pamatujeme 365 dní po přijetí a 184 dní po odmítnutí. Po odmítnutí se při každém načtení hry nebo novinek zeptáme znovu. Měření zůstane vypnuté, dokud ho nepovolíš. Technické úložiště pro tyto funkce je nezbytné.</p></section>
 <section><h3>Volitelná statistika návštěv</h3><p>Abychom mohli upravit hru a novinky pro používaná zařízení a zjistit, odkud přicházíš, měříme na hswar.cz čas, kategorii zdroje a známou platformu, vstupní sekci, jazyk prohlížeče a webu, typ zařízení, rodinu systému a prohlížeče, pásmo šířky okna a režim webu nebo aplikace. V sessionStorage používáme náhodné ID návštěvy (hsw-visit-v2) po dobu 30 minut pro jednu kartu. Do statistiky v Supabase ukládáme také verzi a den souhlasu. Neukládáme do ní IP, celou URL, otisk zařízení ani údaje z účtu. Při Do Not Track nebo Global Privacy Control měření vypínáme.</p><p>Právním základem je souhlas. Záznamy mažeme denně po 90 dnech. Souhlas lze kdykoli odvolat v Nastavení nebo v patičce webu bez dopadu na účet a předchozí zákonné zpracování.</p></section>
 <section><h3>Videa v novinkách</h3><p>Vložený přehrávač načteme jen na tvou žádost. Instagram nebo TikTok pak získá tvoji IP adresu a údaje prohlížeče a může používat vlastní cookies. Každé video povoluješ zvlášť, nezávisle na statistice.</p></section>
 <section><h3>Tvoje práva</h3><p>Máš právo na přístup ke svým údajům, jejich opravu, výmaz, omezení zpracování a přenesení a právo vznést námitku proti zpracování z oprávněného zájmu. Napiš na support@hswar.cz, nejlépe z e-mailu svého účtu; odpovíme do měsíce. Stížnost můžeš podat u Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p></section>
-<section><h3>Jak data smazat</h3><p>Hráčský účet včetně postupu, skóre a kontaktů smažeš v nastavení účtu (Smazat účet). Hned se zablokuje a po 7 dnech natrvalo zmizí; do té doby ho obnovíme nebo smažeme hned, když napíšeš na support@hswar.cz.</p><p>Úložiště tohoto webu smažeš v nastavení prohlížeče (Vymazat data webu). Přijdeš tím o postup, který nemáš zálohovaný ani uložený k účtu.</p><p><small>Aktualizováno 16. 12. 2026</small></p></section></div>`);
+<section><h3>Jak data smazat</h3><p>Hráčský účet včetně postupu, skóre a kontaktů smažeš v nastavení účtu (Smazat účet). Hned se zablokuje a po 7 dnech natrvalo zmizí; do té doby ho obnovíme nebo smažeme hned, když napíšeš na support@hswar.cz.</p><p>Úložiště tohoto webu smažeš v nastavení prohlížeče (Vymazat data webu). Přijdeš tím o postup, který nemáš zálohovaný ani uložený k účtu.</p><p><small>Aktualizováno 28. 12. 2026</small></p></section></div>`);
 }
 function showSettings(){
   if(game)paused=true;
