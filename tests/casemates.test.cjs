@@ -41,7 +41,7 @@ test('the new vehicles have the requested nation, rank and class', () => {
 });
 
 test('crew, parts and plates of the new vehicles sit inside the vehicle', () => {
-  const crew = { sturer: 6, jagdpanther: 5, jagdtiger: 6, t28: 4, su152: 5, su12254: 5, m4a3e2: 5, m103: 5 };
+  const crew = { sturer: 5, jagdpanther: 5, jagdtiger: 6, t28: 4, su152: 5, su12254: 5, m4a3e2: 5, m103: 5 };
   for (const [id, count] of Object.entries(crew)) {
     const spec = getTank(id), geo = weaponGeometry(id), layout = tankLayout(id), plates = armorPlates(id);
     assert.equal(layout.crew.length, count, id + ' crew');

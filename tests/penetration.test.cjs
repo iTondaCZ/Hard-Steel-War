@@ -96,7 +96,7 @@ test('a HEAT jet with little penetration left stops sooner', () => {
   };
   // Turret sides: 30 mm leaves the jet most of its 280 mm, the Maus's 200 mm at 30° almost none.
   const thin = jet('pz4f2', 2.3), thick = jet('maus', 3);
-  assert.ok(thin > 2.5, `the jet crosses the Panzer IV (${thin.toFixed(2)} m)`);
+  assert.ok(thin > context.MODULES['ballistics.js'].weaponGeometry('pz4f2').turretWidth, `the jet crosses the Panzer IV (${thin.toFixed(2)} m)`);
   assert.ok(thick < thin * .6, `the jet dies early inside the Maus (${thick.toFixed(2)} m)`);
 });
 

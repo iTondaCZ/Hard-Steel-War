@@ -13,7 +13,7 @@ test('tank models build with finite geometry and distinct variant shapes',()=>{
     const start=html.indexOf(`MODULES["${name}"]=`,0);
     let source=html.slice(start,html.indexOf('\nMODULES[',start+1));
     if(name==='renderer.js')source=source.replace('return {terrainGeometry,muzzleEffectProfile,Renderer};',
-      'localTexture=()=>null; return {makeTankBase,Renderer};');
+      'localTexture=()=>null; return {makeTankBase,DETAILED,Renderer};');
     vm.runInContext(source,ctx);
   }
   const models=vm.runInContext(`MODULES['data.js'].TANKS.map(t=>[t.id,MODULES['renderer.js'].makeTankBase(t.id)])`,ctx);
@@ -30,17 +30,16 @@ test('tank models build with finite geometry and distinct variant shapes',()=>{
     signatures.set(id,JSON.stringify(shapes));
   }
   const byId=new Map(models),spec=id=>vm.runInContext(`MODULES['data.js'].getTank('${id}')`,ctx);
-  for(const id of ['puma','panther','m24','m36','pt76']){
-    const m=byId.get(id);
-    assert.deepEqual([m.width,m.length],[spec(id).width,spec(id).length],id+' model matches its hit box');
-    assert.equal(m.wheels?.length||0,id==='puma'?8:0,id==='puma'?'the Puma rolls on eight wheels':id+' runs on tracks');
-  }
-  // The detailed vehicles: size, muzzle, seamless normals and a triangle budget.
+  // Every vehicle: size, muzzle, seamless normals and a triangle budget.
   const geometryOf=id=>vm.runInContext(`MODULES['ballistics.js'].weaponGeometry('${id}')`,ctx);
-  for(const id of ['jagdpanther','jagdtiger','sturer','t28','su152','su12254','m4a3e2','m103']){
-    const m=byId.get(id),gun=m.barrels[0],geo=geometryOf(id);
+  const inTurret=(gun,turret)=>{let x=0,y=0,z=0;for(let o=gun;o!==turret;o=o.parent){x+=o.position.x;y+=o.position.y;z+=o.position.z;}return [x,y,z].map(v=>Math.round(v*1e4)/1e4+0);};
+  assert.ok(byId.size>=31);
+  for(const id of byId.keys()){
+    const m=byId.get(id),gun=m.barrels[0],geo=geometryOf(id),twin=id==='bmpt';
+    assert.equal(m.wheels.length,spec(id).wheeled?8:0,id+(spec(id).wheeled?' rolls on eight wheels':' runs on tracks'));
+    if(vm.runInContext(`MODULES['data.js'].hasSnorkel('${id}')`,ctx))assert.ok(vm.runInContext(`MODULES['renderer.js'].DETAILED['${id}'].snorkel?.length===3`,ctx),id+' has a place for its snorkel');
     assert.deepEqual([m.width,m.length,!!m.fixed],[spec(id).width,spec(id).length,!!spec(id).casemate],id);
-    assert.deepEqual([gun.position.y,gun.position.z],[geo.gunY,geo.mantletZ],id+' gun pivot');
+    assert.deepEqual(inTurret(gun,m.turret),[twin?-.175:0,geo.gunY,geo.mantletZ],id+' gun pivot');
     const reach=Math.max(...gun.children.map(c=>{c.geometry.computeBoundingBox();return c.geometry.boundingBox.max.z;}));
     assert.ok(Math.abs(reach-geo.barrelLength)<.03,`${id} barrel ends at its muzzle (${reach})`);
     let triangles=0,half=0;
@@ -57,6 +56,10 @@ test('tank models build with finite geometry and distinct variant shapes',()=>{
     assert.equal(again.hull.children[0].geometry,m.hull.children[0].geometry,id+' shares its shapes between copies');
     assert.notEqual(again.skinMaterials[0],m.skinMaterials[0],id+' has its own paint');
   }
+  // Second guns sit where their shells leave: the BMPT's other 30 mm, the Maus's 75 mm on its right.
+  const second=vm.runInContext(`MODULES['ballistics.js'].secondaryWeaponGeometry('maus')`,ctx),mount=geometryOf('maus');
+  assert.deepEqual(inTurret(byId.get('bmpt').barrels[1],byId.get('bmpt').turret),[.175,geometryOf('bmpt').gunY,geometryOf('bmpt').mantletZ]);
+  assert.deepEqual(inTurret(byId.get('maus').barrels[1],byId.get('maus').turret),[second.offsetX,Math.round((mount.gunY+second.offsetY)*1e4)/1e4,mount.mantletZ]);
   for(const [a,b] of [['pz4f2','pz4h'],['tigerh1','tigere'],['m4a1','m4a2'],['m4a2','m4a376'],['t341941','t341942'],['t341942','t3485'],['is1','is2'],
     ['m24','m36'],['m36','m18'],['puma','btr80a'],['panther','pz4h'],['pt76','m24']]){
     assert.notEqual(signatures.get(a),signatures.get(b),a+' differs from '+b);
