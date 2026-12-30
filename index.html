@@ -5265,6 +5265,10 @@ const BATTLE_SETTINGS={tickets:2000,duration:720,killLimit:30,nukeRequired:20,nu
 const VEHICLE_SPAWNS=2;
 // FPV drone cruise speed in m/s (80 m/s ≈ 290 km/h) and blast radius in metres.
 const DRONE_SPEED=80,DRONE_BLAST=18;
+// Walking figures: pace in m/s, distance to an enemy hull that sets them off,
+// blast radius in metres and the seconds after spawning before they can explode.
+const FIGURE_SPEED=7,FIGURE_REACH=3,FIGURE_BLAST=7,FIGURE_ARM=.8;
+const FIGURE_NAMES={sahur:'Tung Tung Tung Sahur',patapim:'Brr Brr Patapim'};
 // Any hull moving into a tree pushes it over (a blocked tank creeps at a few
 // cm/s, so the threshold stays tiny). Machine-gun rounds to fell one: bushes
 // take ~8, the tallest trees ~14.
@@ -5616,22 +5620,68 @@ class Game {
    for(const r of [0,3,6,9,15,24,36,52])for(const side of [0,.7,-.7,1.5,-1.5,3.14]){
     const x=t.x+Math.sin(a+side)*r,z=t.z+Math.cos(a+side)*r;
     if(!this._free(x,z,1)||this.sahurs.some(s=>Math.hypot(s.x-x,s.z-z)<2))continue;
-    this.sahurs.push({kind,id:'sahur-'+(++this._serial),x,z,y:surfaceHeight(this.map.id,x,z),angle:a,turn:2});
+    this._addFigure(kind,x,z,a,t.team,t.id);
     return true;
    }return false;
   }
+  _addFigure(kind,x,z,angle,team,owner){
+    this.sahurs.push({kind,id:'sahur-'+(++this._serial),x,z,y:surfaceHeight(this.map.id,x,z),angle,team,owner,turn:2,age:0,path:[],pathAge:99});
+  }
+  // Whoever a figure hunts; survival mode hunts zombies instead of tanks.
+  _figureEnemies(s){return this.tanks.filter(t=>t.alive&&!t.flight&&!t.fall&&t.team!==(s.team??0));}
+  _figureKill(s,t){this._destroy(t,s.owner,FIGURE_NAMES[s.kind]||FIGURE_NAMES.sahur);}
+  // Gap between a figure and the hull (not the centre) of its enemy; an enemy
+  // on a bridge above or below is out of reach.
+  _figureGap(s,t){
+    if(Math.abs((t.y??s.y)-s.y)>4)return Infinity;
+    return obstacleDistance(s.x,s.z,{x:t.x,z:t.z,w:t.width||.9,d:t.length||.9,rotation:t.angle||0});
+  }
+  // Destroys the enemy that set the figure off and any other enemy in the blast.
+  _detonateFigure(s,target){
+    this.sahurs=this.sahurs.filter(o=>o!==s);
+    this._event({type:'impact',figure:true,text:'',x:s.x,y:s.y+1.6,z:s.z,team:s.team,sourceId:s.owner,playerRelated:s.owner==='player'||!!target.isPlayer});
+    for(const t of this._figureEnemies(s))if(t===target||this._figureGap(s,t)<FIGURE_BLAST)this._figureKill(s,t);
+  }
+  // Figures walk to the nearest enemy and explode beside it. With no enemy on
+  // the battlefield they wander.
   walkSahurs(dt){
-    for(const s of this.sahurs){s.turn-=dt;if(s.turn<=0){s.angle+=(this._rand()-.5)*1.7;s.turn=2+this._rand()*4;}
-   const x=s.x+Math.sin(s.angle)*3.3*dt,z=s.z+Math.cos(s.angle)*3.3*dt;
-   if(this._free(x,z,.8)&&Math.abs(surfaceHeight(this.map.id,x,z)-s.y)<dt*4){
-     s.x=x;
-     s.z=z;
-     s.y=surfaceHeight(this.map.id,x,z);
-   }else{
-     s.angle+=1.36;
-     s.turn=1.5;
-   }
-  }}
+    let mayPlan=true;
+    for(const s of [...this.sahurs]){
+      s.age=(s.age||0)+dt;s.turn=(s.turn||0)-dt;s.pathAge=(s.pathAge??99)+dt;
+      let target=null,range=Infinity;
+      for(const t of this._figureEnemies(s)){const d=Math.hypot(t.x-s.x,t.z-s.z);if(d<range){target=t;range=d;}}
+      if(target&&s.age>=FIGURE_ARM&&this._figureGap(s,target)<=FIGURE_REACH){this._detonateFigure(s,target);continue;}
+      let want=s.angle;
+      if(target){
+        const direct=range<18&&this._lineFree(s,target);
+        // One route search per step keeps a full group of 32 cheap.
+        if(!direct&&mayPlan&&s.pathAge>3){
+          this._nav??=this._buildNav();
+          s.path=this._pathfind(s,target);s.pathAge=this._rand();mayPlan=false;
+        }
+        const path=s.path||[];
+        while(path.length&&Math.hypot(path[0].x-s.x,path[0].z-s.z)<2.5)path.shift();
+        const goal=direct?target:path[0]||target;
+        want=Math.atan2(goal.x-s.x,goal.z-s.z);
+        // Little ground covered in two seconds means something is in the way.
+        s.checkAt??=s.age+2;s.checkX??=s.x;s.checkZ??=s.z;
+        if(s.age>=s.checkAt){
+          if(Math.hypot(s.x-s.checkX,s.z-s.checkZ)<2){s.side=-(s.side||1);s.detour=want+s.side*1.5;s.turn=1.2;s.pathAge=99;}
+          s.checkAt=s.age+2;s.checkX=s.x;s.checkZ=s.z;
+        }
+        if(s.turn>0&&s.detour!==undefined)want=s.detour;else delete s.detour;
+      }else if(s.turn<=0){want=s.angle+(this._rand()-.5)*1.7;s.angle=want;s.turn=2+this._rand()*4;}
+      s.angle=norm(s.angle+clamp(norm(want-s.angle),-6*dt,6*dt));
+      const step=FIGURE_SPEED*dt,x=s.x+Math.sin(s.angle)*step,z=s.z+Math.cos(s.angle)*step,y=surfaceHeight(this.map.id,x,z,s.y);
+      if(this._free(x,z,.8)&&Math.abs(y-s.y)<step*1.25){s.x=x;s.z=z;s.y=y;continue;}
+      // Blocked: take the smallest turn that leads past the obstacle.
+      const side=s.side||=1;
+      let turn=side*1.36;
+      for(const a of [.5,-.5,1,-1,1.5,-1.5,2.1,-2.1])if(this._free(s.x+Math.sin(want+a*side)*1.2,s.z+Math.cos(want+a*side)*1.2,.8)){turn=a*side;break;}
+      s.turn=target?.6:1.5;
+      if(target)s.detour=want+turn;else s.angle=norm(s.angle+turn);
+    }
+  }
   // Offline test console (/crew, unlocked by the dev code): set the health of
   // whoever works one seat of the player's tank, or bring the whole crew back.
   testCrew(seat,hp=0){
@@ -5813,7 +5863,7 @@ class Game {
     return true;
   }
   // Where the developer's 75 mm round lands, a Tung Tung Tung Sahur or a
-  // Brr Brr Patapim (even odds) appears instead of any damage. The nearest
+  // Brr Brr Patapim (even odds) appears and goes after the enemy. The nearest
   // free spot is searched starting on the side the round came from.
   _spawnFigureAt(point,shell){
     const kind=this._rand()<.5?'sahur':'patapim',back=Math.atan2(-shell.vx,-shell.vz);
@@ -5822,7 +5872,7 @@ class Game {
       if(!this._free(x,z,1)||this.sahurs.some(s=>Math.hypot(s.x-x,s.z-z)<2))continue;
       // At the 32-figure limit the oldest figure makes room for the new one.
       if(this.sahurs.length>=32)this.sahurs.shift();
-      this.sahurs.push({kind,id:'sahur-'+(++this._serial),x,z,y:surfaceHeight(this.map.id,x,z),angle:back,turn:2});
+      this._addFigure(kind,x,z,back,shell.team,shell.shooterId);
       return true;
     }
     return false;
@@ -5984,7 +6034,7 @@ class Game {
     const frame=weaponFrame(t,this.map.id,{secondary:true,yaw:t.turretAngle+(this._rand()-.5)*spread*2});
     const {direction,speed,muzzle}=frame;
     const shell={id:`shell-${++this._serial}`,...muzzle,vx:direction.x*speed,vy:direction.y*speed,vz:direction.z*speed,team:t.team,shooterId:t.id,penetration:spec.penetration,damageScale:spec.damageScale,weapon:'cannon',secondary:true,missile:false,age:0,distance:0};
-    // The developer Maus loads a harmless figure round that takes 20 s.
+    // The developer Maus loads a figure round that takes 20 s.
     if(t.developer)shell.figure=true;
     t.secondaryReload=(t.developer?20:spec.reload)*(1+(100-t.modules.breech)/160);
     this._event({type:'shot',text:t.isPlayer?'Výstřel · 75 mm':'',...muzzle,team:t.team,targetId:t.id,playerRelated:t.isPlayer,weapon:'cannon',secondary:true,missile:false,barrel:1});
@@ -6883,7 +6933,7 @@ function validInternals(t){
 }
 function makeSnapshot(game,sequence,ack=0,paused=false){
  return {match:game.descriptor.id,sequence,ack,paused:!!paused,time:rounded(game.time),remaining:rounded(game.remaining),duration:game.duration,initialTickets:game.initialTickets,tickets:game.tickets.map(rounded),
-  sahurs:game.sahurs.map(({id,kind,x,y,z,angle})=>({id,kind,x,y,z,angle})),brokenBridges:[...game.brokenBridges],demolished:[...(game.demolished||[])],treeFalls:{...(game.treeFalls||{})},tanks:game.tanks.map(t=>({id:t.id,type:t.type,flight:t.flight?{...t.flight}:null,drone:t.drone?{...t.drone}:null,developer:!!t.developer,team:t.team,alive:t.alive,isHuman:!!t.isHuman,nick:t.nick||'',...Object.fromEntries(tankFields.map(k=>[k,rounded(t[k]||0)])),modules:{...t.modules},...snapshotInternals(t),mgOverheated:!!t.mgOverheated,lastKiller:t.lastKiller?{...t.lastKiller}:null,...Object.fromEntries(['_aimX','_aimY','_aimZ'].map(k=>[k,Number.isFinite(t[k])?rounded(t[k]):t[k]]))})),
+  sahurs:game.sahurs.map(({id,kind,x,y,z,angle,team,owner})=>({id,kind,x,y,z,angle,team,owner})),brokenBridges:[...game.brokenBridges],demolished:[...(game.demolished||[])],treeFalls:{...(game.treeFalls||{})},tanks:game.tanks.map(t=>({id:t.id,type:t.type,flight:t.flight?{...t.flight}:null,drone:t.drone?{...t.drone}:null,developer:!!t.developer,team:t.team,alive:t.alive,isHuman:!!t.isHuman,nick:t.nick||'',...Object.fromEntries(tankFields.map(k=>[k,rounded(t[k]||0)])),modules:{...t.modules},...snapshotInternals(t),mgOverheated:!!t.mgOverheated,lastKiller:t.lastKiller?{...t.lastKiller}:null,...Object.fromEntries(['_aimX','_aimY','_aimZ'].map(k=>[k,Number.isFinite(t[k])?rounded(t[k]):t[k]]))})),
   shells:game.shells.slice(-192).map(s=>({id:s.id,developer:!!s.developer,team:s.team,shooterId:s.shooterId,weapon:s.weapon||'cannon',missile:!!s.missile,age:s.age||0,...Object.fromEntries(['x','y','z','vx','vy','vz'].map(k=>[k,rounded(s[k]||0)]))})),
   smokeClouds:game.smokeClouds.slice(-16).map(c=>({id:c.id,x:c.x,z:c.z,radius:c.radius,life:c.life})),zones:game.zones.map(z=>({id:z.id,owner:z.owner,progress:z.progress,contested:!!z.contested})),stats:structuredClone(game.humanStats),
   nuke:{state:game.nuke.state==='ready'?'locked':game.nuke.state,timer:rounded(game.nuke.timer||0),team:game.nuke.team??0},
@@ -6939,7 +6989,7 @@ class ReplicaBattle extends Game{
   if(snapshot.demolished!==undefined&&(!Array.isArray(snapshot.demolished)||snapshot.demolished.length>this.initialProps.length||snapshot.demolished.some(i=>!Number.isInteger(i)||!this.initialProps[i])))return false;
   const xyz=p=>p&&finite(p.x,-1200,1200)&&finite(p.y,-100,501)&&finite(p.z,-1200,1200);
   if(snapshot.tanks.some(t=>t.flight&&!xyz(t.flight)||t.drone&&!xyz(t.drone)))return false;
-  if(!Array.isArray(snapshot.sahurs||[])||(snapshot.sahurs||[]).length>32||(snapshot.sahurs||[]).some(s=>!xyz(s)||!['sahur','patapim',undefined].includes(s.kind)||!/^sahur-\d+$/.test(s.id)||!Number.isFinite(s.angle)))return false;
+  if(!Array.isArray(snapshot.sahurs||[])||(snapshot.sahurs||[]).length>32||(snapshot.sahurs||[]).some(s=>!xyz(s)||!['sahur','patapim',undefined].includes(s.kind)||!/^sahur-\d+$/.test(s.id)||!Number.isFinite(s.angle)||![0,1,undefined].includes(s.team)||s.owner!==undefined&&(typeof s.owner!=='string'||s.owner.length>100)))return false;
   if(!Array.isArray(snapshot.brokenBridges||[])||(snapshot.brokenBridges||[]).length>this.initialBridges.length||(snapshot.brokenBridges||[]).some(i=>!Number.isInteger(i)||!this.initialBridges[i]))return false;
   for(const i of snapshot.brokenBridges||[])if(!this.brokenBridges.includes(i))this.breakBridge(i);
   if(snapshot.treeFalls&&typeof snapshot.treeFalls==='object')for(const [i,dir] of Object.entries(snapshot.treeFalls))if(this.initialProps[i]?.type==='tree'&&Number.isFinite(dir))this.treeFalls[i]??=dir;
@@ -9530,6 +9580,8 @@ class ZombieGame extends Game{
   }
  }
  _fire(t){const fired=super._fire(t);if(fired)t.reload*=Math.pow(.82,this.upgrades?.reload||0);return fired;}
+ _figureEnemies(){return this.zombies.filter(z=>z.alive);}
+ _figureKill(s,z){this._damageZombie(z,Infinity);}
  _detonateDrone(t,origin){
    super._detonateDrone(t,origin);
    for(const z of this.zombies)if(z.alive&&Math.hypot(z.x-origin.x,z.y+1-origin.y,z.z-origin.z)<18)this._damageZombie(z,Infinity);
@@ -9735,6 +9787,131 @@ function mergeStatic(group) {
     mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
   }
   for(const geometry of originals)if(!sharedGeometries.has(geometry))geometry.dispose();
+}
+
+// The two walking figures. Each kind is modelled once and merged by material;
+// a crowd is drawn with one instanced mesh per part. Named pivots move:
+// body, spark, and per side (0 left, 1 right) leg, knee, ankle, arm, elbow.
+const FIGURE_MODELS=new Map();
+function figureTexture(key,base,grain,light){
+  return localTexture(key,(ctx,s)=>{
+    const r=random(key.length*977);
+    ctx.fillStyle=base;ctx.fillRect(0,0,s,s);
+    for(let i=0;i<150;i++){
+      const x=r()*s,y=r()*s,h=(.12+r()*.45)*s;
+      ctx.strokeStyle=r()<.62?grain:light;ctx.globalAlpha=.12+r()*.3;ctx.lineWidth=.6+r()*2.4;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+(r()-.5)*9,y+h*.3,x+(r()-.5)*9,y+h*.7,x+(r()-.5)*5,y+h);ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  });
+}
+function figureModel(kind){
+  if(FIGURE_MODELS.has(kind))return FIGURE_MODELS.get(kind);
+  const tree=kind==='patapim',g=new THREE.Group(),solids=[];
+  const wood=mat('#ffffff',{metalness:0,map:tree?figureTexture('figure-bark','#6b5438','#3b2c1c','#8b7150'):figureTexture('figure-wood','#a56936','#6f4220','#c98f55')}),
+    dark=mat('#472c1f',{metalness:0}),white=mat('#fff3da',{metalness:0,roughness:.35}),iris=mat(tree?'#4d7a32':'#7a4a22',{metalness:0,roughness:.3}),
+    pupil=mat('#17100c',{metalness:0,roughness:.2}),red=mat('#a8322a',{metalness:0,roughness:.6}),strap=mat('#2f2a24',{metalness:0});
+  // A pivot moves; the group inside it holds that part's meshes for merging.
+  const part=(parent,name,x,y,z)=>{
+    const pivot=new THREE.Group(),solid=new THREE.Group();
+    pivot.name=name;pivot.position.set(x,y,z);parent.add(pivot);pivot.add(solid);solids.push(solid);
+    return {pivot,solid};
+  };
+  const ball=(p,m,x,y,z,sx,sy=sx,sz=sx)=>{const fine=Math.max(sx,sy,sz)>.15;return addMesh(p,geometry('figure-ball-'+fine,()=>fine?new THREE.SphereGeometry(1,16,12):new THREE.SphereGeometry(1,10,7)),m,x,y,z,sx,sy,sz);};
+  const ring=(p,m,y,radius,tube)=>{const o=addMesh(p,geometry('figure-ring-'+tube/radius,()=>new THREE.TorusGeometry(1,tube/radius,5,24)),m,0,y,0,radius,radius,radius);o.rotation.x=Math.PI/2;return o;};
+  const body=part(g,'body',0,0,0),b=body.solid;
+  // Trunk with rounded ends instead of a plain cylinder.
+  addMesh(b,geometry('figure-trunk',()=>new THREE.LatheGeometry([[0,.92],[.3,.93],[.45,.99],[.53,1.14],[.56,1.6],[.57,2.1],[.555,2.7],[.52,2.97],[.42,3.09],[.25,3.14],[0,3.15]].map(([x,y])=>new THREE.Vector2(x,y)),32)),wood,0,0,0);
+  for(const side of [-1,1]){
+    ball(b,white,side*.22,2.54,.49,.165,.21,.11);
+    ball(b,iris,side*.215,2.54,.568,.095,.12,.045);
+    ball(b,pupil,side*.21,2.54,.597,.055,.075,.028);
+    ball(b,white,side*.21+.025,2.585,.62,.017);
+    const brow=box(b,dark,side*.23,2.8,.53,.3,.055,.08);brow.rotation.set(0,side*.35,side*.28);
+  }
+  if(tree){
+    // Long snout, nostrils, leafy ears, bark knots and a full mossy canopy.
+    const moss=mat('#527438',{metalness:0}),tips=mat('#8eaa57',{metalness:0}),shade=mat('#3c5a2b',{metalness:0}),r=random(41);
+    ball(b,wood,0,2.24,.62,.32,.3,.34);
+    const snout=cyl(b,wood,0,2.24,.98,.29,.72,'z',.23);snout.rotation.x=Math.PI/2;
+    ball(b,wood,0,2.24,1.36,.235,.225,.17);
+    for(const side of [-1,1]){
+      ball(b,pupil,side*.085,2.3,1.505,.04,.05,.025);
+      const lip=box(b,dark,side*.2,2.13,1.12,.03,.035,.56);lip.rotation.y=-side*.08;
+      const ear=ball(b,tips,side*.66,2.66,0,.27,.45,.12);ear.rotation.z=-side*.55;
+      const inner=ball(b,moss,side*.665,2.66,.07,.17,.33,.09);inner.rotation.z=-side*.55;
+      const knot=addMesh(b,geometry('figure-knot',()=>new THREE.TorusGeometry(1,.34,8,18)),dark,side*.5,1.5,.25,.09,.12,.09);knot.rotation.y=side*1.1;
+    }
+    const leaf=geometry('figure-leaf',()=>new THREE.IcosahedronGeometry(1,1));
+    for(let i=0;i<34;i++){
+      const a=i*2.39996,h=i/33,spread=.62*Math.sqrt(1-h*h*.86),size=.24+r()*.13;
+      const clump=addMesh(b,leaf,[moss,tips,shade,moss][i%4],Math.cos(a)*spread,2.98+h*.56,Math.sin(a)*spread,size*1.1,size*.85,size);
+      clump.rotation.set(r()*3,r()*3,r()*3);
+    }
+  }else{
+    const mouth=addMesh(b,geometry('figure-mouth',()=>new THREE.TorusGeometry(.17,.032,8,24,Math.PI)),dark,0,2.16,.55);mouth.rotation.z=Math.PI;
+    ring(b,dark,1.2,.548,.02);ring(b,dark,2.93,.532,.018);
+  }
+  // The charge on its back, with a burning fuse.
+  for(const x of [-.25,0,.25]){
+    cyl(b,red,x,2,-.68+Math.abs(x)*.16,.125,.82);
+    for(const y of [1.6,2.4])cyl(b,strap,x,y,-.68+Math.abs(x)*.16,.13,.05);
+  }
+  for(const y of [1.8,2.2]){ring(b,strap,y,.585,.03);box(b,strap,0,y,-.81,.62,.09,.03);}
+  addMesh(b,geometry('figure-fuse',()=>new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,2.4,-.68],[0,2.6,-.7],[.08,2.72,-.82],[.05,2.8,-.98]].map(p=>new THREE.Vector3(...p))),12,.022,6)),strap,0,0,0);
+  const spark=new THREE.Mesh(ROCK(),new THREE.MeshBasicMaterial({color:'#ffd76a'}));
+  spark.name='spark';spark.position.set(.05,2.81,-1);spark.scale.setScalar(.08);body.pivot.add(spark);
+  for(const side of [-1,1]){
+    const n=side<0?0:1,
+      leg=part(g,'leg'+n,side*.26,1.12,0),knee=part(leg.pivot,'knee'+n,0,-.48,0),ankle=part(knee.pivot,'ankle'+n,0,-.5,0),
+      arm=part(body.pivot,'arm'+n,side*.64,2.12,0),elbow=part(arm.pivot,'elbow'+n,side*.03,-.44,0);
+    ball(leg.solid,wood,0,0,0,.15);cyl(leg.solid,wood,0,-.24,0,.115,.48,'y',.145);
+    ball(knee.solid,wood,0,0,0,.125);cyl(knee.solid,wood,0,-.24,0,.1,.5,'y',.115);
+    if(tree){
+      // Broad root feet.
+      ball(ankle.solid,wood,0,0,.14,.27,.14,.42);
+      for(const toe of [-1,0,1]){const root=cyl(ankle.solid,wood,toe*.17,-.065,.52,.085,.42,'z',.03);root.rotation.set(Math.PI/2,0,-toe*.4);}
+    }else{
+      ball(ankle.solid,dark,0,-.03,.1,.16,.11,.29);
+      box(ankle.solid,strap,0,-.115,.1,.27,.05,.5);
+    }
+    ball(arm.solid,wood,0,0,0,.14);cyl(arm.solid,wood,side*.015,-.22,0,.095,.46,'y',.12);
+    ball(elbow.solid,wood,0,0,0,.105);cyl(elbow.solid,wood,0,-.2,0,.085,.4,'y',.1);
+    ball(elbow.solid,wood,0,-.45,0,.115,.12,.1);
+    for(const f of [-1,0,1])ball(elbow.solid,wood,f*.06,-.53,.05,.035,.075,.04);
+    if(!tree&&side===1){
+      // The club it already carried, now turned on a lathe with a wrapped grip.
+      const club=addMesh(elbow.solid,geometry('figure-club',()=>new THREE.LatheGeometry([[0,-.2],[.085,-.19],[.09,-.14],[.05,-.1],[.052,.2],[.08,.55],[.115,.85],[.12,1.02],[.09,1.1],[0,1.12]].map(([x,y])=>new THREE.Vector2(x,y)),20)),dark,0,-.47,.03);
+      club.rotation.x=Math.PI/2;
+      for(let i=0;i<4;i++)cyl(elbow.solid,strap,0,-.47,.09+i*.055,.062,.03,'z');
+    }
+  }
+  for(const solid of solids)mergeStatic(solid);
+  g.traverse(o=>{if(o.isMesh)sharedGeometries.add(o.geometry);});
+  if(tree)g.scale.set(1.2,1.18,1.2);
+  FIGURE_MODELS.set(kind,g);return g;
+}
+function makeFigure(kind){
+  const g=figureModel(kind),joints={},parts=[];
+  for(const name of ['body','spark','leg0','leg1','knee0','knee1','ankle0','ankle1','arm0','arm1','elbow0','elbow1'])joints[name]=g.getObjectByName(name);
+  g.traverse(o=>{if(o.isMesh)parts.push(o);});
+  return {g,joints,parts};
+}
+function poseFigure({joints:j},phase){
+  for(const n of [0,1]){
+    const p=phase+n*Math.PI,swing=Math.sin(p);
+    j['leg'+n].rotation.x=swing*.58;
+    // The knee folds while its leg swings forward.
+    j['knee'+n].rotation.x=.08+Math.max(0,-Math.cos(p))*.95;
+    // The ankle keeps the sole nearly level.
+    j['ankle'+n].rotation.x=-.85*(j['leg'+n].rotation.x+j['knee'+n].rotation.x);
+    j['arm'+n].rotation.x=-swing*.5;
+    j['elbow'+n].rotation.x=-.75-Math.max(0,swing)*.35;
+  }
+  j.body.position.y=Math.abs(Math.cos(phase))*.07-.04;
+  j.body.rotation.set(.07,Math.sin(phase)*.07,Math.sin(phase)*.045);
+  j.spark.scale.setScalar(.07+.045*Math.abs(Math.sin(phase*3.7)));
+  j.spark.rotation.set(phase*2,phase*3,0);
 }
 
 // Distant tree for the instanced backdrop: a unit-tall column (y -.5 .. .5,
@@ -19532,48 +19709,31 @@ class Renderer {
   }
 
   syncSahurs(game){
-    const live=new Set();for(const s of game.sahurs||[]){live.add(s.id);let m=this.sahurModels.get(s.id);
-      if(!m){const g=new THREE.Group(),wood=mat('#a56936'),dark=mat('#472c1f'),white=mat('#fff3da');
-        cyl(g,wood,0,2.05,0,.55,2.15);
-        for(const side of [-1,1]){
-          addMesh(g,BALL(),white,side*.22,2.54,.49,.16,.21,.09);
-          addMesh(g,BALL(),dark,side*.22,2.55,.57,.07,.11,.04);
-        }
-        box(g,dark,0,2.08,.55,.32,.06,.03);const limbs=[];
-        for(const side of [-1,1])for(const arm of [false,true]){
-          const pivot=new THREE.Group();
-          pivot.position.set(side*(arm?.66:.26),arm?2.15:1.18,0);
-          g.add(pivot);
-          cyl(pivot,wood,0,-.43,0,.105,.88);
-          if(!arm)box(pivot,dark,0,-.94,.09,.28,.16,.45);else if(side===1)cyl(pivot,dark,0,-.89,.44,.09,1.08,'z');
-          limbs.push(pivot);
-        }
-        if(s.kind==='patapim'){
-          // Woodland creature: mossy canopy, long snout and broad root feet.
-          wood.color.set('#6b5438');const moss=mat('#527438'),tips=mat('#8eaa57');
-          addMesh(g,BALL(),wood,0,2.26,.83,.30,.29,.7);
-          for(const side of [-1,1]){
-            const ear=addMesh(g,BALL(),tips,side*.64,2.65,0,.28,.44,.18);ear.rotation.z=-side*.48;
-            addMesh(limbs[side<0?0:2],BALL(),wood,0,-.91,.27,.34,.19,.61);
-          }
-          for(let i=0;i<7;i++){
-            const a=i*.898;
-            addMesh(g,ROCK(),i%2?moss:tips,.46*Math.cos(a),2.98+.15*Math.sin(2*a),.43*Math.sin(a),.53,.64,.49);
-          }
-          g.scale.set(1.2,1.18,1.2);
-        }
-        this.dynamic.add(g);m={g,limbs};this.sahurModels.set(s.id,m);}
-      m.g.position.set(s.x,s.y,s.z);
-      m.g.rotation.y=s.angle;
-      const phase=game.time*7+Number(s.id.split('-').pop());
-      m.limbs.forEach((l,i)=>l.rotation.x=Math.sin(phase)*(i===0||i===3?.57:-.57));
-    }
-    for(const [id,m] of this.sahurModels)if(!live.has(id)){
-      m.g.removeFromParent();
-      const materials=new Set();
-      m.g.traverse(n=>{if(n.material)materials.add(n.material);});
-      for(const a of materials)a.dispose();
-      this.sahurModels.delete(id);
+    const figures=game.sahurs||[];
+    for(const kind of ['sahur','patapim']){
+      let m=this.sahurModels.get(kind);
+      if(!m){
+        if(!figures.some(s=>(s.kind==='patapim'?'patapim':'sahur')===kind))continue;
+        m=makeFigure(kind);
+        m.crowd=m.parts.map(part=>{
+          const mesh=new THREE.InstancedMesh(part.geometry,part.material,32);
+          mesh.castShadow=mesh.receiveShadow=part.name!=='spark';
+          mesh.frustumCulled=false;this.dynamic.add(mesh);return mesh;
+        });
+        this.sahurModels.set(kind,m);
+      }
+      // The one model is posed for each figure in turn and its parts recorded.
+      let n=0;
+      for(const s of figures){
+        if((s.kind==='patapim'?'patapim':'sahur')!==kind||n>=32)continue;
+        m.g.position.set(s.x,s.y,s.z);
+        m.g.rotation.y=s.angle;
+        poseFigure(m,game.time*13+Number(s.id.split('-').pop()));
+        m.g.updateMatrixWorld(true);
+        m.parts.forEach((part,i)=>m.crowd[i].setMatrixAt(n,part.matrixWorld));
+        n++;
+      }
+      for(const mesh of m.crowd){mesh.count=n;mesh.visible=n>0;mesh.instanceMatrix.needsUpdate=true;}
     }
   }
   syncDrones(game){
@@ -20197,6 +20357,16 @@ class Renderer {
         this.effects[i].opacity??=profile.opacity;
       }
       this.flash.position.set(mx, my, mz); this.flash.intensity = profile.light;
+    }
+    if(event.figure){
+      // A walking figure blowing itself up: fireball, sparks and brown smoke.
+      const r=Math.random;
+      this.spawnGlow(x,y,z,9,.5,'#ffb347');
+      this.spawnGlow(x,y+1.2,z,5.5,.8,'#ff6a24');
+      for(let i=0;i<26;i++)this.spawnSpark(x+(r()-.5),y+r(),z+(r()-.5));
+      for(let i=0;i<9;i++)this.spawnPuff(x+(r()-.5)*3,y+r()*3,z+(r()-.5)*3,i%3?'#4a4238':'#7a684f',1.8+r(),2.6+r()*1.4,.75);
+      this.flash.position.set(x,y+1.5,z);this.flash.intensity=40;
+      return;
     }
     if (event.type === 'impact' || event.type === 'hit' || event.type === 'bounce') {
       this.spawnGlow(x, y, z, event.type === 'bounce' ? 1.3 : 2.2, .2, '#ffbe6d');
@@ -20892,6 +21062,11 @@ class AudioEngine {
         this.tone(bus,{frequency:230,endFrequency:95,duration:.065,volume:.15});
         this.noise(bus,{duration:.055,cutoff:4800,highpass:650,volume:.18});
       }else this.noise(bus,{duration:.045,cutoff:5000,volume:.07});
+      return;
+    }
+    if (event.figure) {
+      this.tone(bus, { frequency: 88, endFrequency: 26, duration: 0.9, volume: 0.7 });
+      this.noise(bus, { volume: 0.7, duration: 0.95, cutoff: 2000 });
       return;
     }
     if (type === 'shot') {
